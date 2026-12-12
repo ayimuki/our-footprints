@@ -22,7 +22,7 @@ place('griff','그리피스 천문대','pin',12,'Griffith Observatory, 2800 E Ob
 place('center','게티 센터','museum',4,'N Sepulveda Blvd & Getty Center Dr, Los Angeles, CA 90049','화–금·일 10:00–18:30 · 토 10:00–21:00 · 월 휴관',getty+'center/');
 place('villa','게티 빌라','museum',5,'Getty Villa Museum, 17985 Pacific Coast Hwy, Pacific Palisades, CA','매일 10:00–17:00 · 화 휴관',getty+'villa/');
 place('garden','가든 테라스 카페','food',-1,'Garden Terrace Cafe, Getty Center, Los Angeles, CA','화–금·일 11:00–17:00 · 토 11:00–19:00 · 월 휴무',getty+'center/food-and-drink/');
-const stays=['hotel','breakfast'],vgstays=['lvhotel','tour','bags','lvout'],prep=['prep','pack'],cc='https://www.westfield.com/en/united-states/centurycity/retailers/',bell='https://bellagio.mgmresorts.com/en/',ven='https://www.venetianlasvegas.com/';
+const stays=['hotel','breakfast'],vgstays=['lvhotel','tour','bags','lvout','lvmeal','lvback','lvam','lvrest'],prep=['prep','pack'],cc='https://www.westfield.com/en/united-states/centurycity/retailers/',bell='https://bellagio.mgmresorts.com/en/',ven='https://www.venetianlasvegas.com/';
 place('lax','KE019 · LA 국제공항 도착','plane',0,'Los Angeles International Airport (LAX), Los Angeles, CA','KE019 인천–LA · 당일 시각은 e티켓 확인','https://www.flight.info/KE19','운항표 참고');
 place('hotel',hotelName,'bed',16,hotelAddress,'체크인 16:00 · 체크아웃 12:00',marriott+'overview/');
 place('breakfast','레지던스 인 조식','food',18,hotelAddress,'무료 조식 · 평일 06:30–09:00 · 주말 07:00–10:00',dining);
@@ -36,21 +36,32 @@ place('on','On 센추리 시티','bag',10,'On Store Westfield Century City, 1025
 place('alo','Alo 센추리 시티','bag',8,'Alo Yoga, Westfield Century City, 10250 Santa Monica Blvd, Los Angeles, CA','일 10:00–20:00 · 1층 · 해당 주 운영 재확인',cc+'alo-yoga/81162');
 place('rocks','세븐 매직 마운틴스','pin',21,'Seven Magic Mountains, S Las Vegas Blvd, Sloan, NV','야외 설치물 · 당일 개방 여부 미확인','https://sevenmagicmountains.com/');
 place('carreturn','라스베이거스 렌터카 반납','car',20,'Harry Reid Rent-A-Car Center, 7135 Gilespie St, Las Vegas, NV 89119','공항 렌터카 센터 기준 · 업체별 반납지와 마감 확인','https://www.harryreidairport.com/rental-cars');
-place('lvhotel','라스베이거스 체크인','bed',22,'','숙소 미정 · 체크인 시간 미확인','');
-place('lvout','라스베이거스 체크아웃','bed',27,'','숙소 미정 · 짐 보관 여부 확인','');
-place('bags','짐 수령과 공항 이동','car',27,'','숙소 미정 · 이동시간 미확인','');
+const westinName='웨스틴 라스베이거스 호텔 & 스파';
+const westinAddr='The Westin Las Vegas Hotel & Spa, 160 E Flamingo Rd, Las Vegas, NV 89109';
+const westinURL='https://www.marriott.com/en-us/hotels/lasvw-the-westin-las-vegas-hotel-and-spa/';
+const rtcURL='https://www.rtcsnv.com/ways-to-travel/new-years-eve-transit-detours/';
+const benefitURL='https://www.marriott.com/loyalty/member-benefits/';
+const vegasBookingKeys=['tour','sphere','show'];
+place('lvhotel','호텔 체크인','bed',22,westinAddr,'체크인 16:00부터 · 기본 체크아웃 12:00',westinURL+'overview/');
+place('lvout','체크아웃과 짐 보관','bed',27,westinAddr,'기본 체크아웃 12:00 · 16:00 연장은 프런트 확인',westinURL+'overview/');
+place('lvmeal','호텔에서 저녁','food',-1,westinAddr,'호텔 내 The Good Plate · 매일 06:00–22:00',westinURL+'dining/');
+place('lvam','호텔 조식','food',-1,westinAddr,'호텔 내 The Good Plate · 매일 06:00–22:00 · 조식 마감은 별도 확인',westinURL+'dining/');
+place('lvback','숙소 복귀','bed',22,westinAddr,'벨라지오에서 동쪽으로 이동 · 출입구별 거리 차이 있음',westinURL+'overview/');
+place('lvrest','호텔에서 휴식','bed',27,westinAddr,'레이트 체크아웃 승인 여부에 따라 객실 또는 로비 이용',westinURL+'overview/');
+place('bags','짐 수령 후 공항 출발','car',27,westinAddr,'12/31 17시부터 스트립 일대 버스 우회 · 택시 경로는 당일 확인',rtcURL,'RTC 연말 교통 공지');
 place('lux','그랜드 럭스 카페','food',15,'Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','베네시안 지점 · 24시간',ven+'dining/restaurants/grand-lux-cafe-venetian.html');
-place('tour','캐니언 가족 투어 후보','pin',24,'','예약 및 픽업 시각 미확인 · 업체 일정 우선','https://www.nps.gov/grca/planyourvisit/winter-visits.htm','그랜드 캐니언 겨울 안내');
+place('tour','캐니언 가족 투어','pin',24,westinAddr,'지도는 숙소 기준 · 집결지와 픽업 시각은 업체 안내 우선','https://www.nps.gov/grca/planyourvisit/winter-visits.htm','그랜드 캐니언 겨울 안내');
 place('gondola','베네시안 실내 운하','pin',23,'Gondola Rides at The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','실내 곤돌라 일–목 10:00–22:00 · 금·토 10:00–23:00',ven+'resort/attractions/gondola-rides.html');
-place('sphere','스피어','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','공연 시각 및 잔여석 미확인','https://www.thesphere.com/shows');
+place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/30 13:00 회차 · 12:15 입장 시작, 지각 입장 불가 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
 place('gardenlv','벨라지오 실내 정원','pin',29,'Bellagio Conservatory and Botanical Gardens, 3600 S Las Vegas Blvd, Las Vegas, NV','통상 24시간 · 연말 전시 안내 확인',bell+'entertainment/conservatory-botanical-garden.html');
 place('snacks','벨라지오 스낵스','food',15,'Snacks, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','매일 24시간',bell+'restaurants/snacks.html');
-place('show','태양의서커스 O 쇼','star',31,'O Theatre, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','회차·예매 여부 미확인','https://www.cirquedusoleil.com/o/buy-tickets');
+place('show','태양의서커스 O 쇼','star',31,'O Theatre, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','12/30 18:30 회차 · 좌석과 입장 시간은 예매처 확인','https://www.cirquedusoleil.com/o/buy-tickets');
+place('fountains','벨라지오 분수','pin',-1,'Fountains of Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','통상 20:00부터 자정까지 15분 간격 · 기상에 따라 변경',bell+'entertainment/fountains-of-bellagio.html');
 place('roller','하이 롤러','pin',30,'High Roller Observation Wheel, 3545 S Las Vegas Blvd, Las Vegas, NV','목 12:30–23:30 참고 · 연말 운영 미확인','https://www.caesars.com/linq/things-to-do/attractions/high-roller','지도 등록 시간 · 공식 사이트');
 place('linq','인앤아웃 링크 프롬나드','food',7,'In-N-Out Burger, 3545 S Las Vegas Blvd Ste L24, Las Vegas, NV','일–목 10:30–다음 날 01:00 · 금·토 10:30–다음 날 01:30','https://locations.in-n-out.com/320');
-place('las','해리 리드 국제공항','plane',-1,'Harry Reid International Airport, 5757 Wayne Newton Blvd, Las Vegas, NV','항공사 카운터·터미널은 e티켓 확인','https://www.harryreidairport.com/');
-place('ke6','KE006 · 인천행 출발','plane',-1,locations.las.addr,'KE006 라스베이거스–인천 · 당일 출발 시각 미확인','https://www.flight.info/KE6','운항표 참고');
-const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 LA 쇼핑','라스베이거스로 이동','캐니언 투어 또는 휴식','베네시안과 벨라지오','라스베이거스에서 귀국'];
+place('las','해리 리드 공항 T3','plane',-1,'Harry Reid International Airport Terminal 3 Departures, Las Vegas, NV','공항 안내상 대한항공은 터미널 3 · 당일 탑승권 우선','https://www.harryreidairport.com/flights/airlines');
+place('ke6','KE006 · 인천행 출발','plane',-1,locations.las.addr,'12/31 겨울 운항표 22:50 · 실제 출발 시각은 e티켓 확인','https://www.flightinformation.com/KE6-LAS-ICN','운항표 참고');
+const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 LA 쇼핑','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
 const tips=[
 '오늘은 한국 기준 출국 준비일이에요. 준비물 탭에서 가족별 서류와 짐을 확인하세요.',
 'KE019 탑승일은 12/24예요. 입국이나 렌터카 수령이 늦어지면 아메리카나 산책을 건너뛰고 저녁 식사를 먼저 하세요.',
@@ -58,9 +69,9 @@ const tips=[
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
 'UCLA는 겨울 휴무 기간이라 야외 위주로 돌아보세요. 쇼핑이 길어지면 그리피스는 생략하고 저녁을 드세요.',
 '글렌데일에서 라스베이거스까지 기본 주행은 약 4시간 23분이에요. 휴식과 정체로 늦어지면 사막의 설치물은 건너뛰세요.',
-'투어 날짜·시간은 미확정이에요. 애리조나 현지 시각은 라스베이거스보다 1시간 빨라요. 쉬는 날로 바꾼다면 베네시안에서 브런치를 추천해요.',
-'스피어와 O 쇼는 후보예요. 실제 공연 시각에 맞춰 저녁과 이동시간을 조정하세요.',
-'12월 31일 스트립 통제 구간과 시작 시각은 미확인이에요. 이른 오후에 짐을 찾고 날이 저물기 전에 공항으로 이동하는 안이에요.'
+'12월 애리조나는 라스베이거스보다 1시간 빨라요. 현지 가이드와 만나는 시간을 어느 도시 기준으로 안내했는지 확인하세요.',
+'전날 투어가 늦게 끝났다면 오전 곤돌라는 생략하세요. 공연을 하나만 본다면 그 사이에 숙소에서 쉬어도 좋아요.',
+'RTC는 17시부터 스트립 일대 버스 우회를 안내했어요. 일반 차량 통제 시각은 별도 확인이 필요해요. 공항에 일찍 도착하면 수하물 접수까지 기다릴 수 있어요.'
 ];
 place('dtf','딘타이펑 글렌데일','food',-1,'Din Tai Fung, 1164 Galleria Way, Glendale, CA','일–목 10:00–22:00 · 금·토 10:00–22:30 · 연말 변동','https://dtf.com/en-us/locations/glendale');
 place('barstow','바스토 치폴레','food',20,'Chipotle, 2590 High Point Pkwy, Barstow, CA','월 10:30–23:00 · 해당 주 재확인','https://locations.chipotle.com/ca/barstow/2590-high-point-pkwy');
@@ -99,22 +110,75 @@ function initial(){
  add(28,'10:45','barstow','점심 · 부리토 볼과 음료, 주유 후 11:40 출발','','차량 2시간–2시간 45분');
  add(28,'14:30','rocks','선택 · 이동이 늦어지면 생략하고 렌터카 반납지로 직행','','차량 2시간 15분–3시간');
  add(28,'16:00','carreturn','차량 정리와 주유 후 반납 · 실제 계약서 주소 우선','','차량 25–50분');
- add(28,'17:15','lvhotel','호텔 미정 · 확정 후 예약 관리에서 등록하세요.');
- add(28,'19:00','lux','저녁 후보 · 숙소가 북쪽 스트립이면 베네시안에서 파스타와 샐러드');
- add(29,'04:00','tour','선택 일정 · 새벽 픽업은 예시예요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 동선과 시간을 업체에 확인하세요. 전날 아침 도시락을 챙기고 점심 포함 여부와 귀환 후 저녁 식사를 확인하세요.');
- add(30,'09:30','lux','늦은 아침 · 프렌치토스트나 오믈렛으로 브런치');
- add(30,'10:45','gondola','실내 운하를 따라 산책하고 곤돌라는 대기시간에 따라 선택','','도보 5–12분');
- add(30,'13:00','sphere','선택 · 오즈의 마법사 상영 시각 미확인. 12시경 간단한 점심 후 이동','','도보 20–30분');
- add(30,'15:45','gardenlv','벨라지오 홀리데이 장식과 실내 정원 감상','','차량 20–40분');
- add(30,'16:55','snacks','이른 저녁 · 피자와 샐러드 후 극장으로 이동','','도보 5–12분');
- add(30,'18:30','show','관람 제안 · 18:30 회차와 예약 여부 미확인, 공연 후 분수 감상','','도보 5–15분');
- add(31,'10:00','lvout','객실에서 간단한 아침 후 체크아웃 · 짐 보관 확인');
- add(31,'11:30','linq','점심 · 링크 프롬나드에서 간단히 먹고 주변 산책');
- add(31,'13:00','roller','선택 · 대관람차 탑승 전 연말 운영시간 확인','','도보 5–10분');
- add(31,'15:00','bags','호텔에서 짐 수령 · 스트립 통제 전 출발 권장');
- add(31,'16:30','las','공항 도착 목표 예시 · 18시경 저녁 식사, 수하물 접수 시각 확인');
- add(31,'22:50','ke6','출발 시각은 겨울 운항표 참고용 · 실제 시각은 e티켓 확인','','같은 공항');
+ add(28,'17:15','lvhotel','프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.','','택시 20–40분','v30');
+ add(28,'18:15','lvmeal','저녁을 먹고 내일 아침으로 빵과 과일, 물을 미리 챙겨요.','','','v31');
+ add(29,'04:00','tour','04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.','','','v32');
+ add(30,'08:45','lvam','전날 늦게 도착했다면 여유 있게 식사한 뒤 09:40경 출발해요.','','','v33');
+ add(30,'10:10','gondola','운하 산책과 사진 촬영. 곤돌라 대기가 길면 바로 점심을 먹으러 가요.','','도보 20–30분','v34');
+ add(30,'11:00','lux','이른 점심 · 파스타와 샐러드를 나눠 먹고 11:45까지 출발해요. 대기가 길면 포장으로 바꿔요.','','도보 5–12분','lunch30');
+ add(30,'13:00','sphere','12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.','','도보 20–30분','v35');
+ add(30,'15:30','gardenlv','실내 정원에서 연말 장식을 보고 카페에서 잠시 쉬어요.','','택시와 승차 대기 25–50분','v36');
+ add(30,'16:50','snacks','이른 저녁 · 피자와 샐러드. 극장 쪽으로 17:40까지 출발해요.','','도보 5–12분','v37');
+ add(30,'18:30','show','벨라지오 안에서 이동해 18:00까지 극장에 도착해요.','','도보 5–15분','v38');
+ add(30,'20:30','fountains','공연 후 호수 쪽으로 나와 분수를 감상해요. 추우면 바로 숙소로 돌아가요.','','도보 10–20분','water30');
+ add(30,'21:15','lvback','피곤하면 벨라지오 호텔 택시 승강장을 이용해요.','','도보 20–35분','home30');
+ add(31,'09:00','lvam','조식 후 짐을 정리하고 공항까지 택시를 탈 곳을 확인해요.','','','am31');
+ add(31,'10:45','lvout','체크아웃 후 프런트에 짐 보관을 요청해요. 16시 연장을 승인받았다면 짐은 방에 두고 나가요.','','','v39');
+ add(31,'11:30','linq','점심 · 버거를 먹고 링크 프롬나드를 따라 하이 롤러까지 걸어요.','','도보 15–25분','v40');
+ add(31,'13:00','roller','선택 · 한 바퀴 약 30분. 연말 영업을 확인하고 줄이 길면 생략하세요.','','도보 5–10분','v41');
+ add(31,'14:15','lvrest','객실 연장을 승인받았다면 방에서 쉬고 15:40에 체크아웃해요. 아니면 로비에서 쉬며 간식을 챙겨요.','','도보 15–25분','rest31');
+ add(31,'16:00','bags','짐을 찾아 택시로 공항 T3로 출발해요. 17시부터 스트립 버스 우회가 예정돼 있어요.','','','v42');
+ add(31,'16:45','las','연말 혼잡에 대비한 이른 도착 목표예요. 수하물 접수 전 대기할 수 있어요. 저녁은 공항에서 먹어요.','','택시 대기 포함 20–45분','v43');
+ add(31,'22:50','ke6','운항표 참고 시각이에요. 출발 시간과 탑승구는 e티켓과 당일 공항 안내를 확인하세요.','','같은 공항','v44');
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
+ groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:'',addr:''},events,tasks,titles:[...presets],lunch:true,stamp:0}
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+}
+
+// Merge only untouched fields from the first published trip. Never resurrect deleted items.
+function updateVegas(d){
+ if(d.westinRev===1)return d;
+ const plan=initial();
+ const oldRows=[["v30","lvhotel",28,"17:15","라스베이거스 체크인","호텔 미정 · 확정 후 예약 관리에서 등록하세요.","","bed","","v29"],
+  ["v31","lux",28,"19:00","그랜드 럭스 카페","저녁 후보 · 숙소가 북쪽 스트립이면 베네시안에서 파스타와 샐러드","Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV","food","","v30"],
+  ["v32","tour",29,"04:00","캐니언 가족 투어 후보","선택 일정 · 새벽 픽업은 예시예요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 동선과 시간을 업체에 확인하세요. 전날 아침 도시락을 챙기고 점심 포함 여부와 귀환 후 저녁 식사를 확인하세요.","","pin","","base"],
+  ["v33","lux",30,"09:30","그랜드 럭스 카페","늦은 아침 · 프렌치토스트나 오믈렛으로 브런치","Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV","food","","base"],
+  ["v34","gondola",30,"10:45","베네시안 실내 운하","실내 운하를 따라 산책하고 곤돌라는 대기시간에 따라 선택","Gondola Rides at The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV","pin","도보 5–12분","v33"],
+  ["v35","sphere",30,"13:00","스피어","선택 · 오즈의 마법사 상영 시각 미확인. 12시경 간단한 점심 후 이동","Sphere, 255 Sands Ave, Las Vegas, NV","pin","도보 20–30분","v34"],
+  ["v36","gardenlv",30,"15:45","벨라지오 실내 정원","벨라지오 홀리데이 장식과 실내 정원 감상","Bellagio Conservatory and Botanical Gardens, 3600 S Las Vegas Blvd, Las Vegas, NV","pin","차량 20–40분","v35"],
+  ["v37","snacks",30,"16:55","벨라지오 스낵스","이른 저녁 · 피자와 샐러드 후 극장으로 이동","Snacks, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV","food","도보 5–12분","v36"],
+  ["v38","show",30,"18:30","태양의서커스 O 쇼","관람 제안 · 18:30 회차와 예약 여부 미확인, 공연 후 분수 감상","O Theatre, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV","star","도보 5–15분","v37"],
+  ["v39","lvout",31,"10:00","라스베이거스 체크아웃","객실에서 간단한 아침 후 체크아웃 · 짐 보관 확인","","bed","","base"],
+  ["v40","linq",31,"11:30","인앤아웃 링크 프롬나드","점심 · 링크 프롬나드에서 간단히 먹고 주변 산책","In-N-Out Burger, 3545 S Las Vegas Blvd Ste L24, Las Vegas, NV","food","","v39"],
+  ["v41","roller",31,"13:00","하이 롤러","선택 · 대관람차 탑승 전 연말 운영시간 확인","High Roller Observation Wheel, 3545 S Las Vegas Blvd, Las Vegas, NV","pin","도보 5–10분","v40"],
+  ["v42","bags",31,"15:00","짐 수령과 공항 이동","호텔에서 짐 수령 · 스트립 통제 전 출발 권장","","car","","v41"],
+  ["v43","las",31,"16:30","해리 리드 국제공항","공항 도착 목표 예시 · 18시경 저녁 식사, 수하물 접수 시각 확인","Harry Reid International Airport, 5757 Wayne Newton Blvd, Las Vegas, NV","plane","","v42"],
+  ["v44","ke6",31,"22:50","KE006 · 인천행 출발","출발 시각은 겨울 운항표 참고용 · 실제 시각은 e티켓 확인","Harry Reid International Airport, 5757 Wayne Newton Blvd, Las Vegas, NV","plane","같은 공항","v43"]];
+ const oldTitles=["라스베이거스로 이동", "캐니언 투어 또는 휴식", "베네시안과 벨라지오", "라스베이거스에서 귀국"];
+ const original=new Map(oldRows.map(([id,key,day,time,name,note,addr,cat,travel,from])=>[id,{id,key,day,time,name,note,addr,cat,travel,from}]));
+ const hotelSet=!!(d.vegas.name||d.vegas.addr);
+ if(!hotelSet)d.vegas=plan.vegas;
+ const existing=new Map(d.events.map(e=>[e.id,e]));
+ for(const next of plan.events){
+  const old=original.get(next.id);
+  const e=existing.get(next.id);
+  if(!old){
+   if(['am31','lunch30','rest31','water30','home30'].includes(next.id)&&!e&&!d.tasks.some(t=>t.id===next.id)){
+    if(vgstays.includes(next.key))next.addr=d.vegas.addr;
+    d.events.push(next);
+   }
+   continue;
+  }
+  if(!e||e.key!==old.key)continue;
+  if(old.key!==next.key&&(e.name!==old.name||e.note!==old.note||e.addr!==old.addr||e.time!==old.time||e.day!==old.day||e.done))continue;
+  if(vgstays.includes(next.key))next.addr=d.vegas.addr;
+  for(const k of Object.keys(old)){
+   if(e[k]===old[k]&&!(e.manual&&(k==='travel'||k==='from')))e[k]=next[k];
+  }
+ }
+ for(const t of plan.tasks)if(t.id.startsWith('c3-')&&!d.tasks.some(v=>v.id===t.id)&&!existing.has(t.id))d.tasks.push(t);
+ oldTitles.forEach((title,i)=>{if(d.titles[5+i]===title)d.titles[5+i]=presets[5+i]});
+ d.westinRev=1;
+ return d
 }
