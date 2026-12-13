@@ -55,7 +55,7 @@ function valid(d){
  new Set([...d.events,...d.tasks].map(e=>e.id)).size===d.events.length+d.tasks.length&&d.tasks.every(e=>st(e.group))&&
  d.events.every(e=>(days.includes(e.day)||(e.day===0&&['center','villa'].includes(e.id)))&&Object.hasOwn(categories,e.cat)&&(!e.key||Object.hasOwn(locations,e.key))&&st(e.addr)&&st(e.note,1500)&&st(e.travel)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))
 }
-try{const prev=localStorage.getItem(key);if(prev){const d=JSON.parse(prev);if(!valid(d))throw Error();data=updateVegas(d)}}catch{blocked=true;saved=false}
+try{const prev=localStorage.getItem(key);if(prev){const d=JSON.parse(prev);if(!valid(d))throw Error();data=refreshTrip(d)}}catch{blocked=true;saved=false}
 function store(){
  if(blocked)return false;
  try {data.stamp=Date.now();localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
@@ -93,7 +93,7 @@ function sources(e){
  if(custom(e)&&e.key!=='tour')return '';
  const p=locations[e.key];
  const ticket=e.key==='sphere'?'https://www.ticketmaster.com/the-wizard-of-oz-at-sphere-las-vegas-nevada-12-30-2026/event/17006365E2D09564':e.key==='show'?'https://www.ticketmaster.com/cirque-du-soleil-o-las-vegas-nevada-12-30-2026/event/2E00631D03506B5D':'';
- return (ticket&&e.day===30&&e.time===(e.key==='sphere'?'13:00':'18:30')?link(ticket,'12/30 회차 확인','external'):'')+(p.site?link(p.site,esc(p.source),'external'):'')+(e.key==='center'?link(getty+'center/parking-and-transportation/','주차장 입구','external'):'')+(isBooking(e)?link(parkURL,'두 곳 주차 안내','external'):'')+(e.key==='disney'&&e.day===25?link('https://touringplans.com/disneyland-resort/crowd-calendar/date/2026-12-25','시간 참고 자료','external'):'')
+ return (ticket&&e.day===30&&e.time===(e.key==='sphere'?'13:00':'18:30')?link(ticket,'12/30 회차 확인','external'):'')+(p.site?link(p.site,esc(p.source),'external'):'')+(e.key==='mendo'?link('https://www.mendocinofarms.com/menu/631-wilshire-blvd-santa-monica-ca-90401','메뉴와 포장 주문','external'):'')+(['villa','mendo'].includes(e.key)?link(getty+'villa/food-and-drink/','빌라 피크닉 안내','external'):'')+(e.key==='center'?link(getty+'center/parking-and-transportation/','주차장 입구','external'):'')+(isBooking(e)?link(parkURL,'두 곳 주차 안내','external'):'')+(e.key==='disney'&&e.day===25?link('https://touringplans.com/disneyland-resort/crowd-calendar/date/2026-12-25','시간 참고 자료','external'):'')
 }
 function segment(prev,e){
  let baseHotel=e.day>=29?data.vegas:data.hotel;
@@ -106,6 +106,8 @@ function segment(prev,e){
  if(mapQuery(start)===mapQuery(e))txt='같은 장소';
  else if((prev? !custom(prev):e.day>=29?atWestin():!customHotel())&&!custom(e)){
   if(e.from===start.id&&e.travel)txt=e.travel;
+  if(start.key==='center'&&e.key==='mendo'){txt='차량 20–30분';ref='산타모니카까지 기본 이동시간';url=rome+'Getty-Center/Santa-Monica'}
+  if(start.key==='mendo'&&e.key==='villa'){txt='차량 15–30분';ref='산타모니카 출발 기본 이동시간';url=rome+'Santa-Monica/Getty-Villa'}
   if((start.key==='center'||start.key==='garden')&&e.key==='villa'){txt='차량 20–45분';ref='게티 공식 안내';url=parkURL;start=byId('center')}
   if(stays.includes(start.key)&&e.key==='center'||start.key==='trader'&&e.key==='center'){txt='차량 35–75분';ref='글렌데일 기준 21분';url=rome+'Glendale-CA-USA/Getty-Center'}
   if(stays.includes(start.key)&&e.key==='disney'){ref='글렌데일 기준 39분';url=rome+'Glendale-CA-USA/Disneyland'}
@@ -158,9 +160,21 @@ function tourLinks(e){
 function tick(e,type='visit'){
  return '<button class="tick '+(e.done?'done':'')+'" data-a="'+type+'" data-id="'+esc(e.id)+'" aria-pressed="'+e.done+'" aria-label="'+esc(e.name)+(type==='visit'?' 방문':'')+' 완료'+(e.done?' 취소':'')+'"><span>'+ic('check',17)+'</span></button>'
 }
+function mendoSchedule(){
+ const meal=byId('lunch'),[a,b]=bookings();
+ if(meal?.key!=='mendo'||custom(meal)||!lunchOK(a,b)||meal.day!==a.day||meal.time!=='12:30'||a.time!=='10:30'||b.time!=='14:00')return false;
+ const ev=atDay(a.day),i=ev.indexOf(meal);
+ return ev[i-1]===a&&ev[i+1]===b;
+}
+function visitNote(e){
+ if(!['center','lunch','villa'].includes(e.id)||!mendoSchedule())return e.note;
+ if(e.id==='center')return e.note+' 11:40에 하행 트램을 타러 가서 12:00에 주차장을 나서는 게 목표예요.';
+ if(e.id==='lunch')return '13:10까지 출발해요. 줄이 길면 포장하세요. '+e.note;
+ return '13:25–13:40 도착 예상 · '+e.note;
+}
 function stopCard(e,i,ev){
  const ident=esc(e.id),s=segment(ev[i-1],e),b=isBooking(e);
- let sub=e.note||e.addr;
+ let sub=visitNote(e)||e.addr;
  if(vgstays.includes(e.key)&&data.vegas.name){
    if(['lvmeal','lvam'].includes(e.key)&&atWestin())sub='The Good Plate · '+sub;
    else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub;
@@ -175,7 +189,7 @@ function stopCard(e,i,ev){
 function bookPanel(full=false){
  const bs=bookings(),n=bs.filter(x=>!x.day).length;
  return '<section class="panel bookings"><div class="panelhead"><h3>'+ic('ticket',22)+'게티 예약</h3><span class="'+(n?'pending':'bookstat')+'">'+(n?'날짜 미정 '+n+'건':'날짜 지정 완료')+'</span></div>'+
- bs.map(e=>'<div class="bres">'+photo(e)+'<div class="btext"><b>'+esc(e.name)+'</b><div>'+ic('clock',15)+e.time+(e.day?' · 12/'+e.day+'('+week[e.day-23]+')':' · 미정')+'</div></div>'+(full?btn('edit',ic('edit',17)+'편집','light',e.id,e.name+' 예약 편집'):mapLink(e))+'</div>'+(full?'<div class="bextra"><p>'+esc(e.note)+'</p><p>'+esc(hours(e))+'</p><div class="rowlinks">'+mapLink(e)+sources(e)+'</div></div>':'')).join('')+
+ bs.map(e=>'<div class="bres">'+photo(e)+'<div class="btext"><b>'+esc(e.name)+'</b><div>'+ic('clock',15)+e.time+(e.day?' · 12/'+e.day+'('+week[e.day-23]+')':' · 미정')+'</div></div>'+(full?btn('edit',ic('edit',17)+'편집','light',e.id,e.name+' 예약 편집'):mapLink(e))+'</div>'+(full?'<div class="bextra"><p>'+esc(visitNote(e))+'</p><p>'+esc(hours(e))+'</p><div class="rowlinks">'+mapLink(e)+sources(e)+'</div></div>':'')).join('')+
  btn('dates',ic('calendar',18)+(n?'예약 날짜 설정':'예약 날짜 변경'),'soft wide')+'</section>'
 }
 function vegasStrip(){
@@ -218,8 +232,18 @@ function planView(){
  '<div class="tip">'+ic('info',18)+'<div>'+esc(met.length&&d===26?'주차와 트램 시간을 고려해 출발하세요. I-405 교통 상황은 출발 전에 확인하세요.':d===26?'예약일이 달라졌다면 해변 산책과 식사 시간도 조정해 보세요.':tips[d-23])+'</div></div></div>'+
  '<aside>'+(d>=28?hotelPanel()+flights()+bookPanel():bookPanel()+hotelPanel()+flights())+progress()+'</aside></div>'
 }
+function gettyAdvice(){
+ const meal=byId('lunch');
+ const mendo=meal?.key==='mendo'&&!custom(meal);
+ return '<section class="panel advice"><h3>'+ic('car',22)+(mendo?'게티 두 곳 사이 점심':'게티 두 곳을 같은 날 방문한다면')+'</h3>'+
+ (meal?'<p>'+meal.time+' · '+esc(meal.name)+'</p>':'')+
+ (mendoSchedule()?'<p>11:40에 하행 트램을 타러 가서 12:00에 센터 주차장을 출발하세요. 13:10에 식당에서 출발하면 13:25–13:40쯤 빌라에 도착할 계획이에요.</p>':'')+
+ (mendo?'<p>7번가에서 매장 뒤 주차장으로 진입하세요. 매장에서 확인받으면 발레 주차 1시간이 무료예요. 대기가 길면 샌드위치를 포장해 빌라 입장 후 카페 앞 야외 테이블에서 드세요.</p>':'')+
+ '<p>센터에서 빌라로 바로 갈 때는 차로 보통 20–45분이 걸려요. 센터 안내 데스크에서 당일 빌라 주차 쿠폰을 요청하세요.</p><div class="rowlinks">'+
+ (meal?mapLink(meal,'점심 지도'):'')+link(parkURL,'게티 이동·주차 안내','external')+(mendo?sources(meal):'')+'</div></section>'
+}
 function reservationView(){
- return '<div class="columns other"><div>'+bookPanel(true)+msgBox(clash(...bookings()))+vegasReservations()+'<section class="panel advice"><h3>'+ic('car',22)+'두 곳을 같은 날 방문한다면</h3><p>센터에서 빌라까지 차로 보통 20–45분이 걸려요. 센터 안내 데스크에서 당일 주차 쿠폰을 요청하세요. 월·화요일은 제외돼요.</p><p>12:00 센터 안 가든 테라스 카페에서 간단히 점심을 먹고 12:30에 트램으로 이동해 13:00까지 출발하는 걸 추천해요.</p>'+link(parkURL,'게티 이동·주차 안내','external')+mapLink(locations.garden,'점심 장소')+'</section></div><aside>'+hotelPanel()+flights()+progress()+'</aside></div>'
+ return '<div class="columns other"><div>'+bookPanel(true)+msgBox(clash(...bookings()))+vegasReservations()+gettyAdvice()+'</div><aside>'+hotelPanel()+flights()+progress()+'</aside></div>'
 }
 function packView(){
  const tasks=data.tasks,n=tasks.filter(e=>e.done).length;
@@ -272,10 +296,11 @@ document.addEventListener('click',ev=>{
 function detail(e){
  const ev=atDay(e.day),i=ev.indexOf(e),s=segment(ev[i-1],e);
  show('장소 상세 정보','<div class="detailtitle">'+photo(e)+'<div><div class="primarytext">'+dayLabel(e.day)+' · '+e.time+'</div><h3>'+esc(e.name)+'</h3></div></div>'+
- '<p class="note">'+esc(e.note)+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'지도에서 보기')+tourLinks(e)+'</section>'+
+ '<p class="note">'+esc(visitNote(e))+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'지도에서 보기')+tourLinks(e)+'</section>'+
+ (e.key==='mendo'&&!custom(e)?'<section class="line"><b>주차와 포장</b><p>매장에서 주차 확인을 받으면 발레 주차 1시간이 무료예요. 주문 대기가 길면 샌드위치를 포장해 빌라 입장 후 카페 앞 야외 테이블에서 드세요.</p></section>':'')+
  '<section class="line"><b>운영 정보</b><p>'+esc(hours(e))+'</p><div class="rowlinks">'+sources(e)+'</div></section>'+
  (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'구간 길찾기','external')+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
- '<p class="meta">2026. 12. '+(e.day>=28?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
+ '<p class="meta">2026. 12. '+(e.key==='mendo'?'13':e.day>=28?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
 }
 function route(){
  const ev=atDay(activeDay);
@@ -288,7 +313,7 @@ function route(){
 function selectDates(d,optional=false){return (optional?'<option value="0">날짜 미정</option>':'')+days.map(x=>'<option value="'+x+'" '+(d===x?'selected':'')+'>'+dayLabel(x)+'</option>').join('')}
 function datesDialog(){
  let bs=bookings();
- show('게티 예약 날짜 설정','<form id="dateform"><p class="meta">예약증에 적힌 LA 현지 날짜를 선택하세요. 여기서 바꾼 내용은 여행 일정에만 반영돼요.</p>'+bs.map(e=>'<div class="dateedit">'+photo(e)+'<label>'+esc(e.name)+' · '+e.time+'<select name="'+e.id+'">'+selectDates(e.day,true)+'</select></label></div>').join('')+'<label class="choice"><input type="checkbox" name="lunch" '+(data.lunch?'checked':'')+'>같은 날이면 센터 안 점심 일정 함께 넣기</label><div id="previewWarnings"></div><div class="meta">12/25 양쪽 휴관 · 12/28 센터 휴관 · 12/29 빌라 휴관<br>12/24와 12/31은 조기 마감 예정이에요.</div><button class="primary wide">일정에 반영</button></form>');
+ show('게티 예약 날짜 설정','<form id="dateform"><p class="meta">예약증에 적힌 LA 현지 날짜를 선택하세요. 여기서 바꾼 내용은 여행 일정에만 반영돼요.</p>'+bs.map(e=>'<div class="dateedit">'+photo(e)+'<label>'+esc(e.name)+' · '+e.time+'<select name="'+e.id+'">'+selectDates(e.day,true)+'</select></label></div>').join('')+'<label class="choice"><input type="checkbox" name="lunch" '+(data.lunch?'checked':'')+'>두 곳을 같은 날 방문하면 중간에 점심 일정 넣기</label><div id="previewWarnings"></div><div class="meta">12/25 양쪽 휴관 · 12/28 센터 휴관 · 12/29 빌라 휴관<br>12/24와 12/31은 조기 마감 예정이에요.</div><button class="primary wide">일정에 반영</button></form>');
  const form=$('#dateform');
  const trial=()=>bs.map(e=>({...e,day:+form.elements[e.id].value}));
  function preview(){$('#previewWarnings').innerHTML=msgBox(clash(...trial()))}
@@ -349,14 +374,14 @@ function settings(){
  $('#file').onchange=async ev=>{
   const file=ev.target.files[0];if(!file)return;
   try{if(file.size>1500000)throw Error();
-   const candidate=JSON.parse(await file.text());if(!valid(candidate))throw Error();updateVegas(candidate);
+   const candidate=JSON.parse(await file.text());if(!valid(candidate))throw Error();refreshTrip(candidate);
    show('백업을 불러올까요?','<p>현재 일정과 준비물이 선택한 파일의 내용으로 바뀝니다. 일정 '+candidate.events.length+'개, 준비물 '+candidate.tasks.length+'개를 불러옵니다.</p><div class="formActions">'+btn('more','취소','outline')+'<button id="apply" class="primary">불러오기</button></div>');
    $('#apply').onclick=()=>{undo=structuredClone(data);blocked=false;data=candidate;closeModal();record('백업을 불러왔어요.',true)}
   }catch{$('#fileNotice').innerHTML='<p class="warn">이 여행의 올바른 JSON 백업 파일을 선택하세요.</p>'}
  }
 }
 function info(){
- show('운영시간과 자료 출처','<p class="meta">2026년 12월 12–13일 확인 · 미 서부 현지 시각(PST)</p><h3>일정과 예약</h3><p>항공편과 여행 날짜, LA 숙소와 12/26 게티 두 곳의 예약은 전달해 주신 정보예요. 항공 시각은 e티켓을 확인하세요. 라스베이거스 호텔, 투어, 공연은 예약 후 직접 완료로 표시할 수 있어요. 나머지 일정은 편집 가능한 제안이며 실제 예약은 진행하지 않았어요.</p><h3>하루 지도</h3><p>핀 번호는 일정 순서이고 점선은 방문 순서를 이은 선이에요. 가까운 번호는 겹치지 않게 옮기고 실제 위치에 가는 선을 연결했어요. 실내 매장은 건물 단위로 표시될 수 있어요. 배경은 OpenStreetMap이며 연결이 안 될 때 기본 약도로 표시해요. 길찾기에는 각 장소의 주소를 사용해요.</p><h3>운영시간과 이동</h3><p>장소 이름을 누르면 운영시간과 확인한 링크가 표시돼요. 연말 특별 운영이 따로 표시되지 않은 경우 평소 기준이에요. 12월 24·25·31일에는 당일 재확인하세요.</p><p>게티 두 곳 사이 20–45분은 공식 안내예요. 나머지는 여유를 둔 계획용 추정치로 실시간 교통이 반영되지 않아요. 동선에서 일부 구간의 기본 소요시간과 Google 지도 길찾기를 열 수 있어요.</p><div class="rowlinks">'+link(parkURL,'게티 차량 이동','external')+link('https://www.rome2rio.com/s/Los-Angeles-Airport-LAX/Glendale-CA-USA','공항 이동','external')+link(getty+'center/parking-and-transportation/','I-405 교통 안내','external')+link('https://www.rome2rio.com/s/Glendale-Los-Angeles-County-CA-USA/Las-Vegas','글렌데일–라스베이거스','external')+'</div><p class="meta">표지와 장소 이미지는 AI로 만든 여행 일러스트 이미지예요. 실제 모습과 다를 수 있어요.</p>')
+ show('운영시간과 자료 출처','<p class="meta">2026년 12월 12–13일 확인 · 미 서부 현지 시각(PST)</p><h3>일정과 예약</h3><p>항공편과 여행 날짜, LA 숙소와 12/26 게티 두 곳의 예약은 전달해 주신 정보예요. 항공 시각은 e티켓을 확인하세요. 라스베이거스 호텔, 투어, 공연은 예약 후 직접 완료로 표시할 수 있어요. 나머지 일정은 편집 가능한 제안이며 실제 예약은 진행하지 않았어요.</p><h3>하루 지도</h3><p>핀 번호는 일정 순서이고 점선은 방문 순서를 이은 선이에요. 가까운 번호는 겹치지 않게 옮기고 실제 위치에 가는 선을 연결했어요. 실내 매장은 건물 단위로 표시될 수 있어요. 배경은 OpenStreetMap이며 연결이 안 될 때 기본 약도로 표시해요. 길찾기에는 각 장소의 주소를 사용해요.</p><h3>운영시간과 이동</h3><p>장소 이름을 누르면 운영시간과 확인한 링크가 표시돼요. 연말 특별 운영이 따로 표시되지 않은 경우 평소 기준이에요. 12월 24·25·31일에는 당일 재확인하세요.</p><p>게티 두 곳 사이 직행 20–45분은 공식 안내예요. 나머지는 여유를 둔 계획용 추정치로 실시간 교통이 반영되지 않아요. 동선에서 일부 구간의 기본 소요시간과 Google 지도 길찾기를 열 수 있어요.</p><div class="rowlinks">'+link(parkURL,'게티 차량 이동','external')+link('https://www.rome2rio.com/s/Los-Angeles-Airport-LAX/Glendale-CA-USA','공항 이동','external')+link(getty+'center/parking-and-transportation/','I-405 교통 안내','external')+link('https://www.rome2rio.com/s/Glendale-Los-Angeles-County-CA-USA/Las-Vegas','글렌데일–라스베이거스','external')+'</div><p class="meta">표지와 장소 이미지는 AI로 만든 여행 일러스트 이미지예요. 실제 모습과 다를 수 있어요.</p>')
 }
 document.addEventListener('click',ev=>{
  const target=ev.target.closest('[data-a]');if(!target)return;

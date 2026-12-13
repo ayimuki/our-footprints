@@ -21,6 +21,7 @@ place('pierburger','피어 버거','food',7,'Pier Burger, 330 Santa Monica Pier,
 place('griff','그리피스 천문대','pin',12,'Griffith Observatory, 2800 E Observatory Rd, Los Angeles, CA','화–금 12:00–22:00 · 토·일 10:00–22:00 · 월 휴관','https://griffithobservatory.org/visit/');
 place('center','게티 센터','museum',4,'N Sepulveda Blvd & Getty Center Dr, Los Angeles, CA 90049','화–금·일 10:00–18:30 · 토 10:00–21:00 · 월 휴관',getty+'center/');
 place('villa','게티 빌라','museum',5,'Getty Villa Museum, 17985 Pacific Coast Hwy, Pacific Palisades, CA','매일 10:00–17:00 · 화 휴관',getty+'villa/');
+place('mendo','멘도시노 팜스 산타모니카','food',-1,'Mendocino Farms, 631 Wilshire Blvd, Santa Monica, CA 90401','평소 매일 10:00–21:00 · 연말 특별 영업시간 미확인','https://www.mendocinofarms.com/location-directory/los-angeles/631-wilshire-blvd-santa-monica-ca-90401','영업시간과 주차');
 place('garden','가든 테라스 카페','food',-1,'Garden Terrace Cafe, Getty Center, Los Angeles, CA','화–금·일 11:00–17:00 · 토 11:00–19:00 · 월 휴무',getty+'center/food-and-drink/');
 const stays=['hotel','breakfast'],vgstays=['lvhotel','tour','bags','lvout','lvmeal','lvback','lvam','lvrest'],prep=['prep','pack'],cc='https://www.westfield.com/en/united-states/centurycity/retailers/',bell='https://bellagio.mgmresorts.com/en/',ven='https://www.venetianlasvegas.com/';
 place('lax','KE019 · LA 국제공항 도착','plane',0,'Los Angeles International Airport (LAX), Los Angeles, CA','KE019 인천–LA · 당일 시각은 e티켓 확인','https://www.flight.info/KE19','운항표 참고');
@@ -92,8 +93,8 @@ function initial(){
  add(26,'07:10','breakfast','아침 · 호텔 무료 조식 후 07:45 출발');
  add(26,'08:00','trader','에코백과 간식 쇼핑 · 늦어도 08:25에 출발','','차량 5–12분');
  add(26,'10:30','center','주차장에 09:50까지 도착하는 계획이에요. 트램으로 올라가 안내 데스크에서 빌라 주차 쿠폰을 받으세요.','','차량 35–75분','center');
- add(26,'12:00','garden','점심 · 센터 안에서 도시락으로 간단히 식사하고 12:30에 트램으로 이동하세요.','','관내 도보 5–10분','lunch');
- add(26,'14:00','villa','센터 주차장에서 13:00까지 출발하세요. PCH 북행 우측 차로로 진입하고 지하 주차장 진입 전 입장권을 저장해 두세요.','','차량 20–45분','villa');
+ add(26,'12:30','mendo','프로슈토 치킨 샌드위치와 샐러드 추천. 7번가 쪽 발레 주차는 매장 확인 시 1시간 무료예요.','','차량 20–30분','lunch');
+ add(26,'14:00','villa','PCH 북행 우측 차로에서 빌라로 진입하세요. 지하 주차장에 들어가기 전 입장권을 저장해 두세요.','','차량 15–30분','villa');
  add(26,'16:30','pier','15:45경 빌라 출발 · 피어 산책과 일몰 감상','','차량 20–45분');
  add(26,'17:45','pierburger','저녁 · 피어에서 버거와 프로즌 커스터드','','도보 3–7분');
  add(27,'07:10','breakfast','아침 · 호텔 조식 후 07:50 출발');
@@ -133,7 +134,7 @@ function initial(){
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
 // Merge only untouched fields from the first published trip. Never resurrect deleted items.
@@ -180,5 +181,25 @@ function updateVegas(d){
  for(const t of plan.tasks)if(t.id.startsWith('c3-')&&!d.tasks.some(v=>v.id===t.id)&&!existing.has(t.id))d.tasks.push(t);
  oldTitles.forEach((title,i)=>{if(d.titles[5+i]===title)d.titles[5+i]=presets[5+i]});
  d.westinRev=1;
+ return d
+}
+
+// Apply the new stop to defaults in older browser saves and imported backups.
+function refreshTrip(d){
+ updateVegas(d);
+ if(d.lunchRev===1)return d;
+ const meal=d.events.find(e=>e.id==='lunch');
+ const villa=d.events.find(e=>e.id==='villa');
+ const old=locations.garden;
+ if(meal?.key==='garden'&&meal.addr===old.addr&&meal.name===old.name){
+  const next=initial().events.find(e=>e.id==='lunch');
+  for(const field of ['key','name','addr'])meal[field]=next[field];
+  if(meal.time==='12:00')meal.time=next.time;
+  if(meal.note==="점심 · 센터 안에서 도시락으로 간단히 식사하고 12:30에 트램으로 이동하세요.")meal.note=next.note;
+  if(!meal.manual&&meal.travel==='관내 도보 5–10분')meal.travel=next.travel;
+  if(!villa.manual&&villa.travel==='차량 20–45분'&&villa.from==='lunch')villa.travel='차량 15–30분';
+ }
+ if(villa.note==="센터 주차장에서 13:00까지 출발하세요. PCH 북행 우측 차로로 진입하고 지하 주차장 진입 전 입장권을 저장해 두세요.")villa.note=initial().events.find(e=>e.id==='villa').note;
+ d.lunchRev=1;
  return d
 }
