@@ -71,7 +71,7 @@ place('ke6','KE006 · 인천행 출발','plane',-1,locations.las.addr,'12/31 겨
 const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 할리우드','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
 const tips=[
 '오늘은 한국 기준 출국 준비일이에요. 준비물 탭에서 가족별 서류와 짐을 확인하세요.',
-'KE019 탑승일은 12/24예요. 입국이나 렌터카 수령이 늦어지면 아메리카나 산책을 건너뛰고 저녁 식사를 먼저 하세요.',
+'호텔에 주차한 뒤 도보로 이동해요. 일찍 도착하면 19시, 늦어지면 20시 눈 행사에 맞춰 보세요.',
 '디즈니랜드와 유니버설 중 아직 선택하지 않았어요. 하나를 고른 뒤 입장권과 날짜별 운영시간을 확인하세요. 디즈니랜드는 입장권과 해당 날짜 파크 예약이 모두 필요해요.',
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
 '17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
@@ -82,7 +82,7 @@ const tips=[
 ];
 place('dtf','딘타이펑 글렌데일','food',-1,'Din Tai Fung, 1164 Galleria Way, Glendale, CA','일–목 10:00–22:00 · 금·토 10:00–22:30 · 연말 변동','https://dtf.com/en-us/locations/glendale');
 place('barstow','바스토 치폴레','food',20,'Chipotle, 2590 High Point Pkwy, Barstow, CA','월 10:30–23:00 · 해당 주 재확인','https://locations.chipotle.com/ca/barstow/2590-high-point-pkwy');
-function initial(){
+function baseTrip(){
  let events=[];
  function add(day,time,key,note,name='',travel='',id=''){
   const p=locations[key];events.push({id:id||'v'+events.length,key,day,time,note,name:name||p.name,addr:p.addr,cat:p.cat,done:false,travel,from:events.at(-1)?.day===day?events.at(-1).id:'base'})
@@ -198,7 +198,7 @@ function updateNewConfirmations(d){
  if(d.westinConfirmedRev!==1){if(d.vegas?.name==='웨스틴 라스베이거스 호텔 & 스파')d.vegas.confirmed=true;d.westinConfirmedRev=1}
  for(const t of initial().tasks.filter(x=>['book-disney-universal','book-tour','book-o','book-sphere','rental-sixt'].includes(x.id)))if(!d.tasks.some(x=>x.id===t.id))d.tasks.push(t);
  const plan=initial();
- for(const [id,note] of [['v29',plan.events.find(x=>x.id==='v29')?.note],['v30',plan.events.find(x=>x.id==='v30')?.note],['v32',plan.events.find(x=>x.id==='v32')?.note],['v35',plan.events.find(x=>x.id==='v35')?.note],['v38',plan.events.find(x=>x.id==='v38')?.note]]){const e=d.events.find(x=>x.id===id),oldNotes={v29:'',v30:'프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.',v32:'04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.',v35:'12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.',v38:'벨라지오 안에서 이동해 18:00까지 극장에 도착해요.'};if(e&&e.note===oldNotes[id]&&note)e.note=note}
+ for(const [id,note] of [['v29',plan.events.find(x=>x.id==='v29')?.note],['v30',plan.events.find(x=>x.id==='v30')?.note],['v32',plan.events.find(x=>x.id==='v32')?.note],['v35',plan.events.find(x=>x.id==='v35')?.note],['v38',plan.events.find(x=>x.id==='v38')?.note]]){const e=d.events.find(x=>x.id===id),oldNotes={v29:'차량 정리와 주유 후 반납 · 실제 계약서 주소 우선',v30:'프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.',v32:'04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.',v35:'12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.',v38:'벨라지오 안에서 이동해 18:00까지 극장에 도착해요.'};if(e&&e.note===oldNotes[id]&&note)e.note=note}
  const theme=plan.events.find(x=>x.day===25&&x.key==='disney'),existing=d.events.find(x=>x.day===25&&x.key==='disney');if(existing&&existing.note==='방문 제안 · 06:00에 간단한 아침을 챙겨 출발해 주차와 입장 대기 시간 확보')existing.note=theme.note;
  if(d.titles[2]==='디즈니랜드 크리스마스')d.titles[2]='테마파크 선택 · 디즈니랜드 또는 유니버설';
 }
@@ -208,6 +208,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
+ holidayPlan(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -295,4 +296,46 @@ function updateDriveDay(d){
  if(!d.events.some(e=>e.id==='stars27'||(e.day===27&&/명예의 거리|TCL Chinese Theatre|Walk of Fame/i.test(e.name+' '+e.addr)))&&!d.tasks.some(e=>e.id==='stars27')){
   d.events.push(plan.events.find(e=>e.id==='stars27'))
  }
+}
+
+// Compare each saved field with the prior itinerary before applying meal changes.
+place('roll','루크스 랍스터 · 산타모니카','food',-1,'Luke’s Lobster, 200 Santa Monica Blvd, Santa Monica, CA 90401','매일 11:00–20:00 · 연말 재확인','https://lukeslobster.com/pages/santa-monica');
+place('fox','Foxy’s · 글렌데일 브런치','food',-1,"Foxy's Restaurant, 206 W Colorado St, Glendale, CA 91204",'매일 07:00–20:00 · 연말 재확인','https://www.foxysrestaurant.com/contact');
+place('boil','보일링크랩 · 포장 전용 107호','food',-1,'The Boiling Crab To Go, 3377 Wilshire Blvd #107, Los Angeles, CA 90010','매일 12:00–22:00 · 연말 재확인','https://theboilingcrab.com/locations/koreatown/');
+function initial(){return holidayPlan(baseTrip())}
+function holidayPlan(d){
+ if(d.eveRev)return d;
+ d.eveRev=1;
+ const old=baseTrip(), find=(arr,id)=>arr.find(a=>a.id===id), event=id=>find(d.events,id);
+ function revise(id,fields,key){
+  const e=event(id),b=find(old.events,id);
+  if(!e||!b||e.done||e.key!==b.key||e.day!==b.day)return;
+  if(key){
+   if(e.name!==b.name||e.addr!==b.addr||e.note!==b.note||e.cat!==b.cat||e.xy)return;
+   const {name,addr,cat}=locations[key];Object.assign(fields,{key,name,addr,cat})
+  }
+  for(const [k,v] of Object.entries(fields))if(e[k]===b[k]&&!(e.manual&&['from','travel'].includes(k)))e[k]=v
+ }
+ if(d.titles[1]===old.titles[1])d.titles[1]='글렌데일의 크리스마스이브';
+ if(d.titles[2]==='디즈니랜드 크리스마스')d.titles[2]='테마파크 선택 전';
+ revise('in',{note:'SIXT 차량은 호텔에 주차하고 체크인 후 짐을 풀어요. 오늘 저녁은 걸어서 다녀와요. 도착 시각은 입국과 교통에 따라 달라져요.'});
+ revise('v4',{note:'아메리카나에서 파스타와 치즈케이크를 나눠 먹어요. 이브 마감은 미확인. 대기가 길면 트리와 눈을 먼저 보고 영업 중인 곳에서 저녁을 먹어요.'});
+ revise('v5',{name:'아메리카나 · 트리와 인공 눈',note:'19시 또는 20시 눈 행사에 맞춰 트리 앞에서 가족사진을 찍어요. 조명 산책 후 20:30쯤 호텔로 걸어 돌아가요. 쇼핑은 27일에도 가능해요.'});
+ const pier=event('v14');
+ if(pier?.key==='pier'&&pier.day===26&&!pier.done&&pier.time<'17:05'&&pier.addr===locations.pier.addr&&!find(d.tasks,'roll26')&&!d.events.some(e=>e.id==='roll26'||/Luke.s Lobster|루크스 랍스터/i.test(e.name+' '+e.addr))){
+  const {name,addr,cat}=locations.roll;
+  d.events.splice(d.events.indexOf(pier)+1,0,{id:'roll26',day:26,time:'17:05',key:'roll',name,addr,cat,done:false,from:pier.id,travel:'도보 10–20분',note:'피어에서 걸어와 랍스터롤 하나를 포장해 나눠 먹어요. 차는 해변 주차장에 그대로 두고, 줄이 길면 저녁 시간을 늦춰요.'});
+  revise('v15',{time:'19:00',from:'roll26',travel:'주차장 복귀 및 차량 50–85분'})
+ }
+ revise('v16',{time:'07:00',travel:'도보 15–25분',note:'호텔에 차를 두고 걸어서 미국식 아침 식사. 팬케이크와 달걀 요리를 나눠 먹고 호텔로 돌아와 08:05쯤 출발해요.'},'fox');
+ if(event('v16')?.key==='fox'){
+ revise('v17',{time:'09:25',travel:'호텔 복귀 후 차량과 도보 75–120분',note:'브록스턴에 주차하고 로이스 홀과 도서관 외관을 구경해요. 10:35쯤 인앤아웃으로 걸어가요.'});
+ revise('v18',{time:'11:15',note:'더블더블과 감자튀김. 줄이 길면 포장하고 브록스턴 주차장으로 돌아가요.'});
+ revise('v21',{time:'12:05',note:'스무디와 델리 쇼핑. 12:25 출발 목표로 짧게 둘러봐요.'})
+ }
+ revise('v20',{note:'아메리카나에 한 번 주차하고 Alo와 노드스트롬을 걸어서 둘러봐요.'});
+ revise('v19',{note:'On 신발 피팅 후 주차장으로 돌아가요. 코리아타운까지 왕복이 부담되면 저녁은 글렌데일에서 해결해요.'});
+ revise('v24',{time:'19:30',travel:'차량 및 주차 30–60분',note:'글렌데일에서 출발 전 213-389-2722 내선 3으로 픽업 시간을 확인해요. 새우와 옥수수, Whole Sha-Bang Mild 추천. 포장 후 숙소로 바로 복귀해 저녁을 먹어요.'},'boil');
+ revise('v29',{name:'SIXT · 도착 후 바로 반납',note:'공항 센터는 예시예요. 예약서의 지점과 시각을 먼저 확인하고 반납 후 택시로 웨스틴에 가요.'});
+ return d
 }

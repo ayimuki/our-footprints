@@ -1,6 +1,6 @@
 'use strict';
 // A shared garage is a single driving stop even when several visits use it.
-const garages={
+const garages={boil:{label:'윌셔 상가 주차장',addr:locations.boil.addr,fee:'요금 현장 확인',desc:'상가 주차장에 주차 후 포장 전용 107호로 가세요. 식당 홀은 115호예요.',src:locations.boil.site},
  home:{label:'글렌데일 호텔',addr:hotelAddress,xy:[34.14787,-118.25279],
   fee:'호텔 안내 하루 $40',desc:'레지던스 인 구내에 주차하고 프런트에서 등록과 재입차 조건을 확인하세요. 이브 저녁과 트리 구경은 걸어서 다녀오세요.',src:marriott+'overview/'},
  disney:{label:'미키 앤 프렌즈 주차장',addr:'Mickey & Friends Parking Structure, Disneyland Dr, Anaheim, CA',xy:[33.816,-117.923],
@@ -14,7 +14,7 @@ const garages={
   fee:'해변 유료 주차장',desc:'토요일에는 피어 위 주차장 대신 피어 북쪽 해변 주차장을 이용해요. 요금과 공사 우회는 현장 확인이 필요해요.',alt:['비치 Lot 4 South','Beach Lot 4 South, Bicknell Ave & Ocean Ave, Santa Monica, CA'],src:locations.pier.site},
  bcd:{label:'북창동 순두부 윌셔점',addr:locations.bcd.addr,fee:'이용 조건 현장 확인',desc:'매장 옆 고객 주차장 표지를 확인하세요. 발레 운영과 요금은 미확인이라 붐비면 매장에 문의하세요.',src:locations.bcd.site},
  westwood:{label:'브록스턴 공영주차장',addr:'Westwood Village Parking Structure, 1036 Broxton Ave, Los Angeles, CA 90024',xy:[34.0617,-118.447],
-  fee:'유료 · 요금표 확인',desc:'08:40 주차 목표. 보행자 광장 진입을 피하고 주차장 표지를 따르세요. 로이스 홀까지 편도 도보 약 20–30분이에요. 걷기 힘들면 UCLA P4 방문자 구역에 먼저 주차한 뒤 식사 때 이곳으로 이동하세요.',
+  fee:'유료 · 요금표 확인',desc:'보행자 광장 진입을 피하고 주차장 표지를 따르세요. 로이스 홀까지 편도 도보 약 20–30분이에요. 걷기 힘들면 UCLA P4 방문자 구역에 먼저 주차한 뒤 식사 때 이곳으로 이동하세요.',
   alt:['UCLA P4 · 방문자 구역','UCLA Parking Structure 4, Westwood Plaza, Los Angeles, CA'],more:['UCLA 주차','https://transportation.ucla.edu/campus-parking/visitors'],src:'https://locator.lacounty.gov/lac/Location/3042485/westwood-village-parking-structure'},
  beverly:{label:'345 N Beverly 공영주차장',addr:'345 N Beverly Drive Parking Structure, Beverly Hills, CA 90210',xy:[34.0693,-118.4016],
   fee:'하루 첫 입차 2시간 무료',desc:'에레혼 옆 345번지예요. 일요일 상층은 09시, 하층은 11시에 열어요. 무료 시간 이후 30분당 $3이며 재입차는 유료예요.',
@@ -28,12 +28,12 @@ const garages={
  observatory:{label:'그리피스 천문대 상단 주차장',addr:'Griffith Observatory Parking Lot, W Observatory Rd, Los Angeles, CA',xy:[34.1198,-118.3005],
   fee:'유료 · 카드 결제',desc:'주차장 진입은 왼쪽 차로예요. 주말 일몰에는 혼잡하니 16:10까지 자리가 없으면 글렌데일로 바로 이동하세요. 노상 주차를 찾아 돌 필요 없어요.',src:'https://griffithobservatory.org/visit/getting-here/'},
  glendale:{label:'아메리카나 셀프 주차장',addr:'The Americana at Brand Parking Structure, Americana Way, Glendale, CA',xy:[34.1443,-118.256],
-  fee:'유료 · 요금 현장 확인',desc:'Central Ave 또는 Brand Blvd에서 Americana Way로 진입하세요. Alo와 노드스트롬을 보고 길 건너 갤러리아에서 저녁까지 먹은 뒤 같은 차로 돌아와요. 진입 줄이 길면 바로 시립 마켓플레이스 주차장으로 가세요.',
+  fee:'유료 · 요금 현장 확인',desc:'Central Ave 또는 Brand Blvd에서 Americana Way로 진입하세요. Alo와 노드스트롬을 보고 주차장으로 돌아와요. 진입 줄이 길면 바로 시립 마켓플레이스 주차장으로 가세요.',
   alt:['시립 마켓플레이스 · 첫 90분 무료','Marketplace Parking Structure, 120 S Artsakh Ave, Glendale, CA'],more:['시립 주차장 안내','https://www.glendaleca.gov/government/departments/public-works/parking-services/public-parking'],src:'https://americanaatbrand.com/visit/'},
  photo:{label:'레이크 할리우드 파크',addr:locations.sign.addr,fee:'전용 주차장 미확인',desc:'공원 주소예요. 현장 표지상 허용된 노상 공간만 이용하세요. 주차가 어려우면 무리하지 말고 바스토로 출발하세요.',src:'https://hollywoodsign.us/'},
  rental:{label:'라스베이거스 렌터카 반납',addr:locations.carreturn.addr,fee:'계약서 주소 우선',desc:'해리 리드 공항 렌터카 센터로 반납하는 경우의 안내예요. 주유와 짐 정리 시간을 남기고 계약서에 적힌 반납지를 먼저 확인하세요.',src:locations.carreturn.site}
 };
-const garageKeys={hotel:'home',disney:'disney',trader:'trader',center:'center',villa:'villa',mendo:'mendo',pier:'pier',bcd:'bcd',ucla:'westwood',inout:'westwood',ere:'beverly',kith:'sunset',walkstars:'hollywood',griff:'observatory',aloGl:'glendale',onGl:'glendale',dtf:'glendale',sign:'photo',carreturn:'rental'};
+const garageKeys={boil:'boil',roll:'pier',fox:'home',hotel:'home',disney:'disney',trader:'trader',center:'center',villa:'villa',mendo:'mendo',pier:'pier',bcd:'bcd',ucla:'westwood',inout:'westwood',ere:'beverly',kith:'sunset',walkstars:'hollywood',griff:'observatory',aloGl:'glendale',onGl:'glendale',dtf:'glendale',sign:'photo',carreturn:'rental'};
 function lotOf(e){
  if(!e||e.day<24||e.day>28||custom(e)||e.id==='out')return null;
  return garages[garageKeys[e.key]]||null

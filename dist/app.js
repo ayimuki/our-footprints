@@ -88,7 +88,7 @@ function hours(e){
  if(k==='gcm'&&(d===24||d===31))return '연말 운영 08:00–'+(d===24?'18':'19')+':00 · 점포별 상이';
  if(k==='grove'&&d===25)return '크리스마스 · 점포별 영업 확인';
  if(k==='grove'&&d&&(d<=27||d===31))return '연말 운영 10:00–'+([24,31].includes(d)?'18':'22')+':00';
- if(k==='trader'&&d===24)return '이브 17:00 마감 · 공식 공지';
+ if(k==='cheese'&&d===24)return '이브 특별 영업시간 미확인 · 방문 전 확인';if(k==='trader'&&d===24)return '이브 17:00 마감 · 공식 공지';
  if(k==='disney'&&d===25)return '08:00–24:00 예상 · 공식 시간 미확인';
  if(['villa','center','garden'].includes(k)&&[24,31].includes(d))return '조기 마감 · 종료 시각 미확인';
  return locations[k].hours+([24,25,31].includes(d)&&!stays.includes(k)&&k!=='lax'?' · 연말 재확인':'')
@@ -132,9 +132,9 @@ function segment(prev,e){
   if(start.key==='barstow'&&e.key==='rocks'){ref='바스토에서 라스베이거스까지 기본 2시간 32분';url=rome+'Barstow/Las-Vegas'}
  }
  if(e.manual&&e.from===start.id)txt=e.travel;
- const walk=/도보|걸어|같은|관내/.test(txt);
+ const walk=!(start.key==='fox'&&e.key==='ucla')&&/도보|걸어|같은|관내/.test(txt);
  const useGarage=!walk&&e.day===27;
- const way=directionsUrl(useGarage?streetQuery(start):mapQuery(start),useGarage?streetQuery(e):mapQuery(e),walk);
+ const way=directionsUrl((useGarage||start.key==='roll'&&e.key==='bcd')?streetQuery(start):mapQuery(start),useGarage?streetQuery(e):mapQuery(e),walk);
  return {txt:txt?(txt+(txt==='같은 장소'||url===parkURL||e.manual?'':' 예상')):'이동시간 미확인',walk,way,ref,url,start}
 }
 function dayTitle(d){
