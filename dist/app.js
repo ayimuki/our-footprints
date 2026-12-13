@@ -31,9 +31,7 @@ const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>
 const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cls+'" data-a="'+action+'" data-id="'+esc(id)+'" '+(label?'aria-label="'+esc(label)+'"':'')+'>'+txt+'</button>';
 // All place and leg controls open the local map before leaving the site.
 const mapsRoot='https://www.google.com/maps/';
-const link=(url,txt,cls='',id='')=>url.startsWith(mapsRoot)?
- '<button type="button" class="'+cls+'" data-maps="'+esc(url)+'" data-place="'+esc(id)+'" aria-haspopup="dialog">'+txt+'</button>':
- '<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
+const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
