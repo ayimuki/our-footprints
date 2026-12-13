@@ -18,6 +18,7 @@ place('kith','Kith 웨스트 할리우드','bag',10,'Kith, 8500 Sunset Blvd, Wes
 place('weho','보테가 루이 웨스트 할리우드','food',15,'Bottega Louie, 8936 Santa Monica Blvd, West Hollywood, CA','일–목 07:00–22:00 · 금·토 07:00–23:00',bottega);
 place('pier','산타모니카 피어','pin',11,'Santa Monica Pier, 200 Santa Monica Pier, Santa Monica, CA','매일 06:00–22:00 · 놀이기구는 별도','https://www.santamonicapier.org/faqs/');
 place('pierburger','피어 버거','food',7,'Pier Burger, 330 Santa Monica Pier, Santa Monica, CA','매일 08:00–22:00','https://www.pierburger.com/','지도 등록 시간 · 공식 사이트');
+place('sign','할리우드 사인 가족사진','pin',-1,'Lake Hollywood Park, 3160 Canyon Lake Dr, Los Angeles, CA 90068','일출부터 일몰까지 · 임시 통제와 주차는 당일 확인','https://www.discoverlosangeles.com/things-to-do/the-guide-to-los-angeles-parks','LA 관광청 공원 안내');
 place('griff','그리피스 천문대','pin',12,'Griffith Observatory, 2800 E Observatory Rd, Los Angeles, CA','화–금 12:00–22:00 · 토·일 10:00–22:00 · 월 휴관','https://griffithobservatory.org/visit/');
 place('center','게티 센터','museum',4,'N Sepulveda Blvd & Getty Center Dr, Los Angeles, CA 90049','화–금·일 10:00–18:30 · 토 10:00–21:00 · 월 휴관',getty+'center/');
 place('villa','게티 빌라','museum',5,'Getty Villa Museum, 17985 Pacific Coast Hwy, Pacific Palisades, CA','매일 10:00–17:00 · 화 휴관',getty+'villa/');
@@ -69,7 +70,7 @@ const tips=[
 '선택 일정이에요. 티켓과 파크 예약을 확인한 뒤 방문하세요. 이른 출발에 대비해 전날 아침 간식을 준비해 두세요.',
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
 'UCLA는 겨울 휴무 기간이라 야외 위주로 돌아보세요. 쇼핑이 길어지면 그리피스는 생략하고 저녁을 드세요.',
-'글렌데일에서 라스베이거스까지 기본 주행은 약 4시간 23분이에요. 휴식과 정체로 늦어지면 사막의 설치물은 건너뛰세요.',
+'라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
 '12월 애리조나는 라스베이거스보다 1시간 빨라요. 현지 가이드와 만나는 시간을 어느 도시 기준으로 안내했는지 확인하세요.',
 '전날 투어가 늦게 끝났다면 오전 곤돌라는 생략하세요. 공연을 하나만 본다면 그 사이에 숙소에서 쉬어도 좋아요.',
 'RTC는 17시부터 스트립 일대 버스 우회를 안내했어요. 일반 차량 통제 시각은 별도 확인이 필요해요. 공항에 일찍 도착하면 수하물 접수까지 기다릴 수 있어요.'
@@ -106,11 +107,12 @@ function initial(){
  add(27,'14:55','kith','선셋 블러바드 플래그십과 Kith Treats 구경','','차량 15–35분');
  add(27,'16:45','griff','선택 · 15:40경 출발, 주차가 혼잡하면 생략하세요.','','차량 35–65분');
  add(27,'19:00','dtf','저녁 · 글렌데일 갤러리아에서 샤오롱바오와 볶음밥, 대기 확인','','차량 20–40분');
- add(28,'06:45','breakfast','아침 · 호텔에서 식사 후 짐 정리');
- add(28,'08:00','hotel','글렌데일에서 I-15 경유 라스베이거스로 이동','체크아웃과 렌터카 출발','같은 호텔','out');
- add(28,'10:45','barstow','점심 · 부리토 볼과 음료, 주유 후 11:40 출발','','차량 2시간–2시간 45분');
- add(28,'14:30','rocks','선택 · 이동이 늦어지면 생략하고 렌터카 반납지로 직행','','차량 2시간 15분–3시간');
- add(28,'16:00','carreturn','차량 정리와 주유 후 반납 · 실제 계약서 주소 우선','','차량 25–50분');
+ add(28,'06:30','breakfast','아침 · 전날 짐을 정리해 두고 호텔 조식 후 체크아웃해요.');
+ add(28,'07:10','hotel','짐을 싣고 글렌데일 숙소에서 출발해요.','체크아웃과 렌터카 출발','같은 호텔','out');
+ add(28,'07:45','sign','레이크 할리우드 파크 잔디밭에서 하이킹 없이 촬영해요. 사인이 머리 위에 오도록 몇 걸음 물러나서 2배 줌으로 찍어 보세요.','','차량 20–35분','sign28');
+ add(28,'10:45','barstow','점심 · 부리토 볼과 음료, 주유 후 11:40 출발','','차량 2시간 10분–2시간 40분','v27');
+ add(28,'14:30','rocks','선택 · 이동이 늦어지면 생략하고 렌터카 반납지로 직행','','차량 2시간 15분–3시간','v28');
+ add(28,'16:00','carreturn','차량 정리와 주유 후 반납 · 실제 계약서 주소 우선','','차량 25–50분','v29');
  add(28,'17:15','lvhotel','프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.','','택시 20–40분','v30');
  add(28,'18:15','lvmeal','저녁을 먹고 내일 아침으로 빵과 과일, 물을 미리 챙겨요.','','','v31');
  add(29,'04:00','tour','04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.','','','v32');
@@ -134,7 +136,7 @@ function initial(){
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
 // Merge only untouched fields from the first published trip. Never resurrect deleted items.
@@ -187,6 +189,7 @@ function updateVegas(d){
 // Apply the new stop to defaults in older browser saves and imported backups.
 function refreshTrip(d){
  updateVegas(d);
+ addPhotoStop(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -202,4 +205,34 @@ function refreshTrip(d){
  if(villa.note==="센터 주차장에서 13:00까지 출발하세요. PCH 북행 우측 차로로 진입하고 지하 주차장 진입 전 입장권을 저장해 두세요.")villa.note=initial().events.find(e=>e.id==='villa').note;
  d.lunchRev=1;
  return d
+}
+
+// One-time update. Preserve custom times, notes, previous visit checks, and deletions.
+function addPhotoStop(d){
+ if(d.signRev===1)return;
+ d.signRev=1;
+ const old=id=>d.events.find(e=>e.id===id);
+ if(d.tasks.some(t=>t.id==='sign28')||d.events.some(e=>e.id==='sign28'||e.key==='sign'||/lake hollywood park|레이크 할리우드 파크/i.test(e.addr+' '+e.name)))return;
+ const base=initial().events,next=id=>base.find(e=>e.id===id);
+ const out=old('out'),meal=old('v25'),lunch=old('v27');
+ const stop=next('sign28');
+ const sameHotel=e=>e&&e.day===28&&e.addr===hotelAddress&&e.key===next(e.id).key;
+ if(sameHotel(meal)&&meal.time==='06:45'&&sameHotel(out)&&out.time==='08:00'){
+  meal.time=next(meal.id).time;
+  if(meal.note==='아침 · 호텔에서 식사 후 짐 정리')meal.note=next(meal.id).note;
+ }
+ if(sameHotel(out)&&out.time==='08:00'&&(!meal||meal.day!==28||meal.time<'07:10')){
+  out.time=next('out').time;
+  if(out.note==='글렌데일에서 I-15 경유 라스베이거스로 이동')out.note=next('out').note;
+ }
+ if(out?.day===28&&out.time>'07:10'&&out.time<'22:30'){
+  const m=Number(out.time.slice(0,2))*60+Number(out.time.slice(3))+35;
+  stop.time=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ }
+ if(lunch?.day===28&&lunch.key==='barstow'&&!lunch.manual&&lunch.from==='out'&&lunch.travel==='차량 2시간–2시간 45분'){
+  lunch.from=stop.id;lunch.travel=next('v27').travel;
+ }
+ const anchor=out||meal;
+ const idx=anchor?d.events.indexOf(anchor)+1:d.events.findIndex(e=>e.day>=28);
+ d.events.splice(idx<0?d.events.length:idx,0,stop)
 }

@@ -10,13 +10,13 @@ const atlas=(()=>{
   mendo:[34.0212289,-118.4960653],pier:[34.00892,-118.49789],pierburger:[34.00917,-118.49734],ucla:[34.07290,-118.44219],
   inout:[34.0631,-118.44808],on:[34.05879,-118.41902],alo:[34.05879,-118.41902],
   ere:[34.06922,-118.4014],kith:[34.094,-118.37654],griff:[34.1184,-118.3004],
-  barstow:[34.85279,-117.08278],rocks:[35.839,-115.2709],carreturn:[36.06004,-115.16499],
+  sign:[34.1269448,-118.3261053],barstow:[34.85279,-117.08278],rocks:[35.839,-115.2709],carreturn:[36.06004,-115.16499],
   lvhotel:[36.1152,-115.16555],gondola:[36.12355,-115.16899],lux:[36.12183,-115.16868],
   sphere:[36.12124,-115.16207],gardenlv:[36.11198,-115.17656],snacks:[36.11384,-115.17552],
   show:[36.11299,-115.1768],fountains:[36.11299,-115.17396],roller:[36.11756,-115.16816],
   linq:[36.11742,-115.16989],las:[36.08612,-115.13687]
  };
- const notes={center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
+ const notes={sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
  const extra=[
   ['그랜드 캐니언 사우스림','Grand Canyon South Rim Visitor Center AZ',[36.059,-112.1085]],
   ['어퍼 앤텔로프','Upper Antelope Canyon AZ',[36.86191,-111.37433]],
@@ -367,7 +367,10 @@ const atlas=(()=>{
   const panel=$('#dailyMap');if(!panel)return;
   const points=daily(activeDay);
   if(!points.length){panel.hidden=true;return}
-  current=mount(panel,points,{day:activeDay,id:selectedByDay.get(activeDay)})
+  const requested=first&&new URLSearchParams(location.search).get('stop');
+  const deepLink=requested&&points.find(p=>p.id===requested);
+  if(deepLink)selectedByDay.set(activeDay,deepLink.id);
+  current=mount(panel,points,{day:activeDay,id:selectedByDay.get(activeDay),focus:!!deepLink})
  }
  return {refresh,openLink,close,daily,pairFor,parsePair}
 })();
