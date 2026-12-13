@@ -201,7 +201,7 @@ function stopCard(e,i,ev){
  let sub=visitNote(e)||e.addr;
  if(vgstays.includes(e.key)&&data.vegas.name){
    if(['lvam'].includes(e.key)&&atWestin())sub='The Good Plate · '+sub;
-   else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub;
+   else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub+(atWestin()?' 체크인 때 요청해 보세요. “If available, could we have a room with a view of the Sphere at no extra charge, keeping our two beds?” 전망은 미확정이에요.':'');
  }
  if(e.key==='tour')sub='픽업 후보지 · '+(data.vegas.name||'숙소 미정')+'\n'+sub;
  let trip=!s&&i&&!prep.includes(e.key)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+link(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';

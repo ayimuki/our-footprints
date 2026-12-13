@@ -77,7 +77,7 @@ const tips=[
 '17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
 '라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
 '12월 애리조나는 라스베이거스보다 1시간 빨라요. 현지 가이드와 만나는 시간을 어느 도시 기준으로 안내했는지 확인하세요.',
-'전날 투어가 늦으면 오전 공연 대신 10시부터 쇼핑해요. 공연장에 가기 전 쇼핑백은 호텔에 두세요.',
+'전날 투어가 늦으면 아침을 간단히 먹고 쇼핑을 시작해요. 공연장에 가기 전 쇼핑백은 호텔에 두세요.',
 'RTC는 17시부터 스트립 일대 버스 우회를 안내했어요. 일반 차량 통제 시각은 별도 확인이 필요해요. 공항에 일찍 도착하면 수하물 접수까지 기다릴 수 있어요.'
 ];
 place('dtf','딘타이펑 글렌데일','food',-1,'Din Tai Fung, 1164 Galleria Way, Glendale, CA','일–목 10:00–22:00 · 금·토 10:00–22:30 · 연말 변동','https://dtf.com/en-us/locations/glendale');
@@ -208,7 +208,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);vegasShopping(d);
+ holidayPlan(d);vegasShopping(d);brunchPlan(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -302,7 +302,7 @@ function updateDriveDay(d){
 place('roll','루크스 랍스터 · 산타모니카','food',-1,'Luke’s Lobster, 200 Santa Monica Blvd, Santa Monica, CA 90401','매일 11:00–20:00 · 연말 재확인','https://lukeslobster.com/pages/santa-monica');
 place('fox','Foxy’s · 글렌데일 브런치','food',-1,"Foxy's Restaurant, 206 W Colorado St, Glendale, CA 91204",'매일 07:00–20:00 · 연말 재확인','https://www.foxysrestaurant.com/contact');
 place('boil','보일링크랩 · 포장 전용 107호','food',-1,'The Boiling Crab To Go, 3377 Wilshire Blvd #107, Los Angeles, CA 90010','매일 12:00–22:00 · 연말 재확인','https://theboilingcrab.com/locations/koreatown/');
-function initial(){return vegasShopping(holidayPlan(baseTrip()))}
+function initial(){return brunchPlan(vegasShopping(holidayPlan(baseTrip())))}
 function holidayPlan(d){
  if(d.eveRev)return d;
  d.eveRev=1;
@@ -385,5 +385,41 @@ function vegasShopping(d){
  edit('v39',{travel:'도보 20–30분'});
  edit('v40',{time:'12:00',note:'브런치 후 링크 산책. 출출하면 버거를 나눠 먹어요.'})
  }
+ return d
+}
+
+place('bluehill','블루베리 힐 · 이스트 플라밍고','food',-1,'Blueberry Hill Family Restaurant, 1505 E Flamingo Rd, Las Vegas, NV 89119','통상 24시간 · 1505번지 지점 · 연말 재확인','https://www.blueberryhillrestaurants.com/locations');
+place('urth','얼스카페 · 윈 라스베이거스','coffee',-1,'Urth Caffé Wynn Plaza, 3131 S Las Vegas Blvd, Las Vegas, NV 89109','목 06:30–21:00 · 이브 특별 영업 미확인','https://www.urthcaffe.com/wynn-las-vegas');
+place('aloVegas','Alo · 시저스 팰리스 포럼숍','bag',-1,'Alo Yoga, The Forum Shops at Caesars Palace, 3500 Las Vegas Blvd S, Las Vegas, NV','12/31 매장 영업시간 미확인','https://www.simon.com/mall/the-forum-shops-at-caesars-palace/stores/alo-yoga');
+function brunchPlan(d){
+ if(d.brunchRev)return d;
+ d.brunchRev=1;
+ const old=vegasShopping(holidayPlan(baseTrip()));
+ d.events=d.events.filter(e=>!(e.key==='sphere'&&!e.confirmed&&!e.done));
+ d.tasks=d.tasks.filter(t=>t.id!=='book-sphere');
+ const task=d.tasks.find(t=>t.name==='스피어와 O 쇼 회차 · 입장권 저장');
+ if(task)task.name='O 쇼 회차 · 입장권 저장';
+ function change(id,fields,key){
+  const b=old.events.find(e=>e.id===id),e=d.events.find(e=>e.id===id);
+  if(!e||!b||e.done||e.confirmed||e.key!==b.key||e.day!==b.day||e.addr!==b.addr||e.name!==b.name)return;
+  if(key){
+   if(e.note!==b.note||e.xy)return;
+   const {name,cat,addr}=locations[key];Object.assign(fields,{name,key,cat,addr})
+  }
+  for(const k in fields)if(e[k]===b[k]&&!(e.manual&&['travel','from'].includes(k)))e[k]=fields[k]
+ }
+ change('v33',{time:'08:15',travel:'택시와 대기 15–25분',note:'미국식 아침 식사로 팬케이크와 달걀 요리를 나눠 먹어요. 09:20쯤 아울렛으로 출발해요. 전날 투어로 피곤하면 호텔 조식 후 아울렛으로 바로 가도 좋아요.'},'bluehill');
+ change('v34',{time:'10:00',from:'v33',travel:'택시와 대기 20–40분',note:'On 매장부터 쇼핑하고 12시 반쯤 아울렛에서 점심을 먹어요. 15시에는 호텔로 출발해요.'});
+ change('lunch30',{time:'15:35'});
+ change('v36',{time:'16:30'});
+ change('v39',{time:'08:30',from:'base',travel:'',note:'외출 전 짐을 맡기고 체크아웃해요. 16시 연장이 승인되면 짐을 객실에 두고 나가요.'});
+ change('am31',{time:'09:00',from:'v39',travel:'택시와 대기 15–30분',note:'윈 플라자에서 라떼와 브런치. 윈 호텔을 구경한 뒤 베네시안 방향으로 걸어가요.'},'urth');
+ change('v40',{time:'10:45',from:'am31',travel:'도보 15–30분',note:'실내 운하와 광장 산책. 곤돌라 탑승은 선택이에요.'},'gondola');
+ change('v41',{time:'12:00',travel:'도보 5–15분',note:'점심으로 파스타나 샐러드를 나눠 먹어요. 대기가 길면 간단히 먹고 포럼숍으로 이동해요.'},'lux');
+ if(![...d.events,...d.tasks].some(e=>e.id==='alo31'||e.key==='aloVegas')){
+  const {name,addr,cat}=locations.aloVegas;
+  d.events.push({name,addr,cat,key:'aloVegas',day:31,time:'13:15',id:'alo31',from:'v41',travel:'도보 15–30분',note:'Alo 쇼핑 후 14시까지 호텔로 출발해요. 연말 혼잡 시 쇼핑을 줄이고 공항 이동을 우선해요.',done:false})
+ }
+ change('rest31',{time:'14:35',from:'alo31',travel:'도보 25–40분'});
  return d
 }
