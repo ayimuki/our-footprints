@@ -240,3 +240,31 @@ button[data-maps]{min-height:40px;min-width:42px}
  .mapHeading h3 svg{display:none}
  .atlasActions a svg{display:none}
 }
+
+/* Drive-day shortcuts */
+.driveTools,.griffToggle,.garageChip,.parkLinks,.priceRow,.garageLink,.driveAction{display:flex;align-items:center}
+.driveTools{gap:9px;margin:0 0 12px}
+.driveTools:empty{display:none}
+.driveAction{gap:7px;justify-content:center;font-weight:700;color:var(--ink);border:1px solid var(--stroke);background:white;font-size:.94rem;min-height:45px;border-radius:13px;padding:8px 15px}
+.driveAction.park{color:var(--blue);border-color:#c4d7ff;background:#edf3ff}
+.driveAction svg,.garageChip svg,.garageLink svg{flex:none}
+.griffToggle{font-size:.87rem;justify-content:space-between;gap:6px;margin:-7px 2px 8px;color:var(--sub)}
+.textAct{color:var(--blue);font-weight:700;min-height:38px;flex:none;font-size:.89rem}
+.garageChip{padding:7px 10px;min-height:39px;max-width:100%;background:#ecf3ff;color:#164ab2;font-weight:700;border-radius:10px;font-size:.86rem;text-align:left;gap:6px;margin-top:9px;line-height:1.4}
+.garageChip:hover,.driveAction:hover{background:#e3edff}
+.garageBlock{padding:18px 0;border-top:1px solid var(--stroke)}
+.garageBlock:first-of-type{border-top:0}
+.garageBlock .pStop{font-size:.85rem;color:var(--blue);font-weight:700}
+.garageBlock h3{margin:4px 0 2px;font-size:1.12rem}
+.garageBlock strong{color:#16705e;font-size:.92rem}
+.garageBlock p{font-size:.94rem;line-height:1.65;margin:9px 0}
+.garageBlock .pStreet{font-size:.88rem;line-height:1.4;color:var(--sub)}
+.parkLinks{gap:7px;flex-wrap:wrap;margin:12px 0}
+.garageLink{gap:6px;line-height:1.35;font-weight:700;font-size:.88rem;padding:9px 11px;min-height:43px;border:1px solid #d9e4fa;border-radius:11px;color:var(--blue);text-decoration:none}
+.garageLink:first-child{background:var(--blue);color:white;border-color:var(--blue)}
+.priceLabel{margin:20px 0 8px}
+.priceRow{gap:10px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--stroke);font-weight:650;font-size:.96rem;font-variant-numeric:tabular-nums}
+.priceRow small{display:block;color:var(--sub);font-size:.82rem;font-weight:500}
+.priceRow b{flex:none}
+.priceHint{background:var(--pale);color:#224480;margin:15px 0;font-size:.94rem;padding:15px;border-radius:13px}
+@media(max-width:550px){.driveAction{padding:7px 6px;flex:1;gap:5px;font-size:.87rem}.driveTools{gap:6px}.griffToggle{font-size:.8rem}.garageChip{padding:7px;font-size:.83rem}}

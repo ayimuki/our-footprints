@@ -8,6 +8,7 @@ const atlas=(()=>{
   disney:[33.81209,-117.91897],jolly:[33.811661,-117.919368],plaza:[33.811724,-117.918509],
   center:[34.08764,-118.47578],villa:[34.04589,-118.56486],garden:[34.076954,-118.474461],
   mendo:[34.0212289,-118.4960653],pier:[34.00892,-118.49789],bcd:[34.061929,-118.3026002],pierburger:[34.00917,-118.49734],ucla:[34.07290,-118.44219],
+  walkstars:[34.10175,-118.34097],aloGl:[34.1445,-118.2564],onGl:[34.1434,-118.257],
   inout:[34.0631,-118.44808],on:[34.05879,-118.41902],alo:[34.05879,-118.41902],
   ere:[34.06922,-118.4014],kith:[34.094,-118.37654],griff:[34.1184,-118.3004],
   sign:[34.1269448,-118.3261053],barstow:[34.85279,-117.08278],rocks:[35.839,-115.2709],carreturn:[36.06004,-115.16499],
@@ -16,7 +17,7 @@ const atlas=(()=>{
   show:[36.11299,-115.1768],fountains:[36.11299,-115.17396],roller:[36.11756,-115.16816],
   linq:[36.11742,-115.16989],las:[36.08612,-115.13687]
  };
- const notes={bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
+ const notes={walkstars:'TCL 차이니즈 극장 앞 · 6925 Hollywood Blvd',aloGl:'아메리카나 쇼핑몰 안',onGl:'노드스트롬 건물 기준',bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
  const extra=[
   ['그랜드 캐니언 사우스림','Grand Canyon South Rim Visitor Center AZ',[36.059,-112.1085]],
   ['어퍼 앤텔로프','Upper Antelope Canyon AZ',[36.86191,-111.37433]],
@@ -30,6 +31,9 @@ const atlas=(()=>{
   for(const str of [p.addr,p.name])alias.set(normalize(str),{name:p.name,xy,note:notes[k]||''});
  }
  for(const [name,addr,xy] of extra)alias.set(normalize(addr),{name,xy,note:name==='인천국제공항'?'제2터미널 인근 · 탑승권 확인':'투어 후보 · 순서 미확정'});
+ for(const g of Object.values(garages)){
+  if(g.xy&&!alias.has(normalize(g.addr)))alias.set(normalize(g.addr),{name:g.label,xy:g.xy,note:'주차장 주변 · 실제 입구 표지 확인'});
+ }
  const safePair=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<85&&Math.abs(p[1])<=180;
  function parsePair(s){
   const m=s.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)$/);
@@ -121,7 +125,7 @@ const atlas=(()=>{
  function mount(root,points,opts={}){
   const expanded=!!opts.expanded;
   const {day,mode}=opts;
-  let selected=Math.max(0,points.findIndex(p=>p.id&&p.id===opts.id));
+  let selected=Number.isInteger(opts.index)&&points[opts.index]?opts.index:Math.max(0,points.findIndex(p=>p.id&&p.id===opts.id));
   const withXY=points.filter(p=>p.xy);
   const missing=points.length-withXY.length;
   const tour=points.some(p=>p.key==='tour');

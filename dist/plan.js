@@ -20,6 +20,9 @@ place('pier','산타모니카 피어','pin',11,'Santa Monica Pier, 200 Santa Mon
 place('bcd','북창동 순두부 윌셔점','food',-1,'BCD Tofu House, 3575 Wilshire Blvd, Los Angeles, CA 90010','공식 지점 목록 기준 일–목 07:00–다음 날 03:00 · 금–토 07:00–다음 날 04:00 · 연말 특별 영업 미확인','https://www.bcdtofuhouse.com/locations','공식 영업시간');
 place('pierburger','피어 버거','food',7,'Pier Burger, 330 Santa Monica Pier, Santa Monica, CA','매일 08:00–22:00','https://www.pierburger.com/','지도 등록 시간 · 공식 사이트');
 place('sign','할리우드 사인 가족사진','pin',-1,'Lake Hollywood Park, 3160 Canyon Lake Dr, Los Angeles, CA 90068','일출부터 일몰까지 · 임시 통제와 주차는 당일 확인','https://www.discoverlosangeles.com/things-to-do/the-guide-to-los-angeles-parks','LA 관광청 공원 안내');
+place('walkstars','할리우드 명예의 거리','pin',-1,'TCL Chinese Theatre, 6925 Hollywood Blvd, Hollywood, CA 90028','야외 보도 · 오베이션 일–목 10:00–20:00, 금–토 10:00–21:00 · 극장 앞마당은 행사 시 제한 가능','https://www.ovationhollywood.com/visit/','오베이션 안내');
+place('aloGl','Alo 아메리카나','bag',8,'ALO, 839 Americana Way Ste D10, Glendale, CA 91210','일 11:00–20:00 · 월–목 10:00–21:00 · 금–토 10:00–22:00 · 연말 재확인','https://americanaatbrand.com/shopping/alo/','Alo 매장 안내');
+place('onGl','On · 노드스트롬 글렌데일','bag',-1,'Nordstrom at the Americana at Brand, 102 Caruso Ave, Glendale, CA 91210','일 11:00–20:00 · 노드스트롬 신발 매장 · 연말 영업과 On 재고 재확인','https://www.nordstrom.com/store-details/nordstrom-at-the-americana-at-brand','노드스트롬 안내');
 place('griff','그리피스 천문대','pin',12,'Griffith Observatory, 2800 E Observatory Rd, Los Angeles, CA','화–금 12:00–22:00 · 토·일 10:00–22:00 · 월 휴관','https://griffithobservatory.org/visit/');
 place('center','게티 센터','museum',4,'N Sepulveda Blvd & Getty Center Dr, Los Angeles, CA 90049','화–금·일 10:00–18:30 · 토 10:00–21:00 · 월 휴관',getty+'center/');
 place('villa','게티 빌라','museum',5,'Getty Villa Museum, 17985 Pacific Coast Hwy, Pacific Palisades, CA','매일 10:00–17:00 · 화 휴관',getty+'villa/');
@@ -64,13 +67,13 @@ place('roller','하이 롤러','pin',30,'High Roller Observation Wheel, 3545 S L
 place('linq','인앤아웃 링크 프롬나드','food',7,'In-N-Out Burger, 3545 S Las Vegas Blvd Ste L24, Las Vegas, NV','일–목 10:30–다음 날 01:00 · 금·토 10:30–다음 날 01:30','https://locations.in-n-out.com/320');
 place('las','해리 리드 공항 T3','plane',-1,'Harry Reid International Airport Terminal 3 Departures, Las Vegas, NV','공항 안내상 대한항공은 터미널 3 · 당일 탑승권 우선','https://www.harryreidairport.com/flights/airlines');
 place('ke6','KE006 · 인천행 출발','plane',-1,locations.las.addr,'12/31 겨울 운항표 22:50 · 실제 출발 시각은 e티켓 확인','https://www.flightinformation.com/KE6-LAS-ICN','운항표 참고');
-const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 LA 쇼핑','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
+const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 할리우드','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
 const tips=[
 '오늘은 한국 기준 출국 준비일이에요. 준비물 탭에서 가족별 서류와 짐을 확인하세요.',
 'KE019 탑승일은 12/24예요. 입국이나 렌터카 수령이 늦어지면 아메리카나 산책을 건너뛰고 저녁 식사를 먼저 하세요.',
 '선택 일정이에요. 티켓과 파크 예약을 확인한 뒤 방문하세요. 이른 출발에 대비해 전날 아침 간식을 준비해 두세요.',
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
-'UCLA는 겨울 휴무 기간이라 야외 위주로 돌아보세요. 쇼핑이 길어지면 그리피스는 생략하고 저녁을 드세요.',
+'17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
 '라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
 '12월 애리조나는 라스베이거스보다 1시간 빨라요. 현지 가이드와 만나는 시간을 어느 도시 기준으로 안내했는지 확인하세요.',
 '전날 투어가 늦게 끝났다면 오전 곤돌라는 생략하세요. 공연을 하나만 본다면 그 사이에 숙소에서 쉬어도 좋아요.',
@@ -99,16 +102,17 @@ function initial(){
  add(26,'14:00','villa','PCH 북행 우측 차로에서 빌라로 진입하세요. 지하 주차장에 들어가기 전 입장권을 저장해 두세요.','','차량 15–30분','villa');
  add(26,'16:30','pier','15:45경 빌라 출발 · 피어 산책과 일몰 감상','','차량 20–45분');
  add(26,'18:30','bcd','저녁 · LA갈비와 순두부 콤보 추천. 예약 없이 방문하는 곳이라 대기 시간을 넉넉히 잡아요.','','차량 35–60분','v15');
- add(27,'07:10','breakfast','아침 · 호텔 조식 후 07:50 출발');
- add(27,'09:00','ucla','로이스 홀과 파월 도서관 외관 산책 · 약 45분','','차량 35–65분');
- add(27,'10:40','inout','이른 점심 · 웨스트우드에서 더블더블과 감자튀김','','도보 20–30분');
- add(27,'11:50','on','센추리 시티 1층 · 운동화 피팅','','차량 15–30분');
- add(27,'12:35','alo','같은 쇼핑몰 1층에서 애슬레저 쇼핑','','도보 3–8분');
- add(27,'13:45','ere','간식 · 스무디와 델리, 여유 있으면 로데오 드라이브 산책','','차량 10–25분');
- add(27,'14:55','kith','선셋 블러바드 플래그십과 Kith Treats 구경','','차량 15–35분');
- add(27,'16:45','griff','선택 · 15:40경 출발, 주차가 혼잡하면 생략하세요.','','차량 35–65분');
- add(27,'19:00','dtf','저녁 · 글렌데일 갤러리아에서 샤오롱바오와 볶음밥, 대기 확인','','차량 20–40분');
- add(28,'06:30','breakfast','아침 · 전날 짐을 정리해 두고 호텔 조식 후 체크아웃해요.');
+ add(27,'07:10','breakfast','호텔 조식 후 07:40 출발 목표. 08:40쯤 웨스트우드에 주차하고 캠퍼스로 걸어가요.','','','v16');
+ add(27,'09:00','ucla','겨울 휴무 기간이라 로이스 홀과 파월 도서관 외관 위주로 둘러봐요. 10:00에 인앤아웃으로 출발해요.','','차량 35–60분 + 도보 20–30분','v17');
+ add(27,'10:40','inout','이른 점심 · 더블더블과 감자튀김. 식사 후 브록스턴 주차장까지 걸어서 돌아가요.','','도보 20–30분','v18');
+ add(27,'11:50','ere','베벌리힐스에서 스무디와 델리 쇼핑. 12:20쯤 출발해요.','','차량 15–30분','v21');
+ add(27,'12:50','kith','선셋 블러바드 플래그십과 Kith Treats. 13:30에는 할리우드로 출발해요.','','차량 15–30분','v22');
+ add(27,'14:15','walkstars','오베이션에서 돌비 극장 외관을 보고, 6925번지에서 미키마우스 별과 TCL 차이니즈 극장 앞 손도장을 찾아봐요. 15:15에 차로 돌아가요.','','차량 및 주차 20–45분','stars27');
+ add(27,'16:00','griff','선택 · 16:10까지 주차가 어려우면 글렌데일로 바로 가요. 전망을 보고 16:45에 출발해요.','','차량 및 주차 25–45분','v23');
+ add(27,'17:45','aloGl','아메리카나에서 Alo 피팅. 저녁까지 차를 옮기지 않고 걸어 다녀요.','','차량 및 주차 25–55분','v20');
+ add(27,'18:15','onGl','같은 쇼핑몰 노드스트롬 신발 매장에서 On을 찾아보세요. 취급 모델과 사이즈는 매장에 확인하세요.','','도보 3–8분','v19');
+ add(27,'19:00','dtf','길 건너 글렌데일 갤러리아에서 저녁. 매장 대기를 확인하고 식사 후 주차장으로 돌아와요.','','도보 5–15분','v24');
+ add(28,'06:30','breakfast','아침 · 전날 짐을 정리해 두고 호텔 조식 후 체크아웃해요.','','','v25');
  add(28,'07:10','hotel','짐을 싣고 글렌데일 숙소에서 출발해요.','체크아웃과 렌터카 출발','같은 호텔','out');
  add(28,'07:45','sign','레이크 할리우드 파크 잔디밭에서 하이킹 없이 촬영해요. 사인이 머리 위에 오도록 몇 걸음 물러나서 2배 줌으로 찍어 보세요.','','차량 20–35분','sign28');
  add(28,'10:45','barstow','점심 · 부리토 볼과 음료, 주유 후 11:40 출발','','차량 2시간 10분–2시간 40분','v27');
@@ -137,7 +141,7 @@ function initial(){
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,bcdRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,bcdRev:1,driveRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
 // Merge only untouched fields from the first published trip. Never resurrect deleted items.
@@ -192,6 +196,7 @@ function refreshTrip(d){
  updateVegas(d);
  addPhotoStop(d);
  updateDinner(d);
+ updateDriveDay(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -251,4 +256,32 @@ function updateDinner(d){
  if(dinner.time==='17:45')dinner.time=next.time;
  if(dinner.note==='저녁 · 피어에서 버거와 프로즌 커스터드')dinner.note=next.note;
  if(!dinner.manual&&dinner.travel==='도보 3–7분')dinner.travel=next.travel
+}
+
+// Keep the original keys in locations for edited stops and earlier backups.
+function updateDriveDay(d){
+ if(d.driveRev===1)return;
+ d.driveRev=1;
+ const oldRows=[["v16", "breakfast", "07:10", "아침 · 호텔 조식 후 07:50 출발", "", "base"],
+  ["v17", "ucla", "09:00", "로이스 홀과 파월 도서관 외관 산책 · 약 45분", "차량 35–65분", "v16"],
+  ["v18", "inout", "10:40", "이른 점심 · 웨스트우드에서 더블더블과 감자튀김", "도보 20–30분", "v17"],
+  ["v19", "on", "11:50", "센추리 시티 1층 · 운동화 피팅", "차량 15–30분", "v18"],
+  ["v20", "alo", "12:35", "같은 쇼핑몰 1층에서 애슬레저 쇼핑", "도보 3–8분", "v19"],
+  ["v21", "ere", "13:45", "간식 · 스무디와 델리, 여유 있으면 로데오 드라이브 산책", "차량 10–25분", "v20"],
+  ["v22", "kith", "14:55", "선셋 블러바드 플래그십과 Kith Treats 구경", "차량 15–35분", "v21"],
+  ["v23", "griff", "16:45", "선택 · 15:40경 출발, 주차가 혼잡하면 생략하세요.", "차량 35–65분", "v22"],
+  ["v24", "dtf", "19:00", "저녁 · 글렌데일 갤러리아에서 샤오롱바오와 볶음밥, 대기 확인", "차량 20–40분", "v23"]];
+ const plan=initial();
+ if(d.titles[4]==='UCLA와 LA 쇼핑')d.titles[4]=plan.titles[4];
+ for(const [id,key,time,note,travel,from] of oldRows){
+  const e=d.events.find(x=>x.id===id),old=locations[key],next=plan.events.find(x=>x.id===id);
+  if(!e||e.day!==27||e.key!==key||e.done||e.addr!==old.addr||e.name!==old.name)continue;
+  if(e.time===time)e.time=next.time;
+  if(e.note===note)e.note=next.note;
+  if(!e.manual&&e.travel===travel&&e.from===from){e.from=next.from;e.travel=next.travel}
+  if(key!==next.key)for(const field of ['key','addr','name'])e[field]=next[field];
+ }
+ if(!d.events.some(e=>e.id==='stars27'||(e.day===27&&/명예의 거리|TCL Chinese Theatre|Walk of Fame/i.test(e.name+' '+e.addr)))&&!d.tasks.some(e=>e.id==='stars27')){
+  d.events.push(plan.events.find(e=>e.id==='stars27'))
+ }
 }
