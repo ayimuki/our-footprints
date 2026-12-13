@@ -8,13 +8,13 @@ const bottega='https://bottegalouie.com/locations',disney='https://disneyland.di
 const categories={plane:'항공',bed:'숙소',food:'식사',pin:'관광',bag:'쇼핑',coffee:'카페',museum:'미술관',car:'이동',star:'기타'};
 const locations={};
 function place(key,name,cat,photo,addr,hours,site,source='공식 안내'){locations[key]={name,cat,photo,addr,hours,site,source}}
-place('disney','디즈니랜드 파크','pin',-1,'Disneyland Park, Anaheim, CA','입장권과 날짜별 파크 예약 필요 · 운영일 공식 달력 확인',disney+'calendars/day/');
+place('disney','디즈니 캘리포니아 어드벤처','pin',-1,'Disney California Adventure Park, Anaheim, CA','12/25 날짜별 입장권·파크 예약·운영시간 확인',disney+'calendars/day/');
 place('universal','유니버설 스튜디오 할리우드','pin',-1,'Universal Studios Hollywood, 100 Universal City Plaza, Universal City, CA 91608','날짜별 1일권과 운영시간 확인 · 익스프레스는 선택', 'https://www.universalstudioshollywood.com/web/en/us/tickets-and-passes');
-place('jolly','졸리 홀리데이 베이커리 카페','food',-1,'Jolly Holiday Bakery Cafe, Disneyland Park, Anaheim, CA','파크 내 영업시간 미확인',disney+'dining/disneyland/jolly-holiday-bakery-cafe/');
-place('plaza','플라자 인','food',-1,'Plaza Inn, Disneyland Park, Anaheim, CA','파크 내 영업시간 미확인',disney+'dining/disneyland/plaza-inn/');
+place('jolly','파시픽 와프 카페','food',-1,'Pacific Wharf Cafe, Disney California Adventure Park, Anaheim, CA','파크 내 영업시간 미확인 · 당일 앱에서 확인',disney+'dining/disney-california-adventure/pacific-wharf-cafe/');
+place('plaza','카테이 서클 레스토랑','food',-1,'Carthay Circle Restaurant, Disney California Adventure Park, Anaheim, CA','영업·예약 상황 미확인 · 당일 앱에서 확인',disney+'dining/disney-california-adventure/carthay-circle-restaurant/');
 place('ucla','UCLA 로이스 홀','pin',6,'Royce Hall, 10745 Dickson Ct, Los Angeles, CA 90095','12/23–1/1 겨울 휴무 기간 · 건물 출입 미확인','https://campusservices.ucla.edu/campus-services-during-winter-curtailment-dec-23-2026-jan-1-2027');
 place('inout','인앤아웃 웨스트우드','food',7,'In-N-Out Burger, 922 Gayley Ave, Los Angeles, CA','일–목 10:30–다음 날 01:00 · 금·토 10:30–다음 날 01:30','https://locations.in-n-out.com/119');
-place('ere','Erewhon 베벌리힐스','coffee',9,'Erewhon, 339 N Beverly Dr, Beverly Hills, CA','매일 07:00–22:00 · 카페 마감 별도 확인','https://discoverdowntownbeverlyhills.com/place/erewhon','베벌리힐스 상권 안내');
+place('ere','Erewhon 베벌리힐스','coffee',9,'Erewhon, 339 N Beverly Dr, Beverly Hills, CA','매장 안내 통상 07:00–22:00 · 공식 페이지 영업시간/연말 특별시간 미표기, 방문 전 확인','https://erewhon.com/locations','Erewhon 매장 목록 · 시간 미표기');
 place('kith','Kith 웨스트 할리우드','bag',10,'Kith, 8500 Sunset Blvd, West Hollywood, CA','월–토 11:00–20:00 · 일 11:00–19:00','https://kith.com/pages/kith-west-hollywood');
 place('weho','보테가 루이 웨스트 할리우드','food',15,'Bottega Louie, 8936 Santa Monica Blvd, West Hollywood, CA','일–목 07:00–22:00 · 금·토 07:00–23:00',bottega);
 place('pier','산타모니카 피어','pin',11,'Santa Monica Pier, 200 Santa Monica Pier, Santa Monica, CA','매일 06:00–22:00 · 놀이기구는 별도','https://www.santamonicapier.org/faqs/');
@@ -38,7 +38,7 @@ categories.list='준비';
 place('pack','가방 정리와 준비물 체크','list',27,'','시간은 준비 일정 예시','');
 place('snow','아메리카나 앳 브랜드','pin',17,'The Americana at Brand, 889 Americana Way, Glendale, CA','인공 눈 행사 19:00·20:00 예정 · 매장별 영업 별도 확인','https://americanaatbrand.com/events/nightly-snowfall-2/');
 place('cheese','더 치즈케이크 팩토리','food',19,'The Cheesecake Factory, 511 Americana Way, Glendale, CA','월–목 11:00–22:00 · 금·토 11:00–23:00 · 일 10:00–22:00','https://locations.thecheesecakefactory.com/ca/glendale-141.html');
-place('trader','트레이더 조스 글렌데일','bag',9,'Trader Joe’s, 103 E Glenoaks Blvd, Glendale, CA','매일 08:00–21:00','https://locations.traderjoes.com/ca/glendale/53/');
+place('trader','트레이더 조스 모노로비아 · 조슈아트리 가는 길','bag',9,'Trader Joe’s, 604 W Huntington Dr, Monrovia, CA 91016','보통 매일 08:00–21:00 · 연말 영업시간 재확인','https://locations.traderjoes.com/ca/monrovia/112/','Trader Joe’s 매장 안내');
 place('on','On 센추리 시티','bag',10,'On Store Westfield Century City, 10250 Santa Monica Blvd Suite 1985, Los Angeles, CA','일 11:00–20:00 · 1층 · 해당 주 운영 재확인',cc+'on/85253');
 place('alo','Alo 센추리 시티','bag',8,'Alo Yoga, Westfield Century City, 10250 Santa Monica Blvd, Los Angeles, CA','일 10:00–20:00 · 1층 · 해당 주 운영 재확인',cc+'alo-yoga/81162');
 place('rocks','세븐 매직 마운틴스','pin',21,'Seven Magic Mountains, S Las Vegas Blvd, Sloan, NV','야외 설치물 · 당일 개방 여부 미확인','https://sevenmagicmountains.com/');
