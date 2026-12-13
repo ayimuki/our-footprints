@@ -32,7 +32,7 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // Place and leg links go straight to Google Maps; the daily map remains interactive in place.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
+const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" data-a="map" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
@@ -204,8 +204,8 @@ function stopCard(e,i,ev){
    else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub+(atWestin()?' 체크인 때 요청해 보세요. “If available, could we have a room with a view of the Sphere at no extra charge, keeping our two beds?” 전망은 미확정이에요.':'');
  }
  if(e.key==='tour')sub='픽업 후보지 · '+(data.vegas.name||'숙소 미정')+'\n'+sub;
- let trip=!s&&i&&!prep.includes(e.key)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+link(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';
- return (i?trip:s?'<div class="firstleg">'+link(s.way,ic(s.walk?'walk':'car',16)+'숙소 출발 · '+esc(s.txt),'leglink')+'</div>':'')+'<div class="stop '+(e.done?'checked':'')+'"><time>'+e.time+'</time><span class="node"></span><article>'+photo(e)+
+ let trip=!s&&i&&!prep.includes(e.key)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';
+ return (i?trip:s?'<div class="firstleg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+'숙소 출발 · '+esc(s.txt),'leglink')+'</div>':'')+'<div class="stop '+(e.done?'checked':'')+'"><time>'+e.time+'</time><span class="node"></span><article>'+photo(e)+
  '<div class="stopText"><div class="cap"><b class="mobileTime">'+e.time+'</b><span class="label '+e.cat+'">'+esc(categories[e.cat])+'</span>'+(b?'<span class="bookstat">예약</span>':vegasBookingKeys.includes(e.key)?confirmed(e):'')+(noMap(e)&&!prep.includes(e.key)?'<span class="pending">숙소 미정</span>':'')+(closed(e)?'<span class="pending">휴무 확인</span>':'')+'</div>'+
  '<button class="stopTitle" data-a="detail" data-id="'+ident+'">'+esc(e.name)+'</button><p>'+esc(sub)+'</p>'+garageChip(e,i,ev)+'<div class="cardActions">'+mapLink(e)+'<i></i>'+btn('detail',ic('clock',15)+'상세 정보','light',e.id, e.name+' 상세 정보')+'<i></i>'+btn('edit',ic('edit',15)+'편집','light',e.id,e.name+' 편집')+'</div></div>'+tick(e)+'</article></div>'+
  ''
@@ -430,6 +430,7 @@ function info(){
 document.addEventListener('click',ev=>{
  const target=ev.target.closest('[data-a]');if(!target)return;
  ev.preventDefault();const {a,id}=target.dataset;
+ if(a==='map'){location.assign(target.href);return}
  if($('.dates'))sessionScroll=$('.dates').scrollLeft;
  const item=byId(id),task=data.tasks.find(t=>t.id===id);
  switch(a){
