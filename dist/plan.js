@@ -208,7 +208,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);vegasShopping(d);brunchPlan(d);
+ holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -302,7 +302,7 @@ function updateDriveDay(d){
 place('roll','루크스 랍스터 · 산타모니카','food',-1,'Luke’s Lobster, 200 Santa Monica Blvd, Santa Monica, CA 90401','매일 11:00–20:00 · 연말 재확인','https://lukeslobster.com/pages/santa-monica');
 place('fox','Foxy’s · 글렌데일 브런치','food',-1,"Foxy's Restaurant, 206 W Colorado St, Glendale, CA 91204",'매일 07:00–20:00 · 연말 재확인','https://www.foxysrestaurant.com/contact');
 place('boil','보일링크랩 · 포장 전용 107호','food',-1,'The Boiling Crab To Go, 3377 Wilshire Blvd #107, Los Angeles, CA 90010','매일 12:00–22:00 · 연말 재확인','https://theboilingcrab.com/locations/koreatown/');
-function initial(){return brunchPlan(vegasShopping(holidayPlan(baseTrip())))}
+function priorTrip(){return brunchPlan(vegasShopping(holidayPlan(baseTrip())))}
 function holidayPlan(d){
  if(d.eveRev)return d;
  d.eveRev=1;

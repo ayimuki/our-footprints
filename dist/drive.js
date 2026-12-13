@@ -17,7 +17,7 @@ const garages={boil:{label:'윌셔 상가 주차장',addr:locations.boil.addr,fe
   fee:'유료 · 요금표 확인',desc:'보행자 광장 진입을 피하고 주차장 표지를 따르세요. 로이스 홀까지 편도 도보 약 20–30분이에요. 걷기 힘들면 UCLA P4 방문자 구역에 먼저 주차한 뒤 식사 때 이곳으로 이동하세요.',
   alt:['UCLA P4 · 방문자 구역','UCLA Parking Structure 4, Westwood Plaza, Los Angeles, CA'],more:['UCLA 주차','https://transportation.ucla.edu/campus-parking/visitors'],src:'https://locator.lacounty.gov/lac/Location/3042485/westwood-village-parking-structure'},
  beverly:{label:'345 N Beverly 공영주차장',addr:'345 N Beverly Drive Parking Structure, Beverly Hills, CA 90210',xy:[34.0693,-118.4016],
-  fee:'하루 첫 입차 2시간 무료',desc:'에레혼 옆 345번지예요. 일요일 상층은 09시, 하층은 11시에 열어요. 무료 시간 이후 30분당 $3이며 재입차는 유료예요.',
+  fee:'하루 첫 입차 2시간 무료',desc:'에레혼 옆 345번지예요. 운영시간은 방문 전 확인하세요. 무료 시간 이후 30분당 $3이며 재입차는 유료예요.',
   alt:['333 N Crescent 공영주차장','333 N Crescent Drive Parking Structure, Beverly Hills, CA'],src:'https://www.beverlyhills.gov/Facilities/Facility/Details/345-N-Beverly-Drive-19'},
  sunset:{label:'8500 Sunset 매장 주차장',addr:'8500 Sunset Blvd, West Hollywood, CA 90069',xy:[34.094,-118.37654],
   fee:'주차 확인 여부 문의',desc:'건물 주소로 이동해 La Cienega 쪽 상가 주차 표지를 확인해요. 입주자 전용 구역은 피하세요. 주차 할인은 미확인이니 매장에 문의하고, 만차면 퀸스 공영주차장으로 가세요.',
@@ -58,7 +58,7 @@ function garageChip(e,i,ev){
 }
 function driveTools(d){
  const griff=byId('v23');
- if(d<24||d>28)return [30,31].includes(d)?'<div class="driveTools">'+btn('sales',ic('bag')+'쇼핑 가격 비교','driveAction')+'</div>':'';
+ if(d<24||d>28)return [29,31].includes(d)?'<div class="driveTools">'+btn('sales',ic('bag')+'쇼핑 가격 비교','driveAction')+'</div>':'';
  return '<div class="driveTools">'+(garageList(d).length?btn('garages',ic('parking')+'주차 안내','driveAction park'):'')+
  (d===27?btn('sales',ic('bag')+'쇼핑 가격 비교','driveAction'):'')+'</div>'+
  (d===27&&griff?.key==='griff'&&griff.day===27&&!custom(griff)?'<div class="griffToggle"><span>'+esc(data.skipGriff?'그리피스 생략 중':'그리피스는 주차 여유가 있을 때만')+'</span>'+btn('griffMode',data.skipGriff?'다시 넣기':'건너뛰기','textAct')+'</div>':'')

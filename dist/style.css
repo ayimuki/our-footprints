@@ -268,3 +268,5 @@ button[data-maps]{min-height:40px;min-width:42px}
 .priceRow b{flex:none}
 .priceHint{background:var(--pale);color:#224480;margin:15px 0;font-size:.94rem;padding:15px;border-radius:13px}
 @media(max-width:550px){.driveAction{padding:7px 6px;flex:1;gap:5px;font-size:.87rem}.driveTools{gap:6px}.griffToggle{font-size:.8rem}.garageChip{padding:7px;font-size:.83rem}}
+.range,.traffic{flex-wrap:wrap}
+@media(max-width:510px){.hero .range{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;font-size:.9rem}.hero .range i{display:none}.hero .range span:last-child{grid-column:1/-1}.hero h1{font-size:10vw}.hero .range svg{display:block}.traffic span{min-width:0;flex:1}.traffic a{margin-right:8px}}

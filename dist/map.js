@@ -2,7 +2,7 @@
 // WGS84 coordinates for this itinerary. Hotel and mall stops intentionally
 // share anchors. The regular address is still used for navigation.
 const atlas=(()=>{
- const coords={bluehill:[36.1147,-115.132],urth:[36.127,-115.169],aloVegas:[36.1185,-115.176],ellis:[36.1128,-115.1636],north:[36.1635,-115.1585],gabi:[36.1123,-115.1722],roll:[34.0147,-118.497],fox:[34.1425,-118.2566],boil:[34.0618,-118.2977],
+ const coords={cabin:[34.1347,-116.313],valley:[34.012,-116.169],caprock:[33.9904,-116.163],skull:[33.9978,-116.0595],palms:[34.135,-116.054],sixtlv:[36.116,-115.154],smere:[34.036,-118.475],inoutH:[34.098,-118.342],bluehill:[36.1147,-115.132],urth:[36.127,-115.169],aloVegas:[36.1185,-115.176],ellis:[36.1128,-115.1636],north:[36.1635,-115.1585],gabi:[36.1123,-115.1722],roll:[34.0147,-118.497],fox:[34.1425,-118.2566],boil:[34.0618,-118.2977],
   hotel:[34.14787,-118.25279],cheese:[34.14409,-118.25754],snow:[34.14396,-118.25649],
   dtf:[34.14438,-118.25861],trader:[34.15965,-118.25444],lax:[33.9422,-118.4088],
   disney:[33.81209,-117.91897],jolly:[33.811661,-117.919368],plaza:[33.811724,-117.918509],
@@ -17,10 +17,10 @@ const atlas=(()=>{
   show:[36.11299,-115.1768],fountains:[36.11299,-115.17396],roller:[36.11756,-115.16816],
   linq:[36.11742,-115.16989],las:[36.08612,-115.13687]
  };
- const notes={walkstars:'TCL 차이니즈 극장 앞 · 6925 Hollywood Blvd',aloGl:'아메리카나 쇼핑몰 안',onGl:'노드스트롬 건물 기준',bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
+ const notes={cabin:'마을 중심 · 숙소 주소 입력 필요',sixtlv:'지점 미확인 · 예약서 확인',walkstars:'TCL 차이니즈 극장 앞 · 6925 Hollywood Blvd',aloGl:'아메리카나 쇼핑몰 안',onGl:'노드스트롬 건물 기준',bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
  const extra=[
   ['그랜드 캐니언 사우스림','Grand Canyon South Rim Visitor Center AZ',[36.059,-112.1085]],
-  ['어퍼 앤텔로프','Upper Antelope Canyon AZ',[36.86191,-111.37433]],
+  ['로워 앤텔로프 후보','Lower Antelope Canyon AZ',[36.903,-111.413]],
   ['홀스슈 벤드','Horseshoe Bend Page AZ',[36.88088,-111.51086]],
   ['인천국제공항','Incheon International Airport',[37.46847,126.43474]]
  ];
