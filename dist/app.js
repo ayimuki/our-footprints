@@ -29,15 +29,15 @@ const icons={
 const ic=(n,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(n==='more'?3.5:1.85)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+(icons[n]||icons.star)+'"/></svg>';
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID();
 const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cls+'" data-a="'+action+'" data-id="'+esc(id)+'" '+(label?'aria-label="'+esc(label)+'"':'')+'>'+txt+'</button>';
-// All place and leg controls open the local map before leaving the site.
+// Place and leg links go straight to Google Maps; the daily map remains interactive in place.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='',id='')=>'<a class="'+cls+'" href="'+esc(url)+'" data-maps="'+esc(url)+'" data-place="'+esc(id)+'">'+txt+'</a>';
+const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
 const noMap=e=>prep.includes(e.key)||vgstays.includes(e.key)&&!e.addr;
-const mapLink=(e,txt='지도')=>prep.includes(e.key)?btn('pack',ic('list',16)+'준비물','maplink'):noMap(e)?btn('hotel',ic('bed',16)+'숙소 등록','maplink'):mapAction(mapUrl(e),ic('pin',16)+txt,'maplink',e.id||'');
+const mapLink=(e,txt='Google 지도')=>prep.includes(e.key)?btn('pack',ic('list',16)+'준비물','maplink'):noMap(e)?btn('hotel',ic('bed',16)+'숙소 등록','maplink'):mapAction(mapUrl(e),ic('pin',16)+txt,'maplink');
 const key='family-west-2026-2',md=$('#modal');
 function localClock(){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Los_Angeles',month:'2-digit',year:'numeric',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(v=>[v.type,v.value]));
@@ -224,7 +224,7 @@ function vegasStrip(){
 }
 function vegasDetails(){
  const v=data.vegas;
- show('라스베이거스 숙소','<h3>'+esc(v.name||'숙소 미정')+'</h3><div class="rowlinks">12/28 – 12/31 · 3박 '+confirmed(v)+'</div><p>'+esc(v.addr)+'</p><div class="rowlinks">'+(v.addr?mapLink(v,'호텔 지도'):'')+(atWestin()?link(westinURL+'overview/','공식 사이트','external'):'')+'</div>'+
+ show('라스베이거스 숙소','<h3>'+esc(v.name||'숙소 미정')+'</h3><div class="rowlinks">12/28 – 12/31 · 3박 '+confirmed(v)+'</div><p>'+esc(v.addr)+'</p><div class="rowlinks">'+(v.addr?mapLink(v,'Google 지도'):'')+(atWestin()?link(westinURL+'overview/','공식 사이트','external'):'')+'</div>'+
  (atWestin()?'<section class="line"><b>예약 검토 화면 기준</b><p>더블 침대 2개 · 객실 1개 · 투숙객 2명</p><p>3박 $784.59에 여행지 요금 $105와 예상 세금·수수료 $92.59가 들어 있어요. 아이와 함께 3명이 묵는다면 예약 인원과 최종 금액을 다시 확인하세요.</p></section>'+
  '<section class="line"><b>티타늄 조식 선택</b><p>대상 요금으로 투숙 시 웰컴 기프트로 회원과 동반 1인 조식을 선택할 수 있어요. 아이 요금은 프런트에서 확인하세요. The Good Plate는 매일 06:00–22:00에 운영해요. 조식 마감 시각은 별도 확인이 필요해요.</p><div class="rowlinks">'+link(benefitURL+'guarantee.mi','조식 혜택','external')+link(westinURL+'dining/','호텔 식당','external')+'</div></section>'+
  '<section class="line"><b>체크인 16:00 · 체크아웃 12:00</b><p>체크인하면서 31일 16시까지 객실을 쓸 수 있는지 확인하세요. 리조트·컨벤션 호텔은 당일 객실 상황에 따라 달라질 수 있어요. 연장이 어렵다면 외출 전에 짐 보관을 요청하세요.</p>'+link(benefitURL+'titanium.mi','티타늄 혜택','external')+'</section>':'')+
@@ -237,7 +237,7 @@ function vegasReservations(){
 }
 function hotelPanel(){
  const cabin=byId('night27');
- const jtPanel=cabin?'<div class="lvline"><h4>'+esc(cabin.name)+'</h4><p>12/'+cabin.day+' · 조슈아트리 1박</p><div class="rowlinks">'+confirmed(cabin)+btn('edit','숙소 편집','maplink',cabin.id)+mapLink(cabin,custom(cabin)?'숙소 지도':'마을 위치')+'</div></div>':'';
+ const jtPanel=cabin?'<div class="lvline"><h4>'+esc(cabin.name)+'</h4><p>12/'+cabin.day+' · 조슈아트리 1박</p><div class="rowlinks">'+confirmed(cabin)+btn('edit','숙소 편집','maplink',cabin.id)+mapLink(cabin,custom(cabin)?'Google 지도':'마을 지도')+'</div></div>':'';
  return '<section class="panel hotel"><div class="panelhead"><h3>'+ic('bed',22)+'숙소</h3>'+btn('hotel',ic('edit',16)+'편집','light','','숙소 편집')+'</div><h4>'+esc(data.hotel.name)+'</h4><p>12/24 – 12/27 · LA 3박 · 예약 변경 확인</p><div class="rowlinks">'+mapLink(data.hotel)+(customHotel()?'':link(marriott+'overview/','호텔 안내','external'))+'</div>'+jtPanel+'<div class="lvline"><h4>'+esc(data.vegas.name||'라스베이거스')+(data.vegas.addr?'':' <span class="pending">호텔 미정</span>')+'</h4><p>12/28 – 12/31 · 라스베이거스 3박</p><div class="rowlinks">'+confirmed(data.vegas)+btn('vegas','숙소 정보','maplink')+(data.vegas.addr?mapLink(data.vegas):btn('hotel',ic('plus',16)+'숙소 등록','maplink'))+'</div></div></section>'
 }
 function flights(){return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+['lax','ke6'].map(k=>{const e=data.events.find(x=>x.key===k);return e?'<h4>12/'+e.day+' · '+(k==='lax'?'KE019 인천 → LA':'KE006 라스베이거스 → 인천')+'</h4><p>'+e.time+(k==='lax'?' LA 도착 예상':' 출발 예상')+' · e티켓 확인</p>'+btn('edit',ic('edit',15)+'시간 편집','maplink',e.id,k==='lax'?'KE019 시간 편집':'KE006 시간 편집')+(k==='lax'?mapAction('https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport',ic('pin',16)+'인천공항 지도','maplink'):''):''}).join('')+'</section>'}
@@ -322,11 +322,6 @@ function androidMapIntent(href){
 }
 mapSheet.oncancel=e=>{e.preventDefault();atlas.close()};
 mapSheet.onclick=e=>{if(e.target===mapSheet){const r=mapSheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)atlas.close()}};
-document.addEventListener('click',ev=>{
- const trigger=ev.target.closest('a[data-maps],button[data-maps]');
- if(!trigger)return;
- if(atlas.openLink(trigger.dataset.maps,trigger.dataset.place)){ev.preventDefault();rememberMapDay()}
-});
 function returnLeg(e){
  if(!e||noMap(e)||['lax','ke6','las'].includes(e.key))return null;
  const stay=e.day>=28?data.vegas:data.hotel;
@@ -342,7 +337,7 @@ function bcdInfo(e){
 function detail(e){
  const ev=atDay(e.day),i=ev.indexOf(e),s=segment(ev[i-1],e);
  show('장소 상세 정보','<div class="detailtitle">'+photo(e)+'<div><div class="primarytext">'+dayLabel(e.day)+' · '+e.time+'</div><h3>'+esc(e.name)+'</h3></div></div>'+
- '<p class="note">'+esc(visitNote(e))+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'지도에서 보기')+tourLinks(e)+'</section>'+
+ '<p class="note">'+esc(visitNote(e))+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'Google 지도에서 보기')+tourLinks(e)+'</section>'+
  (lotOf(e)?btn('garage',ic('parking',18)+esc(lotOf(e).label)+' · 주차 안내','soft wide',e.id):'')+
  bcdInfo(e)+
  (e.key==='sign'&&!custom(e)?'<section class="line"><b>공원에서 사진 찍기</b><p>목적지는 Lake Hollywood Park예요. 공원 안에서 사인이 나무에 가리지 않는 자리를 찾고, 한 사람은 옆으로 살짝 비켜서 글자가 다 보이게 찍어 보세요.</p><p>주택가에는 금요일과 주말, 공휴일에 거주자만 주차할 수 있는 구간이 있어요. 현장 표지판을 확인하고 허용된 곳에만 주차하세요.</p></section>':'')+
