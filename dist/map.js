@@ -2,7 +2,7 @@
 // WGS84 coordinates for this itinerary. Hotel and mall stops intentionally
 // share anchors. The regular address is still used for navigation.
 const atlas=(()=>{
- const coords={roll:[34.0147,-118.497],fox:[34.1425,-118.2566],boil:[34.0618,-118.2977],
+ const coords={ellis:[36.1128,-115.1636],north:[36.1635,-115.1585],gabi:[36.1123,-115.1722],roll:[34.0147,-118.497],fox:[34.1425,-118.2566],boil:[34.0618,-118.2977],
   hotel:[34.14787,-118.25279],cheese:[34.14409,-118.25754],snow:[34.14396,-118.25649],
   dtf:[34.14438,-118.25861],trader:[34.15965,-118.25444],lax:[33.9422,-118.4088],
   disney:[33.81209,-117.91897],jolly:[33.811661,-117.919368],plaza:[33.811724,-117.918509],

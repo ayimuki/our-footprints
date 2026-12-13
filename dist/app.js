@@ -81,7 +81,7 @@ function atDay(d){return data.events.filter(x=>x.day===d&&tripVisible(x)).sort((
 function closed(e){return !custom(e)&&(e.day===25&&['villa','center','garden','gcm','trader'].includes(e.key)||e.day===28&&['center','garden','broad','griff','prime'].includes(e.key)||e.day===29&&['villa','prime'].includes(e.key))}
 function hours(e){
  if(custom(e))return vgstays.includes(e.key)?'변경한 숙소 · 개별 시간 확인 필요':'운영시간 미확인';
- if((e.key==='sphere'||e.key==='show')&&(e.day!==30||e.time!==(e.key==='show'?'18:30':'13:00')))return '변경한 공연 시각 · 예매처에서 다시 확인하세요.';
+ if((e.key==='sphere'||e.key==='show')&&(e.day!==30||e.time!==(e.key==='show'?'18:30':'10:00')))return '변경한 공연 시각 · 예매처에서 다시 확인하세요.';
  const k=e.key,d=e.day;if(closed(e))return '정기 휴무 또는 공휴일 휴관 · 날짜 확인';
  if(k==='walkstars'&&d===27)return '12/27 일몰 16:51 예상 · 오베이션 일요일 10:00–20:00 · 극장 앞 행사는 미확인';
  if(k==='sign'&&d===28)return '일출부터 일몰까지 · 12/28 LA 기준 06:57–16:51 예상 · 임시 통제 미확인';
@@ -200,7 +200,7 @@ function stopCard(e,i,ev){
  const ident=esc(e.id),s=segment(ev[i-1],e),b=isBooking(e);
  let sub=visitNote(e)||e.addr;
  if(vgstays.includes(e.key)&&data.vegas.name){
-   if(['lvmeal','lvam'].includes(e.key)&&atWestin())sub='The Good Plate · '+sub;
+   if(['lvam'].includes(e.key)&&atWestin())sub='The Good Plate · '+sub;
    else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub;
  }
  if(e.key==='tour')sub='픽업 후보지 · '+(data.vegas.name||'숙소 미정')+'\n'+sub;

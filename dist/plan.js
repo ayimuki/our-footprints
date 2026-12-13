@@ -59,7 +59,7 @@ place('bags','짐 수령 후 공항 출발','car',27,westinAddr,'12/31 17시부�
 place('lux','그랜드 럭스 카페','food',15,'Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','베네시안 지점 · 24시간',ven+'dining/restaurants/grand-lux-cafe-venetian.html');
 place('tour','캐니언 가족 투어','pin',24,westinAddr,'지도는 숙소 기준 · 집결지와 픽업 시각은 업체 안내 우선','https://www.nps.gov/grca/planyourvisit/winter-visits.htm','그랜드 캐니언 겨울 안내');
 place('gondola','베네시안 실내 운하','pin',23,'Gondola Rides at The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','실내 곤돌라 일–목 10:00–22:00 · 금·토 10:00–23:00',ven+'resort/attractions/gondola-rides.html');
-place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/30 13:00 회차 · 12:15 입장 시작, 지각 입장 불가 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
+place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/30 오전 회차 · 입장 시각은 티켓 확인 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
 place('gardenlv','벨라지오 실내 정원','pin',29,'Bellagio Conservatory and Botanical Gardens, 3600 S Las Vegas Blvd, Las Vegas, NV','통상 24시간 · 연말 전시 안내 확인',bell+'entertainment/conservatory-botanical-garden.html');
 place('snacks','벨라지오 스낵스','food',15,'Snacks, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','매일 24시간',bell+'restaurants/snacks.html');
 place('show','태양의서커스 O 쇼','star',31,'O Theatre, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','12/30 18:30 회차 · 좌석과 입장 시간은 예매처 확인','https://www.cirquedusoleil.com/o/buy-tickets');
@@ -77,7 +77,7 @@ const tips=[
 '17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
 '라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
 '12월 애리조나는 라스베이거스보다 1시간 빨라요. 현지 가이드와 만나는 시간을 어느 도시 기준으로 안내했는지 확인하세요.',
-'전날 투어가 늦게 끝났다면 오전 곤돌라는 생략하세요. 공연을 하나만 본다면 그 사이에 숙소에서 쉬어도 좋아요.',
+'전날 투어가 늦으면 오전 공연 대신 10시부터 쇼핑해요. 공연장에 가기 전 쇼핑백은 호텔에 두세요.',
 'RTC는 17시부터 스트립 일대 버스 우회를 안내했어요. 일반 차량 통제 시각은 별도 확인이 필요해요. 공항에 일찍 도착하면 수하물 접수까지 기다릴 수 있어요.'
 ];
 place('dtf','딘타이펑 글렌데일','food',-1,'Din Tai Fung, 1164 Galleria Way, Glendale, CA','일–목 10:00–22:00 · 금·토 10:00–22:30 · 연말 변동','https://dtf.com/en-us/locations/glendale');
@@ -208,7 +208,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);
+ holidayPlan(d);vegasShopping(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -302,7 +302,7 @@ function updateDriveDay(d){
 place('roll','루크스 랍스터 · 산타모니카','food',-1,'Luke’s Lobster, 200 Santa Monica Blvd, Santa Monica, CA 90401','매일 11:00–20:00 · 연말 재확인','https://lukeslobster.com/pages/santa-monica');
 place('fox','Foxy’s · 글렌데일 브런치','food',-1,"Foxy's Restaurant, 206 W Colorado St, Glendale, CA 91204",'매일 07:00–20:00 · 연말 재확인','https://www.foxysrestaurant.com/contact');
 place('boil','보일링크랩 · 포장 전용 107호','food',-1,'The Boiling Crab To Go, 3377 Wilshire Blvd #107, Los Angeles, CA 90010','매일 12:00–22:00 · 연말 재확인','https://theboilingcrab.com/locations/koreatown/');
-function initial(){return holidayPlan(baseTrip())}
+function initial(){return vegasShopping(holidayPlan(baseTrip()))}
 function holidayPlan(d){
  if(d.eveRev)return d;
  d.eveRev=1;
@@ -337,5 +337,53 @@ function holidayPlan(d){
  revise('v19',{note:'On 신발 피팅 후 주차장으로 돌아가요. 코리아타운까지 왕복이 부담되면 저녁은 글렌데일에서 해결해요.'});
  revise('v24',{time:'19:30',travel:'차량 및 주차 30–60분',note:'글렌데일에서 출발 전 213-389-2722 내선 3으로 픽업 시간을 확인해요. 새우와 옥수수, Whole Sha-Bang Mild 추천. 포장 후 숙소로 바로 복귀해 저녁을 먹어요.'},'boil');
  revise('v29',{name:'SIXT · 도착 후 바로 반납',note:'공항 센터는 예시예요. 예약서의 지점과 시각을 먼저 확인하고 반납 후 택시로 웨스틴에 가요.'});
+ return d
+}
+
+place('ellis','엘리스 아일랜드 BBQ · 포장 문의','food',-1,'Ellis Island BBQ, 4178 Koval Ln, Las Vegas, NV 89109','월 16:00–22:00 · 21세 이상만 입장 · 포장 미확인','https://www.ellisislandcasino.com/ellis-island-bbq');
+place('north','라스베이거스 노스 프리미엄 아울렛','bag',-1,'Las Vegas North Premium Outlets, 875 S Grand Central Pkwy, Las Vegas, NV 89106','12/30 특별 영업 10:00–21:00 · 매장별 상이','https://www.premiumoutlets.com/outlet/las-vegas-north/hours');
+place('gabi','몽 아미 가비 · 파리 호텔 브런치','food',-1,'Mon Ami Gabi, Paris Las Vegas, 3655 S Las Vegas Blvd, Las Vegas, NV 89109','아침 메뉴 07:00–11:00 · 12/31 특별 영업 재확인','https://www.monamigabi.com/las-vegas/');
+function vegasShopping(d){
+ if(d.shoppingRev)return d;
+ d.shoppingRev=1;
+ const old=baseTrip(),get=id=>d.events.find(e=>e.id===id);
+ function edit(id,changes,key){
+  const e=get(id),b=old.events.find(x=>x.id===id);
+  if(!e||e.confirmed||e.done||e.day!==b.day||e.key!==b.key||e.addr!==b.addr||e.name!==b.name)return false;
+  if(key){
+   if(e.note!==b.note||e.time!==b.time||e.xy)return false;
+   const {name,addr,cat}=locations[key];Object.assign(changes,{key,name,addr,cat})
+  }
+  for(const k in changes)if(e[k]===b[k]&&!(e.manual&&['from','travel'].includes(k)))e[k]=changes[k];
+  return true
+ }
+ function insert(id,key,day,time,from,travel,note,name){
+  if(get(id)||d.tasks.some(t=>t.id===id))return;
+  const p=locations[key];
+  d.events.push({id,key,day,time,from,travel,note,name:name||p.name,addr:vgstays.includes(key)?d.vegas.addr:p.addr,cat:p.cat,done:false})
+ }
+ if(d.titles[7]===presets[7])d.titles[7]='노스 아울렛과 벨라지오';
+ if(d.titles[8]===presets[8])d.titles[8]='스트립 브런치와 귀국';
+ if(get('v31')?.key==='lvmeal'&&get('v31').time==='18:15'&&get('v31').day===28&&!get('v31').done){
+  insert('bbq28','ellis',28,'18:15','v30','도보 10–20분','먼저 702-733-8901로 립과 치킨 포장이 가능한지 문의해요. 가능할 때만 성인 한 명이 픽업하고 다른 보호자는 아이와 호텔에서 기다려요. 불가하면 호텔 식당으로 바로 가요.');
+  edit('v31',{time:'19:00',from:'bbq28',travel:'도보 10–20분',note:'포장해 온 바비큐로 저녁을 먹어요. 포장이 안 되면 호텔 The Good Plate에서 식사해요. 내일 새벽 투어 간식과 물도 챙겨요.'})
+ }
+ const sp=get('v35'),fixed=sp&&sp.day===30&&(sp.confirmed||sp.time!=='13:00'||sp.done||sp.addr!==locations.sphere.addr||sp.note!==old.events.find(e=>e.id==='v35').note);
+ if(!fixed){
+  edit('v33',{time:'08:00',note:'아침 식사 후 08:40 출발 목표. 오전 공연을 생략하면 아울렛 개장에 맞춰 이동해요.'});
+  edit('v35',{time:'10:00',from:'v33',travel:'택시와 대기 15–35분',note:'오전 회차 제안 · 09:15 도착 목표. 티켓과 입장 시각을 확인하세요. 공연 후 아울렛으로 바로 이동해요.'})
+ }
+ const early=fixed&&sp.time>='12:00'&&sp.time<'15:00';
+ const from=early?'v33':'v35';
+ const shopping={time:early?'10:00':'12:15',from,travel:'택시와 대기 20–40분',note:early?'기존 공연 시각 유지. 쇼핑백을 호텔에 두고 갈 시간을 고려해 공연과 쇼핑 시간을 조정하세요.':'먼저 점심을 먹고 On 매장부터 둘러봐요. 15시까지 쇼핑한 후 우버나 택시로 호텔에 돌아가요.'};
+ if(!edit('v34',shopping,'north')&&!d.events.some(x=>x.day===30&&/North Premium|노스.*아울렛/i.test(x.addr+x.name)))insert('outlet30','north',30,shopping.time,from,shopping.travel,shopping.note);
+ const ret={time:'15:40',from:'v34',travel:'택시와 대기 20–40분',note:'쇼핑백을 객실에 두고 잠시 쉬어요. 16시에는 벨라지오로 출발해요.'};
+ if(edit('lunch30',ret,'lvback')){get('lunch30').addr=d.vegas.addr;get('lunch30').name='쇼핑백 두고 휴식'}
+ edit('v36',{time:'16:35',from:'lunch30',travel:'택시와 대기 15–35분',note:'정원은 짧게 둘러보고, 지연되면 바로 저녁을 먹으러 가요.'});
+ edit('v37',{time:'17:00'});
+ if(edit('am31',{time:'09:00',travel:'도보 20–30분',note:'08:30쯤 웨스틴에서 출발해요. 스트립 전망을 즐기며 여유롭게 아침을 먹고 10시쯤 호텔로 돌아가요. 예약과 연말 영업 확인.'},'gabi')){
+ edit('v39',{travel:'도보 20–30분'});
+ edit('v40',{time:'12:00',note:'브런치 후 링크 산책. 출출하면 버거를 나눠 먹어요.'})
+ }
  return d
 }
