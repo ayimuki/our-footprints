@@ -152,3 +152,91 @@ form .choice{display:flex;align-items:center;min-height:36px}
 #mapSheet textarea[hidden]{display:none}
 @media(max-width:580px){.cardActions a.maplink,.routepoint a.maplink,.staystrip a.maplink,.ride a[data-maps]{min-height:40px;min-width:42px}.leglink[data-maps]{min-height:36px}}
 @media(max-width:360px){.mapMore{display:flex;margin:0}.cardActions a.maplink{min-width:38px}}
+
+/* Daily map and the same controls inside the focused place sheet. */
+#dailyMap{margin:0 0 20px;border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);background:white;overflow:hidden}
+.mapHeading,.mapFocus,.atlasName,.atlasActions,.atlasCopy,.mapRail,.railPoint,.atlasZoom,.atlasPick>div{display:flex;align-items:center}
+.mapHeading{gap:10px;padding:6px 16px;min-height:51px}
+.mapHeading h3{font-size:1rem;gap:7px;white-space:nowrap}
+.mapHeading h3 svg{color:var(--blue)}
+.mapHeading>span{color:var(--sub);font-weight:500;font-size:.84rem}
+.mapHeading button{margin-left:auto;min-height:39px}
+.mapExpand{color:var(--blue);font-size:.89rem;white-space:nowrap}
+.atlasScene{height:clamp(245px,33vh,338px);isolation:isolate;cursor:grab;position:relative;background-color:#f0efe9;background-image:linear-gradient(#dae1df85 1px,transparent 1px),linear-gradient(90deg,#dae1df85 1px,transparent 1px);background-size:49px 49px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.atlasScene:active{cursor:grabbing}
+.atlasBase,.atlasTiles,.atlasPath,.atlasPins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.atlasBase{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.atlasBase text{font-size:13px;letter-spacing:0;fill:#52677d;stroke:#fff;stroke-width:3px;font-weight:600;text-anchor:middle;paint-order:stroke}
+.geo-sea{fill:#b4dbef;stroke:#97c5df}.geo-green{fill:#cae4c9}.geo-main,.geo-street{stroke:#fff;stroke-width:4px}
+.geo-street{stroke-width:6px}.geo-border{stroke:#a6a1b4;stroke-dasharray:5 3;stroke-width:1.8px}.geo-water{stroke:#afd5ef;stroke-width:10px}
+.atlasTiles{filter:saturate(.69) contrast(.93) brightness(1.04)}
+.atlasTiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;display:none}
+.atlasTiles img.ready{display:block}
+.atlasPath{fill:none;stroke-linecap:round}
+.atlasHalo{stroke:#fff;stroke-width:5;opacity:.9}
+.atlasLine{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:6 5}
+.atlasWires{stroke:#142d62;stroke-width:1.4}.atlasWires circle{fill:var(--blue);stroke:white}
+.atlasPins button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 4px #1633655c,0 3px 7px #16336524;width:32px;height:32px;border-radius:50%;border:2px solid white;background:var(--blue);font-weight:750;color:white;font-size:.94rem;line-height:1}
+.atlasPins button.visited{background:#078474}
+.atlasPins button[aria-pressed=true]{background:#132d57;outline:4px solid #2567ff4a;z-index:1}
+.atlasZoom{position:absolute;right:9px;top:10px;flex-direction:column;background:white;box-shadow:0 2px 9px #254a8133;border-radius:12px}
+.atlasZoom button{width:40px;height:40px;border-bottom:1px solid var(--stroke);font-size:1.44rem;font-weight:500}
+.atlasZoom button:last-child{border:0;font-size:.82rem;font-weight:650;color:#2452bd}
+.atlasZoom button:disabled{color:#8c96a8}
+.atlasLegend,.atlasCredit{position:absolute;bottom:0;background:#ffffffef;color:#45566d;font-size:.75rem;padding:2px 5px;cursor:default}
+.atlasLegend{left:0;border-radius:0 6px 0 0}.atlasCredit{right:0;border-radius:6px 0 0 0}
+.atlasCredit a{color:#365373;display:inline;font-size:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:500}
+.atlasScene.picking:after{content:'';display:block;position:absolute;width:24px;height:24px;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#cc2b19,#cc2b19) no-repeat center/2px 100%,linear-gradient(#cc2b19,#cc2b19) no-repeat center/100% 2px;filter:drop-shadow(0 0 1px #fff);pointer-events:none}
+.mapRail{position:relative;gap:8px;overflow:auto;padding:12px 14px;scrollbar-width:thin;scrollbar-color:#d0dcf4 transparent;overscroll-behavior-inline:contain}
+.railPoint{border:1px solid var(--stroke);flex:none;max-width:92%;min-height:38px;border-radius:11px;display:flex;padding:5px 11px 5px 7px;font-size:.9rem;color:#455672;text-align:left}
+.railPoint b{background:#edf2fb;color:#426392;border-radius:50%;display:grid;place-items:center;width:23px;height:23px;font-size:.82rem;flex:none}
+.railPoint[aria-pressed=true]{border-color:#b6ccff;background:#eef4ff;color:#164bbd}
+.railPoint[aria-pressed=true] b{color:white;background:var(--blue)}
+.mapFocus{border-top:1px solid #edf0f6;justify-content:space-between;gap:10px;padding:11px 16px}
+.atlasName{gap:4px 10px;flex-wrap:wrap;line-height:1.4}
+.atlasName b{color:var(--blue);font-size:.91rem}.atlasName b:empty{display:none}
+.atlasName strong{font-size:1rem}
+.mapFocus .soft{font-size:.88rem;min-height:39px;padding:0 11px;flex:none}
+#mapSheet{max-width:min(97%,740px);width:740px;overflow:auto;overscroll-behavior:contain}
+#mapSheet[open]{display:block}
+.atlasFull .mapHeading{position:sticky;top:0;z-index:3;background:white}
+.atlasFull .atlasScene{height:clamp(240px,42dvh,500px)}
+.atlasFull .mapFocus{display:block;padding:15px 18px calc(14px + env(safe-area-inset-bottom))}
+.atlasFull .atlasName strong{font-size:1.1rem}
+.atlasAddress,.atlasDirection,.atlasNote,.atlasFeedback,.atlasPick p{font-size:.93rem;letter-spacing:0;color:#566884;line-height:1.46;word-break:normal;overflow-wrap:anywhere;margin-top:5px;user-select:text;-webkit-user-select:text}
+.atlasDirection{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.atlasNote{color:#94530c;font-size:.86rem}
+.atlasActions{gap:8px;flex-wrap:wrap;margin-top:14px}
+.atlasActions a{font-size:.94rem;min-height:46px;flex:1;padding:0 10px}
+.atlasCopy{gap:7px 16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.atlasCopy>*{min-height:40px;color:var(--blue);font-size:.91rem}
+.atlasPick{font-size:.93rem;padding:11px 0;border-top:1px solid var(--stroke)}
+.atlasPick summary{cursor:pointer;font-weight:600}
+.atlasPick>div{gap:9px;margin:12px 0 2px}
+.atlasPick input{min-width:0;font-size:1rem}
+button[data-maps]{min-height:40px;min-width:42px}
+.ride button[data-maps]{white-space:nowrap;margin-left:auto}
+@media(max-width:640px){
+ #dailyMap{margin-bottom:15px;border-radius:16px}
+ .mapHeading{gap:7px;padding:4px 12px;min-height:46px}
+ .mapHeading h3{font-size:.97rem}
+ .mapHeading>span{font-size:.79rem}
+ .mapRail{padding:10px;gap:6px;scrollbar-width:none}
+ .mapFocus{padding:9px 11px}
+ .atlasName{gap:2px 8px}
+ .mapFocus .soft{padding:0 9px}
+ .atlasScene{height:clamp(232px,31dvh,290px)}
+ #mapSheet{width:100%;max-width:100%;margin:auto 0 0;max-height:95dvh}
+ .atlasFull .atlasScene{height:clamp(208px,38dvh,380px)}
+ .atlasFull .mapFocus{padding:12px 15px calc(12px + env(safe-area-inset-bottom))}
+ .atlasFull .mapHeading{padding-left:15px}
+ .atlasActions a{padding:0 8px;font-size:.9rem}
+ .atlasCopy{gap:5px 12px}
+ .atlasCopy>*{font-size:.875rem}
+}
+@media(max-width:375px){
+ .atlasLegend,.atlasCredit{font-size:12px;letter-spacing:-.035em;padding:2px 3px}
+ .atlasCredit[data-status=both]+.atlasLegend{bottom:21px}
+ .mapHeading h3 svg{display:none}
+ .atlasActions a svg{display:none}
+}
