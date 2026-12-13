@@ -17,6 +17,7 @@ place('ere','Erewhon 베벌리힐스','coffee',9,'Erewhon, 339 N Beverly Dr, Bev
 place('kith','Kith 웨스트 할리우드','bag',10,'Kith, 8500 Sunset Blvd, West Hollywood, CA','월–토 11:00–20:00 · 일 11:00–19:00','https://kith.com/pages/kith-west-hollywood');
 place('weho','보테가 루이 웨스트 할리우드','food',15,'Bottega Louie, 8936 Santa Monica Blvd, West Hollywood, CA','일–목 07:00–22:00 · 금·토 07:00–23:00',bottega);
 place('pier','산타모니카 피어','pin',11,'Santa Monica Pier, 200 Santa Monica Pier, Santa Monica, CA','매일 06:00–22:00 · 놀이기구는 별도','https://www.santamonicapier.org/faqs/');
+place('bcd','북창동 순두부 윌셔점','food',-1,'BCD Tofu House, 3575 Wilshire Blvd, Los Angeles, CA 90010','공식 지점 목록 기준 일–목 07:00–다음 날 03:00 · 금–토 07:00–다음 날 04:00 · 연말 특별 영업 미확인','https://www.bcdtofuhouse.com/locations','공식 영업시간');
 place('pierburger','피어 버거','food',7,'Pier Burger, 330 Santa Monica Pier, Santa Monica, CA','매일 08:00–22:00','https://www.pierburger.com/','지도 등록 시간 · 공식 사이트');
 place('sign','할리우드 사인 가족사진','pin',-1,'Lake Hollywood Park, 3160 Canyon Lake Dr, Los Angeles, CA 90068','일출부터 일몰까지 · 임시 통제와 주차는 당일 확인','https://www.discoverlosangeles.com/things-to-do/the-guide-to-los-angeles-parks','LA 관광청 공원 안내');
 place('griff','그리피스 천문대','pin',12,'Griffith Observatory, 2800 E Observatory Rd, Los Angeles, CA','화–금 12:00–22:00 · 토·일 10:00–22:00 · 월 휴관','https://griffithobservatory.org/visit/');
@@ -97,7 +98,7 @@ function initial(){
  add(26,'12:30','mendo','프로슈토 치킨 샌드위치와 샐러드 추천. 7번가 쪽 발레 주차는 매장 확인 시 1시간 무료예요.','','차량 20–30분','lunch');
  add(26,'14:00','villa','PCH 북행 우측 차로에서 빌라로 진입하세요. 지하 주차장에 들어가기 전 입장권을 저장해 두세요.','','차량 15–30분','villa');
  add(26,'16:30','pier','15:45경 빌라 출발 · 피어 산책과 일몰 감상','','차량 20–45분');
- add(26,'17:45','pierburger','저녁 · 피어에서 버거와 프로즌 커스터드','','도보 3–7분');
+ add(26,'18:30','bcd','저녁 · LA갈비와 순두부 콤보 추천. 예약 없이 방문하는 곳이라 대기 시간을 넉넉히 잡아요.','','차량 35–60분','v15');
  add(27,'07:10','breakfast','아침 · 호텔 조식 후 07:50 출발');
  add(27,'09:00','ucla','로이스 홀과 파월 도서관 외관 산책 · 약 45분','','차량 35–65분');
  add(27,'10:40','inout','이른 점심 · 웨스트우드에서 더블더블과 감자튀김','','도보 20–30분');
@@ -136,7 +137,7 @@ function initial(){
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,bcdRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
 // Merge only untouched fields from the first published trip. Never resurrect deleted items.
@@ -190,6 +191,7 @@ function updateVegas(d){
 function refreshTrip(d){
  updateVegas(d);
  addPhotoStop(d);
+ updateDinner(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -235,4 +237,18 @@ function addPhotoStop(d){
  const anchor=out||meal;
  const idx=anchor?d.events.indexOf(anchor)+1:d.events.findIndex(e=>e.day>=28);
  d.events.splice(idx<0?d.events.length:idx,0,stop)
+}
+
+// Upgrade only the original Pier Burger stop, leaving personal changes intact.
+function updateDinner(d){
+ if(d.bcdRev===1)return;
+ d.bcdRev=1;
+ const dinner=d.events.find(e=>e.id==='v15'),old=locations.pierburger;
+ if(!dinner||dinner.key!=='pierburger'||dinner.addr!==old.addr||dinner.name!==old.name||dinner.day!==26||dinner.done)return;
+ if(d.events.some(e=>e.day===26&&(e.key==='bcd'||/BCD Tofu|북창동\s*순두부/i.test(e.name+' '+e.addr))))return;
+ const next=initial().events.find(e=>e.key==='bcd');
+ for(const k of ['key','name','addr'])dinner[k]=next[k];
+ if(dinner.time==='17:45')dinner.time=next.time;
+ if(dinner.note==='저녁 · 피어에서 버거와 프로즌 커스터드')dinner.note=next.note;
+ if(!dinner.manual&&dinner.travel==='도보 3–7분')dinner.travel=next.travel
 }

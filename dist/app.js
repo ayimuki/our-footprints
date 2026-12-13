@@ -95,7 +95,7 @@ function sources(e){
  if(custom(e)&&e.key!=='tour')return '';
  const p=locations[e.key];
  const ticket=e.key==='sphere'?'https://www.ticketmaster.com/the-wizard-of-oz-at-sphere-las-vegas-nevada-12-30-2026/event/17006365E2D09564':e.key==='show'?'https://www.ticketmaster.com/cirque-du-soleil-o-las-vegas-nevada-12-30-2026/event/2E00631D03506B5D':'';
- return (ticket&&e.day===30&&e.time===(e.key==='sphere'?'13:00':'18:30')?link(ticket,'12/30 회차 확인','external'):'')+(p.site?link(p.site,esc(p.source),'external'):'')+(e.key==='sign'?link('https://www.timeanddate.com/sun/usa/los-angeles?month=12&year=2026','일출·일몰','external')+link('https://hollywoodsign.us/','촬영 위치와 주차 참고','external'):'')+(e.key==='mendo'?link('https://www.mendocinofarms.com/menu/631-wilshire-blvd-santa-monica-ca-90401','메뉴와 포장 주문','external'):'')+(['villa','mendo'].includes(e.key)?link(getty+'villa/food-and-drink/','빌라 피크닉 안내','external'):'')+(e.key==='center'?link(getty+'center/parking-and-transportation/','주차장 입구','external'):'')+(isBooking(e)?link(parkURL,'두 곳 주차 안내','external'):'')+(e.key==='disney'&&e.day===25?link('https://touringplans.com/disneyland-resort/crowd-calendar/date/2026-12-25','시간 참고 자료','external'):'')
+ return (ticket&&e.day===30&&e.time===(e.key==='sphere'?'13:00':'18:30')?link(ticket,'12/30 회차 확인','external'):'')+(p.site?link(p.site,esc(p.source),'external'):'')+(e.key==='bcd'?link('https://order.online/en-US/store/BCDTofuHouse-43190','윌셔점 메뉴','external')+link('https://www.bcdtofuhouse.com/faqs','현장 방문 안내','external'):'')+(e.key==='pier'&&e.day===26?link('https://www.timeanddate.com/sun/usa/santa-monica?month=12&year=2026','일몰 시각','external'):'')+(e.key==='sign'?link('https://www.timeanddate.com/sun/usa/los-angeles?month=12&year=2026','일출·일몰','external')+link('https://hollywoodsign.us/','촬영 위치와 주차 참고','external'):'')+(e.key==='mendo'?link('https://www.mendocinofarms.com/menu/631-wilshire-blvd-santa-monica-ca-90401','메뉴와 포장 주문','external'):'')+(['villa','mendo'].includes(e.key)?link(getty+'villa/food-and-drink/','빌라 피크닉 안내','external'):'')+(e.key==='center'?link(getty+'center/parking-and-transportation/','주차장 입구','external'):'')+(isBooking(e)?link(parkURL,'두 곳 주차 안내','external'):'')+(e.key==='disney'&&e.day===25?link('https://touringplans.com/disneyland-resort/crowd-calendar/date/2026-12-25','시간 참고 자료','external'):'')
 }
 function segment(prev,e){
  let baseHotel=e.day>=29?data.vegas:data.hotel;
@@ -108,6 +108,8 @@ function segment(prev,e){
  if(mapQuery(start)===mapQuery(e))txt='같은 장소';
  else if((prev? !custom(prev):e.day>=29?atWestin():!customHotel())&&!custom(e)){
   if(e.from===start.id&&e.travel)txt=e.travel;
+  if(start.key==='pier'&&e.key==='bcd'){txt='차량 35–60분';ref='윌셔·노먼디까지 기본 16분';url=rome+'Santa-Monica-Pier/Wilshire-Normandie'}
+  if(start.key==='bcd'&&e.key==='hotel'){txt='차량 20–40분';ref='코리아타운에서 글렌데일까지 기본 14분';url=rome+'Koreatown/Glendale-Los-Angeles-County-CA-USA'}
   if(start.key==='center'&&e.key==='mendo'){txt='차량 20–30분';ref='산타모니카까지 기본 이동시간';url=rome+'Getty-Center/Santa-Monica'}
   if(start.key==='mendo'&&e.key==='villa'){txt='차량 15–30분';ref='산타모니카 출발 기본 이동시간';url=rome+'Santa-Monica/Getty-Villa'}
   if((start.key==='center'||start.key==='garden')&&e.key==='villa'){txt='차량 20–45분';ref='게티 공식 안내';url=parkURL;start=byId('center')}
@@ -172,6 +174,10 @@ function mendoSchedule(){
  return ev[i-1]===a&&ev[i+1]===b;
 }
 function visitNote(e){
+ if(e.key==='pier'&&e.day===26&&!custom(e)&&e.time==='16:30'){
+  const day=atDay(26),next=day[day.indexOf(e)+1];
+  if(next?.key==='bcd'&&!custom(next)&&next.time==='18:30')return e.note+' · 16:51 일몰 후 주차장으로 돌아가 17:30에 윌셔점으로 출발해요.';
+ }
  if(e.key==='sign'&&!custom(e)){
   const t=mins(e.time)+20;
   const leave=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
@@ -309,22 +315,34 @@ document.addEventListener('click',ev=>{
  if(!trigger)return;
  rememberMapDay();atlas.openLink(trigger.dataset.maps,trigger.dataset.place)
 });
+function returnLeg(e){
+ if(!e||noMap(e)||['lax','ke6','las'].includes(e.key))return null;
+ const stay=e.day>=28?data.vegas:data.hotel;
+ if(!stay.addr||e.addr===stay.addr)return null;
+ return segment(e,{...stay,day:e.day,from:'',key:e.day>=28?'lvhotel':'hotel'})
+}
+function bcdInfo(e){
+ if(e.key!=='bcd'||custom(e))return '';
+ const back=atDay(e.day).at(-1)===e&&returnLeg(e);
+ return '<section class="line"><b>윌셔점 방문 팁</b><p>윌셔와 킹슬리가 만나는 곳에 있어요. 매장 안내에 따라 대기 등록을 하세요. 공식 LA 소개 페이지와 지점 목록의 심야 시간이 달라서 연말 영업은 방문 전에 확인하세요.</p><div class="rowlinks">'+link('tel:+12133826677','윌셔점 전화','external')+link('https://www.bcdtofuhouse.com/los-angeles','LA 매장 안내','external')+'</div></section>'+
+ (back?'<section class="line"><b>식사 후 숙소 복귀</b><p>'+esc(back.txt)+'</p><div class="rowlinks">'+link(back.way,'호텔 길찾기','external')+(back.url?link(back.url,esc(back.ref),'external'):'')+'</div></section>':'')
+}
 function detail(e){
  const ev=atDay(e.day),i=ev.indexOf(e),s=segment(ev[i-1],e);
  show('장소 상세 정보','<div class="detailtitle">'+photo(e)+'<div><div class="primarytext">'+dayLabel(e.day)+' · '+e.time+'</div><h3>'+esc(e.name)+'</h3></div></div>'+
  '<p class="note">'+esc(visitNote(e))+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'지도에서 보기')+tourLinks(e)+'</section>'+
+ bcdInfo(e)+
  (e.key==='sign'&&!custom(e)?'<section class="line"><b>공원에서 사진 찍기</b><p>목적지는 Lake Hollywood Park예요. 공원 안에서 사인이 나무에 가리지 않는 자리를 찾고, 한 사람은 옆으로 살짝 비켜서 글자가 다 보이게 찍어 보세요.</p><p>주택가에는 금요일과 주말, 공휴일에 거주자만 주차할 수 있는 구간이 있어요. 현장 표지판을 확인하고 허용된 곳에만 주차하세요.</p></section>':'')+
  (e.key==='mendo'&&!custom(e)?'<section class="line"><b>주차와 포장</b><p>매장에서 주차 확인을 받으면 발레 주차 1시간이 무료예요. 주문 대기가 길면 샌드위치를 포장해 빌라 입장 후 카페 앞 야외 테이블에서 드세요.</p></section>':'')+
  '<section class="line"><b>운영 정보</b><p>'+esc(hours(e))+'</p><div class="rowlinks">'+sources(e)+'</div></section>'+
  (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'구간 길찾기','external')+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
- '<p class="meta">2026. 12. '+(['mendo','sign'].includes(e.key)?'13':e.day>=28?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
+ '<p class="meta">2026. 12. '+(['mendo','sign','bcd'].includes(e.key)?'13':e.day>=28||e.key==='pier'?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
 }
 function route(){
  const ev=atDay(activeDay);
  let rows=ev.map((e,i)=>{const s=segment(ev[i-1],e);return '<div class="segment">'+(s?'<div class="ride">'+ic(s.walk?'walk':'car',18)+esc((i?'':'숙소 출발 · ')+s.txt)+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'길찾기','external')+'</div>'+(s.ref?link(s.url,esc(s.ref),'sourceLine'):''):'')+'<div class="routepoint"><b>'+e.time+'</b><strong>'+esc(e.name)+'</strong>'+mapLink(e)+'</div></div>'}).join('');
- let last=ev.at(-1);
- let stay=activeDay>=28?data.vegas:data.hotel;
- if(stay.addr&&last&&!noMap(last)&&!['lax','ke6','las'].includes(last.key)&&last.addr!==stay.addr)rows+='<div class="segment"><div class="ride">'+ic('car')+'숙소 복귀 · 시간 미확인'+link(segment(last,{...stay,day:activeDay,from:'',key:'base'}).way,'길찾기','external')+'</div></div>';
+ const back=returnLeg(ev.at(-1));
+ if(back)rows+='<div class="segment"><div class="ride">'+ic(back.walk?'walk':'car')+'숙소 복귀 · '+esc(back.txt)+link(back.way,'길찾기','external')+'</div>'+(back.ref?link(back.url,esc(back.ref),'sourceLine'):'')+'</div>';
  show(dayLabel(activeDay)+' 동선','<p class="meta">구간별 지도를 누르면 두 위치가 표시돼요. 실제 이동 경로는 Google 길찾기에서 확인하세요. 예상 시간은 교통과 주차 여유를 고려한 계획용 값입니다.</p>'+ (rows||'등록된 일정이 없어요.')+btn('info','이동시간 기준 확인','soft wide'))
 }
 function selectDates(d,optional=false){return (optional?'<option value="0">날짜 미정</option>':'')+days.map(x=>'<option value="'+x+'" '+(d===x?'selected':'')+'>'+dayLabel(x)+'</option>').join('')}
