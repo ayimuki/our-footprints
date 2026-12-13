@@ -17,7 +17,7 @@ const atlas=(()=>{
   show:[36.11299,-115.1768],fountains:[36.11299,-115.17396],roller:[36.11756,-115.16816],
   linq:[36.11742,-115.16989],las:[36.08612,-115.13687]
  };
- const notes={cabin:'마을 중심 · 숙소 주소 입력 필요',sixtlv:'지점 미확인 · 예약서 확인',walkstars:'TCL 차이니즈 극장 앞 · 6925 Hollywood Blvd',aloGl:'아메리카나 쇼핑몰 안',onGl:'노드스트롬 건물 기준',bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
+ const notes={cabin:'Airbnb 숙소 정확한 주소 비공개 · 방문자센터 근처 참고 위치',sixtlv:'지점 미확인 · 예약서 확인',walkstars:'TCL 차이니즈 극장 앞 · 6925 Hollywood Blvd',aloGl:'아메리카나 쇼핑몰 안',onGl:'노드스트롬 건물 기준',bcd:'코리아타운 · Wilshire Blvd & Kingsley Dr',sign:'레이크 할리우드 파크 · 공원 잔디밭에서 촬영',center:'게티 센터 주차장 기준',on:'웨스트필드 센추리 시티 건물 기준',alo:'웨스트필드 센추리 시티 건물 기준',show:'벨라지오 건물 기준',las:'터미널 3 기준',ke6:'터미널 3 기준',tour:'픽업 후보지 · 집결지 확인 필요',lax:'공항 기준 · 터미널은 항공권 확인'};
  const extra=[
   ['그랜드 캐니언 사우스림','Grand Canyon South Rim Visitor Center AZ',[36.059,-112.1085]],
   ['로워 앤텔로프 후보','Lower Antelope Canyon AZ',[36.903,-111.413]],

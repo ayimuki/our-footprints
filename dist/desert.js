@@ -1,6 +1,6 @@
 'use strict';
 const jt='https://www.nps.gov/jotr/planyourvisit/conditions.htm';
-place('cabin','조슈아트리 독채','bed',-1,'Joshua Tree, CA','마을 중심 기준 · 예약 후 숙소 주소와 체크인 시각 입력','https://www.airbnb.com/s/Joshua-Tree--CA--United-States/homes?checkin=2026-12-27&checkout=2026-12-28&adults=2&children=1','독채 검색');
+place('cabin','Opal House · 조슈아트리','bed',-1,'Joshua Tree Visitor Center, 6554 Park Blvd, Joshua Tree, CA 92252','예약 완료 · 침실 2개 · 침대 3개 · 숙소 정확한 주소는 비공개라 지도는 방문자센터 근처 참고 위치예요.','https://www.airbnb.com/rooms/2853261','Airbnb 숙소');
 place('valley','히든밸리 산책','pin',-1,'Hidden Valley Nature Trail, Joshua Tree National Park, CA','주차장 만차 시 캡록으로 이동',jt,'국립공원 공지');
 place('caprock','캡록 자연 산책로','pin',-1,'Cap Rock Nature Trail, Joshua Tree National Park, CA','약 600m 순환로 · 주차와 날씨 확인','https://www.nps.gov/thingstodo/hike-cap-rock.htm');
 place('skull','스컬록','pin',-1,'Skull Rock, Joshua Tree National Park, CA','지정 주차 공간이 없으면 통과',jt);
@@ -18,8 +18,8 @@ tips[6]='오늘 밤 23시부터 픽업 가능성이 있어요. 쇼핑을 일찍 
 tips[7]='라스베이거스 기준 일정이에요. 애리조나는 1시간 빨라요. 투어사가 안내하는 집결 시각과 장소를 따르세요.';
 function initial(){return desertPlan(priorTrip())}
 function desertPlan(d){
- if(d.desertRev)return d;
- const old=priorTrip();d.desertRev=1;
+ if(d.desertRev>=2)return d;
+ const old=priorTrip();d.desertRev=2;
  const titles=['디즈니랜드의 크리스마스','게티와 UCLA','할리우드와 조슈아트리','사막에서 라스베이거스로','노스 아울렛과 휴식','그랜드캐니언과 앤텔로프'];
  titles.forEach((v,i)=>{if(d.titles[i+2]===old.titles[i+2])d.titles[i+2]=v});
  const removed='v22 v23 v20 v19 v24 v25 v28 water30 home30'.split(' ');
@@ -49,7 +49,9 @@ function desertPlan(d){
  set('sign28',27,'08:55','out','차량 20–35분',base('sign28').note);
  set('stars27',27,'10:00','sign28','차량 및 주차 20–45분','오베이션에 주차 후 돌비 극장과 TCL 극장 앞 손도장을 구경해요. 11:15까지 출차하세요.');
  set('v18',27,'11:30','stars27','차량 5–15분','점심 포장 후 정오 출발. 주차 대기가 길면 이동 중에 식사해요.','inoutH');
- set('night27',27,'15:30','v18','차량 및 장보기 3–4시간','독채 1박 · 세금 포함 100만원 미만. 지도는 마을 기준이니 예약 후 편집하세요. 일몰을 보고 저녁 식사 후 마당에서 별 관측.','cabin');
+ set('night27',27,'15:30','v18','차량 및 장보기 3–4시간','예약 완료 · Opal House · 침실 2개, 침대 3개. Airbnb 숙소 주소는 예약 후 안내돼요. 지도 핀은 조슈아트리 방문자센터 근처 참고 위치예요. 일몰 후 별 관측.','cabin');
+ const stay=d.events.find(e=>e.id==='night27');if(stay&&stay.key==='cabin'){stay.name=locations.cabin.name;stay.addr=locations.cabin.addr;stay.confirmed=true;stay.note='예약 완료 · Opal House · 침실 2개, 침대 3개. Airbnb 숙소 주소는 예약 후 안내돼요. 지도 핀은 조슈아트리 방문자센터 근처 참고 위치예요. 일몰 후 별 관측.'}
+ const jtTask=d.tasks.find(t=>t.id==='jtbook');if(jtTask)jtTask.done=true;
  set('jt1',28,'08:30','base','숙소별 경로 확인','07:30까지 체크아웃 목표. 입구가 밀리면 캡록만 들러요.','valley');
  set('jt2',28,'09:20','jt1','차량 5–15분','조슈아트리와 바위 사이로 가볍게 산책해요.','caprock');
  set('jt3',28,'10:00','jt2','차량 15–25분','사진만 찍고 북문으로 출발. 정체 시 생략하세요.','skull');
