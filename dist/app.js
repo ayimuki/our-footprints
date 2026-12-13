@@ -32,11 +32,12 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // All place and leg controls open the local map before leaving the site.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
+const mapAction=(url,txt,cls='',id='')=>'<button type="button" class="'+cls+'" data-maps="'+esc(url)+'" data-place="'+esc(id)+'">'+txt+'</button>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
 const noMap=e=>prep.includes(e.key)||vgstays.includes(e.key)&&!e.addr;
-const mapLink=(e,txt='지도')=>prep.includes(e.key)?btn('pack',ic('list',16)+'준비물','maplink'):noMap(e)?btn('hotel',ic('bed',16)+'숙소 등록','maplink'):link(mapUrl(e),ic('pin',16)+txt,'maplink',e.id);
+const mapLink=(e,txt='지도')=>prep.includes(e.key)?btn('pack',ic('list',16)+'준비물','maplink'):noMap(e)?btn('hotel',ic('bed',16)+'숙소 등록','maplink'):mapAction(mapUrl(e),ic('pin',16)+txt,'maplink',e.id||'');
 const key='family-west-2026-2',md=$('#modal');
 function localClock(){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Los_Angeles',month:'2-digit',year:'numeric',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(v=>[v.type,v.value]));
@@ -239,7 +240,7 @@ function hotelPanel(){
  const jtPanel=cabin?'<div class="lvline"><h4>'+esc(cabin.name)+'</h4><p>12/'+cabin.day+' · 조슈아트리 1박</p><div class="rowlinks">'+confirmed(cabin)+btn('edit','숙소 편집','maplink',cabin.id)+mapLink(cabin,custom(cabin)?'숙소 지도':'마을 위치')+'</div></div>':'';
  return '<section class="panel hotel"><div class="panelhead"><h3>'+ic('bed',22)+'숙소</h3>'+btn('hotel',ic('edit',16)+'편집','light','','숙소 편집')+'</div><h4>'+esc(data.hotel.name)+'</h4><p>12/24 – 12/27 · LA 3박 · 예약 변경 확인</p><div class="rowlinks">'+mapLink(data.hotel)+(customHotel()?'':link(marriott+'overview/','호텔 안내','external'))+'</div>'+jtPanel+'<div class="lvline"><h4>'+esc(data.vegas.name||'라스베이거스')+(data.vegas.addr?'':' <span class="pending">호텔 미정</span>')+'</h4><p>12/28 – 12/31 · 라스베이거스 3박</p><div class="rowlinks">'+confirmed(data.vegas)+btn('vegas','숙소 정보','maplink')+(data.vegas.addr?mapLink(data.vegas):btn('hotel',ic('plus',16)+'숙소 등록','maplink'))+'</div></div></section>'
 }
-function flights(){return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+['lax','ke6'].map(k=>{const e=data.events.find(x=>x.key===k);return e?'<h4>12/'+e.day+' · '+(k==='lax'?'KE019 인천 → LA':'KE006 라스베이거스 → 인천')+'</h4><p>'+e.time+(k==='lax'?' LA 도착 예상':' 출발 예상')+' · e티켓 확인</p>'+btn('edit',ic('edit',15)+'시간 편집','maplink',e.id,k==='lax'?'KE019 시간 편집':'KE006 시간 편집')+(k==='lax'?link('https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport','인천공항 지도','external'):''):''}).join('')+'</section>'}
+function flights(){return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+['lax','ke6'].map(k=>{const e=data.events.find(x=>x.key===k);return e?'<h4>12/'+e.day+' · '+(k==='lax'?'KE019 인천 → LA':'KE006 라스베이거스 → 인천')+'</h4><p>'+e.time+(k==='lax'?' LA 도착 예상':' 출발 예상')+' · e티켓 확인</p>'+btn('edit',ic('edit',15)+'시간 편집','maplink',e.id,k==='lax'?'KE019 시간 편집':'KE006 시간 편집')+(k==='lax'?mapAction('https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport',ic('pin',16)+'인천공항 지도','maplink'):''):''}).join('')+'</section>'}
 function progress(){
  const active=data.events.filter(tripVisible),all=active.length,done=active.filter(e=>e.done).length;
  return '<section class="panel progress"><div class="panelhead"><h3>'+ic('route',21)+'전체 방문 기록</h3><b>'+done+' / '+all+'</b></div><progress aria-label="전체 방문 기록" value="'+done+'" max="'+all+'"></progress></section>'
@@ -336,7 +337,7 @@ function bcdInfo(e){
  if(e.key!=='bcd'||custom(e))return '';
  const back=atDay(e.day).at(-1)===e&&returnLeg(e);
  return '<section class="line"><b>윌셔점 방문 팁</b><p>윌셔와 킹슬리가 만나는 곳에 있어요. 매장 안내에 따라 대기 등록을 하세요. 공식 LA 소개 페이지와 지점 목록의 심야 시간이 달라서 연말 영업은 방문 전에 확인하세요.</p><div class="rowlinks">'+link('tel:+12133826677','윌셔점 전화','external')+link('https://www.bcdtofuhouse.com/los-angeles','LA 매장 안내','external')+'</div></section>'+
- (back?'<section class="line"><b>식사 후 숙소 복귀</b><p>'+esc(back.txt)+'</p><div class="rowlinks">'+link(back.way,'호텔 길찾기','external')+(back.url?link(back.url,esc(back.ref),'external'):'')+'</div></section>':'')
+ (back?'<section class="line"><b>식사 후 숙소 복귀</b><p>'+esc(back.txt)+'</p><div class="rowlinks">'+mapAction(back.way,'호텔 길찾기','external maplink')+(back.url?link(back.url,esc(back.ref),'external'):'')+'</div></section>':'')
 }
 function detail(e){
  const ev=atDay(e.day),i=ev.indexOf(e),s=segment(ev[i-1],e);
@@ -347,14 +348,14 @@ function detail(e){
  (e.key==='sign'&&!custom(e)?'<section class="line"><b>공원에서 사진 찍기</b><p>목적지는 Lake Hollywood Park예요. 공원 안에서 사인이 나무에 가리지 않는 자리를 찾고, 한 사람은 옆으로 살짝 비켜서 글자가 다 보이게 찍어 보세요.</p><p>주택가에는 금요일과 주말, 공휴일에 거주자만 주차할 수 있는 구간이 있어요. 현장 표지판을 확인하고 허용된 곳에만 주차하세요.</p></section>':'')+
  (e.key==='mendo'&&!custom(e)?'<section class="line"><b>주차와 포장</b><p>매장에서 주차 확인을 받으면 발레 주차 1시간이 무료예요. 주문 대기가 길면 샌드위치를 포장해 빌라 입장 후 카페 앞 야외 테이블에서 드세요.</p></section>':'')+
  '<section class="line"><b>운영 정보</b><p>'+esc(hours(e))+'</p><div class="rowlinks">'+sources(e)+'</div></section>'+
- (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'구간 길찾기','external')+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
+ (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+mapAction(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'구간 길찾기','external maplink',e.id)+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
  '<p class="meta">2026. 12. '+((['mendo','sign','bcd'].includes(e.key)||e.day===27)?'13':e.day>=28||e.key==='pier'?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
 }
 function route(){
  const ev=atDay(activeDay);
- let rows=ev.map((e,i)=>{const s=segment(ev[i-1],e);return '<div class="segment">'+(s?'<div class="ride">'+ic(s.walk?'walk':'car',18)+esc((i?'':'숙소 출발 · ')+s.txt)+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'길찾기','external')+'</div>'+(s.ref?link(s.url,esc(s.ref),'sourceLine'):''):'')+'<div class="routepoint"><b>'+e.time+'</b><strong>'+esc(e.name)+'</strong>'+mapLink(e)+'</div></div>'}).join('');
+ let rows=ev.map((e,i)=>{const s=segment(ev[i-1],e);return '<div class="segment">'+(s?'<div class="ride">'+ic(s.walk?'walk':'car',18)+esc((i?'':'숙소 출발 · ')+s.txt)+mapAction(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'길찾기','external maplink',e.id)+'</div>'+(s.ref?link(s.url,esc(s.ref),'sourceLine'):''):'')+'<div class="routepoint"><b>'+e.time+'</b><strong>'+esc(e.name)+'</strong>'+mapLink(e)+'</div></div>'}).join('');
  const back=returnLeg(ev.at(-1));
- if(back)rows+='<div class="segment"><div class="ride">'+ic(back.walk?'walk':'car')+'숙소 복귀 · '+esc(back.txt)+link(back.way,'길찾기','external')+'</div>'+(back.ref?link(back.url,esc(back.ref),'sourceLine'):'')+'</div>';
+ if(back)rows+='<div class="segment"><div class="ride">'+ic(back.walk?'walk':'car')+'숙소 복귀 · '+esc(back.txt)+mapAction(back.way,'길찾기','external maplink')+'</div>'+(back.ref?link(back.url,esc(back.ref),'sourceLine'):'')+'</div>';
  show(dayLabel(activeDay)+' 동선','<p class="meta">구간별 지도를 누르면 두 위치가 표시돼요. 12/27 자동차 길찾기는 주차장 기준이에요. 실제 이동 경로는 Google 길찾기에서 확인하세요. 예상 시간은 교통과 주차 여유를 고려한 계획용 값입니다.</p>'+ (rows||'등록된 일정이 없어요.')+btn('info','이동시간 기준 확인','soft wide'))
 }
 function selectDates(d,optional=false){return (optional?'<option value="0">날짜 미정</option>':'')+days.map(x=>'<option value="'+x+'" '+(d===x?'selected':'')+'>'+dayLabel(x)+'</option>').join('')}
