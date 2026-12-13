@@ -356,15 +356,15 @@ const atlas=(()=>{
   qr(mapSheet,'[data-geo="close"]').focus({preventScroll:true})
  }
  function openLink(url,id){
-  const u=new URL(url);if(u.origin!=='https://www.google.com'||!u.pathname.startsWith('/maps/'))return;
+  const u=new URL(url);if(u.origin!=='https://www.google.com'||!u.pathname.startsWith('/maps/'))return false;
   const params=u.searchParams,from=params.get('origin'),to=params.get('destination')||params.get('query');
-  if(!to)return;
-  if(from&&from!==to){open([point(from),point(to)],{mode:params.get('travelmode')==='walking'?'walking':'driving',index:1,href:url});return}
+  if(!to)return false;
+  if(from&&from!==to){open([point(from),point(to)],{mode:params.get('travelmode')==='walking'?'walking':'driving',index:1,href:url});return true}
   const e=id&&byId(id);
   const day=e?e.day:activeDay;
   const points=day?daily(day):[],idx=points.findIndex(p=>id?p.id===id:p.q===to);
-  if(idx>=0){open(points,{day,index:idx,focus:true});return}
-  open([point(to,e||{})],{focus:true});
+  if(idx>=0){open(points,{day,index:idx,focus:true});return true}
+  open([point(to,e||{})],{focus:true});return true
  }
  function refresh(){
   if(current)current();current=null;

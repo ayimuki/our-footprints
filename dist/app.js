@@ -32,7 +32,7 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // All place and leg controls open the local map before leaving the site.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='',id='')=>'<button type="button" class="'+cls+'" data-maps="'+esc(url)+'" data-place="'+esc(id)+'">'+txt+'</button>';
+const mapAction=(url,txt,cls='',id='')=>'<a class="'+cls+'" href="'+esc(url)+'" data-maps="'+esc(url)+'" data-place="'+esc(id)+'">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
@@ -323,9 +323,9 @@ function androidMapIntent(href){
 mapSheet.oncancel=e=>{e.preventDefault();atlas.close()};
 mapSheet.onclick=e=>{if(e.target===mapSheet){const r=mapSheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)atlas.close()}};
 document.addEventListener('click',ev=>{
- const trigger=ev.target.closest('button[data-maps]');
+ const trigger=ev.target.closest('a[data-maps],button[data-maps]');
  if(!trigger)return;
- rememberMapDay();atlas.openLink(trigger.dataset.maps,trigger.dataset.place)
+ if(atlas.openLink(trigger.dataset.maps,trigger.dataset.place)){ev.preventDefault();rememberMapDay()}
 });
 function returnLeg(e){
  if(!e||noMap(e)||['lax','ke6','las'].includes(e.key))return null;
