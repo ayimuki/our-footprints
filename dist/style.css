@@ -138,3 +138,17 @@ form .choice{display:flex;align-items:center;min-height:36px}
  .staystrip .pending,.staystrip .bookstat{font-size:.74rem}
 }
 @media(max-width:354px){.stayopen>svg{display:none}.staystrip{padding:7px 10px}.stayopen strong{font-size:.9rem}}
+
+/* Mobile map links and connection options */
+.mapMore{display:inline-flex;color:var(--blue);font-size:.88rem;font-weight:550;min-height:40px;margin-left:14px;vertical-align:middle}
+.mapAddresses{display:grid;grid-template-columns:auto 1fr;gap:13px 12px;padding:15px;border:1px solid #dfe8fe;background:#f5f8ff;border-radius:14px;font-size:.97rem;letter-spacing:0;line-height:1.52}
+.mapAddresses b{color:var(--blue);font-size:.85rem;line-height:1.7}
+.mapAddresses div{user-select:text;-webkit-user-select:text;min-width:0}
+.mapActions{display:grid;gap:10px;margin-top:20px}
+.mapActions>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mapActions a,.mapActions button{min-height:47px;padding-inline:6px}
+#mapSheet .meta{margin:14px 0 3px}
+#mapSheet textarea{margin-top:10px;width:100%;text-align:left;letter-spacing:0}
+#mapSheet textarea[hidden]{display:none}
+@media(max-width:580px){.cardActions a.maplink,.routepoint a.maplink,.staystrip a.maplink,.ride a[data-maps]{min-height:40px;min-width:42px}.leglink[data-maps]{min-height:36px}}
+@media(max-width:360px){.mapMore{display:flex;margin:0}.cardActions a.maplink{min-width:38px}}

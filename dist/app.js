@@ -27,8 +27,12 @@ const icons={
 const ic=(n,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(n==='more'?3.5:1.85)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+(icons[n]||icons.star)+'"/></svg>';
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID();
 const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cls+'" data-a="'+action+'" data-id="'+esc(id)+'" '+(label?'aria-label="'+esc(label)+'"':'')+'>'+txt+'</button>';
-const link=(url,txt,cls='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapUrl=e=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.addr||e.name);
+// Use real, user-activated links. A WebView may discard a new-window request.
+const mapsRoot='https://www.google.com/maps/';
+const link=(url,txt,cls='')=>'<a class="'+cls+'" '+(url.startsWith(mapsRoot)?'data-maps target="_top"':'target="_blank"')+' rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
+const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
+const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e));
+const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving');
 const noMap=e=>prep.includes(e.key)||vgstays.includes(e.key)&&!e.addr;
 const mapLink=(e,txt='지도')=>prep.includes(e.key)?btn('pack',ic('list',16)+'준비물','maplink'):noMap(e)?btn('hotel',ic('bed',16)+'숙소 등록','maplink'):link(mapUrl(e),ic('pin',16)+txt,'maplink');
 const key='family-west-2026-2',md=$('#modal');
@@ -97,7 +101,7 @@ function segment(prev,e){
  if(!prev&&(e.key==='lax'||stays.includes(e.key)||vgstays.includes(e.key)))return null;
  let txt='',ref='',url='';
  const rome='https://www.rome2rio.com/s/';
- if(start.addr===e.addr)txt='같은 장소';
+ if(mapQuery(start)===mapQuery(e))txt='같은 장소';
  else if((prev? !custom(prev):e.day>=29?atWestin():!customHotel())&&!custom(e)){
   if(e.from===start.id&&e.travel)txt=e.travel;
   if((start.key==='center'||start.key==='garden')&&e.key==='villa'){txt='차량 20–45분';ref='게티 공식 안내';url=parkURL;start=byId('center')}
@@ -112,7 +116,7 @@ function segment(prev,e){
  }
  if(e.manual&&e.from===start.id)txt=e.travel;
  const walk=/도보|걸어|같은|관내/.test(txt);
- const way='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(start.addr||start.name)+'&destination='+encodeURIComponent(e.addr||e.name)+'&travelmode='+(walk?'walking':'driving');
+ const way=directionsUrl(mapQuery(start),mapQuery(e),walk);
  return {txt:txt?(txt+(txt==='같은 장소'||url===parkURL||e.manual?'':' 예상')):'이동시간 미확인',walk,way,ref,url,start}
 }
 function dayTitle(d){
@@ -243,21 +247,84 @@ function navTo(dest,day=activeDay){
  const newpage=page!==dest; page=dest;render();
  if(newpage||window.scrollY>$('#view').offsetTop)window.scrollTo(0,newpage?0:Math.max(0,$('#view').offsetTop-12));
 }
+const mapSheet=$('#mapSheet');
+let mapTimer=0;
+function rememberMapDay(){
+ try{
+  const here=new URL(location.href);
+  here.searchParams.set('day',String(activeDay));
+  history.replaceState(history.state,'',here.href);
+ }catch{}
+}
+function stopMapWait(){clearTimeout(mapTimer);mapTimer=0}
+function closeMapSheet(){
+ stopMapWait();
+ mapSheet.close();
+ if(!md.open)document.body.classList.remove('modalOn');
+}
+function androidMapIntent(href){
+ return 'intent://'+href.slice('https://'.length)+'#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url='+encodeURIComponent(href)+';end';
+}
+function mapOptions(href){
+ stopMapWait();
+ if(!href.startsWith(mapsRoot))return;
+ const params=new URL(href).searchParams,from=params.get('origin'),to=params.get('destination')||params.get('query');
+ if(!to)return;
+ const mode=params.get('travelmode')==='walking'?'도보':'자동차';
+ const android=/android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
+ const go=(url,name,icon,style)=>'<a target="_top" rel="noopener noreferrer" class="'+style+'" href="'+esc(url)+'">'+ic(icon,19)+name+'</a>';
+ mapSheet.innerHTML='<div class="modalHead"><h2 id="mapTitle">'+(from?mode+' 길찾기':'지도 연결')+'</h2><button type="button" class="iconbtn" aria-label="지도 옵션 닫기">'+ic('close',23)+'</button></div>'+
+ '<div class="modalBody"><div class="mapAddresses">'+(from?'<b>출발</b><div>'+esc(from)+'</div>':'')+'<b>'+(from?'도착':'위치')+'</b><div>'+esc(to)+'</div></div>'+
+ '<div class="mapActions">'+(android?go(androidMapIntent(href),'Google 지도 앱으로 열기','pin','primary'):'')+
+ go(href,android?'일반 지도 링크 열기':from?'Google 지도에서 길찾기':'Google 지도 열기',from?'route':'map',android?'outline':'primary')+
+ '<div><button type="button" class="soft" data-copy="address">'+(from?'도착지 복사':'주소 복사')+'</button><button type="button" class="soft" data-copy="url">지도 링크 복사</button></div></div>'+
+ '<p class="meta" role="status">지도가 열리지 않으면 주소를 복사해 지도 앱 검색창에 붙여 넣으세요.</p><textarea readonly hidden aria-label="직접 복사할 내용" rows="3"></textarea></div>';
+ mapSheet.querySelector('.iconbtn').onclick=closeMapSheet;
+ for(const button of mapSheet.querySelectorAll('[data-copy]')){
+  button.onclick=async()=>{
+   const address=button.dataset.copy==='address',value=address?to:href;
+   const box=mapSheet.querySelector('textarea'),note=mapSheet.querySelector('[role=status]');
+   try{
+    await navigator.clipboard.writeText(value);
+    box.hidden=true;
+    note.textContent=address?'주소를 복사했어요. 지도 앱에 붙여 넣으세요.':'링크를 복사했어요. 브라우저 주소창에 붙여 넣으세요.';
+   }catch{
+    box.hidden=false;box.value=value;box.focus();box.select();
+    note.textContent='아래 내용을 길게 눌러 복사하세요.';
+   }
+  }
+ }
+ if(!mapSheet.open)mapSheet.showModal();
+ document.body.classList.add('modalOn');
+}
+mapSheet.oncancel=e=>{e.preventDefault();closeMapSheet()};
+mapSheet.onclick=e=>{if(e.target===mapSheet){const r=mapSheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)closeMapSheet()}};
+window.addEventListener('pagehide',stopMapWait);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMapWait()});
+document.addEventListener('click',ev=>{
+ stopMapWait();
+ const a=ev.target.closest('a[data-maps]');
+ if(!a||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+ rememberMapDay();
+ // Keep the original click so Android can dispatch the link to Google Maps.
+ // The timer only shows local options if the browser remains on this page.
+ mapTimer=setTimeout(()=>{if(!document.hidden&&a.isConnected&&!mapSheet.open)mapOptions(a.href)},1300);
+},true);
 function detail(e){
  const ev=atDay(e.day),i=ev.indexOf(e),s=segment(ev[i-1],e);
  show('장소 상세 정보','<div class="detailtitle">'+photo(e)+'<div><div class="primarytext">'+dayLabel(e.day)+' · '+e.time+'</div><h3>'+esc(e.name)+'</h3></div></div>'+
- '<p class="note">'+esc(e.note)+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'Google 지도에서 보기')+tourLinks(e)+'</section>'+
+ '<p class="note">'+esc(e.note)+'</p><section class="line"><b>위치</b><p>'+esc(noMap(e)?(prep.includes(e.key)?'한국 · 출국 준비':'라스베이거스 호텔 미정'):e.addr||e.name)+'</p>'+mapLink(e,'Google 지도에서 보기')+(!noMap(e)?btn('mapoptions',ic('map',16)+'지도 연결 옵션','mapMore',e.id):'')+tourLinks(e)+'</section>'+
  '<section class="line"><b>운영 정보</b><p>'+esc(hours(e))+'</p><div class="rowlinks">'+sources(e)+'</div></section>'+
- (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+link(s.way,'Google 지도 길찾기','external')+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
+ (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'Google 지도 길찾기','external')+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
  '<p class="meta">2026. 12. '+(e.day>=28?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
 }
 function route(){
  const ev=atDay(activeDay);
- let rows=ev.map((e,i)=>{const s=segment(ev[i-1],e);return '<div class="segment">'+(s?'<div class="ride">'+ic(s.walk?'walk':'car',18)+esc((i?'':'숙소 출발 · ')+s.txt)+link(s.way,'길찾기','external')+'</div>'+(s.ref?link(s.url,esc(s.ref),'sourceLine'):''):'')+'<div class="routepoint"><b>'+e.time+'</b><strong>'+esc(e.name)+'</strong>'+mapLink(e)+'</div></div>'}).join('');
+ let rows=ev.map((e,i)=>{const s=segment(ev[i-1],e);return '<div class="segment">'+(s?'<div class="ride">'+ic(s.walk?'walk':'car',18)+esc((i?'':'숙소 출발 · ')+s.txt)+link(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'길찾기','external')+'</div>'+(s.ref?link(s.url,esc(s.ref),'sourceLine'):''):'')+'<div class="routepoint"><b>'+e.time+'</b><strong>'+esc(e.name)+'</strong>'+mapLink(e)+'</div></div>'}).join('');
  let last=ev.at(-1);
  let stay=activeDay>=28?data.vegas:data.hotel;
  if(stay.addr&&last&&!noMap(last)&&!['lax','ke6','las'].includes(last.key)&&last.addr!==stay.addr)rows+='<div class="segment"><div class="ride">'+ic('car')+'숙소 복귀 · 시간 미확인'+link(segment(last,{...stay,day:activeDay,from:'',key:'base'}).way,'길찾기','external')+'</div></div>';
- show(dayLabel(activeDay)+' 동선','<p class="meta">구간별 길찾기를 누르면 Google 지도로 연결돼요. 예상 시간은 교통과 주차 여유를 고려한 계획용 값입니다.</p>'+ (rows||'등록된 일정이 없어요.')+btn('info','이동시간 기준 확인','soft wide'))
+ show(dayLabel(activeDay)+' 동선','<p class="meta">길찾기를 누르면 Google 지도로 연결돼요. 지도가 열리지 않으면 표시되는 연결 옵션에서 주소나 링크를 복사하세요. 예상 시간은 교통과 주차 여유를 고려한 계획용 값입니다.</p>'+ (rows||'등록된 일정이 없어요.')+btn('info','이동시간 기준 확인','soft wide'))
 }
 function selectDates(d,optional=false){return (optional?'<option value="0">날짜 미정</option>':'')+days.map(x=>'<option value="'+x+'" '+(d===x?'selected':'')+'>'+dayLabel(x)+'</option>').join('')}
 function datesDialog(){
@@ -349,6 +416,7 @@ document.addEventListener('click',ev=>{
  case 'undo':if(undo){data=undo;undo=null;record('이전 상태로 되돌렸어요.')}break;
  case 'dates':datesDialog();break;
  case 'detail':detail(item);break;
+ case 'mapoptions':if(item){rememberMapDay();mapOptions(mapUrl(item))}break;
  case 'route':route();break;
  case 'vegas':vegasDetails();break;
  case 'hotel':editHotel();break;
