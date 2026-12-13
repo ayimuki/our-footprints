@@ -8,7 +8,8 @@ const bottega='https://bottegalouie.com/locations',disney='https://disneyland.di
 const categories={plane:'항공',bed:'숙소',food:'식사',pin:'관광',bag:'쇼핑',coffee:'카페',museum:'미술관',car:'이동',star:'기타'};
 const locations={};
 function place(key,name,cat,photo,addr,hours,site,source='공식 안내'){locations[key]={name,cat,photo,addr,hours,site,source}}
-place('disney','디즈니랜드 파크','pin',-1,'Disneyland Park, Anaheim, CA','공식 달력에서 당일 운영 확인',disney+'calendars/day/');
+place('disney','디즈니랜드 파크','pin',-1,'Disneyland Park, Anaheim, CA','입장권과 날짜별 파크 예약 필요 · 운영일 공식 달력 확인',disney+'calendars/day/');
+place('universal','유니버설 스튜디오 할리우드','pin',-1,'Universal Studios Hollywood, 100 Universal City Plaza, Universal City, CA 91608','날짜별 1일권과 운영시간 확인 · 익스프레스는 선택', 'https://www.universalstudioshollywood.com/web/en/us/tickets-and-passes');
 place('jolly','졸리 홀리데이 베이커리 카페','food',-1,'Jolly Holiday Bakery Cafe, Disneyland Park, Anaheim, CA','파크 내 영업시간 미확인',disney+'dining/disneyland/jolly-holiday-bakery-cafe/');
 place('plaza','플라자 인','food',-1,'Plaza Inn, Disneyland Park, Anaheim, CA','파크 내 영업시간 미확인',disney+'dining/disneyland/plaza-inn/');
 place('ucla','UCLA 로이스 홀','pin',6,'Royce Hall, 10745 Dickson Ct, Los Angeles, CA 90095','12/23–1/1 겨울 휴무 기간 · 건물 출입 미확인','https://campusservices.ucla.edu/campus-services-during-winter-curtailment-dec-23-2026-jan-1-2027');
@@ -71,7 +72,7 @@ const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜�
 const tips=[
 '오늘은 한국 기준 출국 준비일이에요. 준비물 탭에서 가족별 서류와 짐을 확인하세요.',
 'KE019 탑승일은 12/24예요. 입국이나 렌터카 수령이 늦어지면 아메리카나 산책을 건너뛰고 저녁 식사를 먼저 하세요.',
-'선택 일정이에요. 티켓과 파크 예약을 확인한 뒤 방문하세요. 이른 출발에 대비해 전날 아침 간식을 준비해 두세요.',
+'디즈니랜드와 유니버설 중 아직 선택하지 않았어요. 하나를 고른 뒤 입장권과 날짜별 운영시간을 확인하세요. 디즈니랜드는 입장권과 해당 날짜 파크 예약이 모두 필요해요.',
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
 '17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
 '라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
@@ -92,7 +93,7 @@ function initial(){
  add(24,'18:45','hotel','체크인 후 짐 정리 · 12/28까지 4박','레지던스 인 LA 글렌데일','차량 50–95분','in');
  add(24,'19:20','cheese','저녁 · 파스타와 치즈케이크 나눠 먹기. 이브 마감 시간 재확인','','도보 10–18분');
  add(24,'20:00','snow','시간이 맞으면 저녁 8시 인공 눈과 트리를 구경해요.','','도보 2–5분');
- add(25,'08:00','disney','방문 제안 · 06:00에 간단한 아침을 챙겨 출발해 주차와 입장 대기 시간 확보','','차량 50–80분');
+ add(25,'08:00','disney','방문 후보 · 디즈니랜드와 유니버설 중 선택 전이에요. 선택 후 날짜별 입장권, 운영시간, 주차를 확인하세요.','','차량 50–80분');
  add(25,'11:15','jolly','점심 · 메인 스트리트에서 샌드위치와 수프','','파크 내 도보 5–15분');
  add(25,'17:30','plaza','저녁 · 치킨을 나눠 먹고 야간 공연 일정 확인','','파크 내 도보 5–15분');
  add(26,'07:10','breakfast','아침 · 호텔 무료 조식 후 07:45 출발');
@@ -117,17 +118,17 @@ function initial(){
  add(28,'07:45','sign','레이크 할리우드 파크 잔디밭에서 하이킹 없이 촬영해요. 사인이 머리 위에 오도록 몇 걸음 물러나서 2배 줌으로 찍어 보세요.','','차량 20–35분','sign28');
  add(28,'10:45','barstow','점심 · 부리토 볼과 음료, 주유 후 11:40 출발','','차량 2시간 10분–2시간 40분','v27');
  add(28,'14:30','rocks','선택 · 이동이 늦어지면 생략하고 렌터카 반납지로 직행','','차량 2시간 15분–3시간','v28');
- add(28,'16:00','carreturn','차량 정리와 주유 후 반납 · 실제 계약서 주소 우선','','차량 25–50분','v29');
- add(28,'17:15','lvhotel','프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.','','택시 20–40분','v30');
+ add(28,'16:00','carreturn','라스베이거스 도착 즉시 SIXT 렌터카를 반납해요. 지점 주소와 반납 마감, 주유 조건은 예약서에서 확인하세요. 반납 뒤 택시나 셔틀로 웨스틴에 이동해요.','','차량 25–50분','v29');
+ add(28,'17:15','lvhotel','웨스틴 예약 완료 · 체크인 후 티타늄 혜택과 조식 대상, 31일 체크아웃 시간을 확인하세요. 렌터카 없이 택시·도보·투어 픽업으로 이동해요.','','택시 20–40분','v30');
  add(28,'18:15','lvmeal','저녁을 먹고 내일 아침으로 빵과 과일, 물을 미리 챙겨요.','','','v31');
- add(29,'04:00','tour','04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.','','','v32');
+ add(29,'04:00','tour','예약 전 일정안 · 04:00은 예시예요. 픽업 장소와 실제 시각, 그랜드 캐니언·앤텔로프·홀스슈 벤드 포함 여부, 식사와 귀환 시각을 업체에 확인하고 예약하세요.','','','v32');
  add(30,'08:45','lvam','전날 늦게 도착했다면 여유 있게 식사한 뒤 09:40경 출발해요.','','','v33');
  add(30,'10:10','gondola','운하 산책과 사진 촬영. 곤돌라 대기가 길면 바로 점심을 먹으러 가요.','','도보 20–30분','v34');
  add(30,'11:00','lux','이른 점심 · 파스타와 샐러드를 나눠 먹고 11:45까지 출발해요. 대기가 길면 포장으로 바꿔요.','','도보 5–12분','lunch30');
- add(30,'13:00','sphere','12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.','','도보 20–30분','v35');
+ add(30,'13:00','sphere','예약 전 일정안 · 12:15까지 입구 도착 목표예요. 날짜와 회차, 입장권을 확인하고 예매하세요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.','','도보 20–30분','v35');
  add(30,'15:30','gardenlv','실내 정원에서 연말 장식을 보고 카페에서 잠시 쉬어요.','','택시와 승차 대기 25–50분','v36');
  add(30,'16:50','snacks','이른 저녁 · 피자와 샐러드. 극장 쪽으로 17:40까지 출발해요.','','도보 5–12분','v37');
- add(30,'18:30','show','벨라지오 안에서 이동해 18:00까지 극장에 도착해요.','','도보 5–15분','v38');
+ add(30,'18:30','show','예약 전 일정안 · 12/30 수요일 회차와 좌석을 확인해 예매하세요. 공연 시작 전에 입장해요.','','도보 5–15분','v38');
  add(30,'20:30','fountains','공연 후 호수 쪽으로 나와 분수를 감상해요. 추우면 바로 숙소로 돌아가요.','','도보 10–20분','water30');
  add(30,'21:15','lvback','피곤하면 벨라지오 호텔 택시 승강장을 이용해요.','','도보 20–35분','home30');
  add(31,'09:00','lvam','조식 후 짐을 정리하고 공항까지 택시를 탈 곳을 확인해요.','','','am31');
@@ -138,10 +139,11 @@ function initial(){
  add(31,'16:00','bags','짐을 찾아 택시로 공항 T3로 출발해요. 17시부터 스트립 버스 우회가 예정돼 있어요.','','','v42');
  add(31,'16:45','las','연말 혼잡에 대비한 이른 도착 목표예요. 수하물 접수 전 대기할 수 있어요. 저녁은 공항에서 먹어요.','','택시 대기 포함 20–45분','v43');
  add(31,'22:50','ke6','운항표 참고 시각이에요. 출발 시간과 탑승구는 e티켓과 당일 공항 안내를 확인하세요.','','같은 공항','v44');
- const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','캐니언 투어 및 공연 예약 여부 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
+ const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','테마파크 선택 · 입장권 예약 · 날짜별 운영 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:false},westinRev:1,lunchRev:1,signRev:1,bcdRev:1,driveRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
+ tasks.push({id:'book-disney-universal',group:'미리 예약할 일정',name:'디즈니랜드 또는 유니버설 선택 · 날짜별 입장권 예약',done:false},{id:'book-tour',group:'미리 예약할 일정',name:'12/29 캐니언 투어 업체와 픽업 시각 · 코스 · 포함 식사 확인 후 예약',done:false},{id:'book-o',group:'미리 예약할 일정',name:'12/30 O 쇼 회차 · 좌석 예약',done:false},{id:'book-sphere',group:'미리 예약할 일정',name:'12/30 스피어 회차 · 입장권 예약',done:false},{id:'rental-sixt',group:'미리 확인할 교통',name:'SIXT 라스베이거스 반납 지점 · 영업시간 · 반납 후 웨스틴 이동 확인',done:false});
+ return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:true},westinConfirmedRev:1,westinRev:1,lunchRev:1,signRev:1,bcdRev:1,driveRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
 // Merge only untouched fields from the first published trip. Never resurrect deleted items.
@@ -192,7 +194,16 @@ function updateVegas(d){
 }
 
 // Apply the new stop to defaults in older browser saves and imported backups.
+function updateNewConfirmations(d){
+ if(d.westinConfirmedRev!==1){if(d.vegas?.name==='웨스틴 라스베이거스 호텔 & 스파')d.vegas.confirmed=true;d.westinConfirmedRev=1}
+ for(const t of initial().tasks.filter(x=>['book-disney-universal','book-tour','book-o','book-sphere','rental-sixt'].includes(x.id)))if(!d.tasks.some(x=>x.id===t.id))d.tasks.push(t);
+ const plan=initial();
+ for(const [id,note] of [['v29',plan.events.find(x=>x.id==='v29')?.note],['v30',plan.events.find(x=>x.id==='v30')?.note],['v32',plan.events.find(x=>x.id==='v32')?.note],['v35',plan.events.find(x=>x.id==='v35')?.note],['v38',plan.events.find(x=>x.id==='v38')?.note]]){const e=d.events.find(x=>x.id===id),oldNotes={v29:'',v30:'프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.',v32:'04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.',v35:'12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.',v38:'벨라지오 안에서 이동해 18:00까지 극장에 도착해요.'};if(e&&e.note===oldNotes[id]&&note)e.note=note}
+ const theme=plan.events.find(x=>x.day===25&&x.key==='disney'),existing=d.events.find(x=>x.day===25&&x.key==='disney');if(existing&&existing.note==='방문 제안 · 06:00에 간단한 아침을 챙겨 출발해 주차와 입장 대기 시간 확보')existing.note=theme.note;
+ if(d.titles[2]==='디즈니랜드 크리스마스')d.titles[2]='테마파크 선택 · 디즈니랜드 또는 유니버설';
+}
 function refreshTrip(d){
+ updateNewConfirmations(d);
  updateVegas(d);
  addPhotoStop(d);
  updateDinner(d);
