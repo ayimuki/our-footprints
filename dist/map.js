@@ -120,7 +120,7 @@ const atlas=(()=>{
  let current=null,large=null;
  const selectedByDay=new Map();
  const qr=(root,s)=>root.querySelector(s);
- const rawLink=(url,name,cls)=>'<a class="'+cls+'" href="'+esc(mapsAppUrl(url))+'" rel="noreferrer noopener" referrerpolicy="no-referrer">'+name+'</a>';
+ const rawLink=(url,name,cls)=>'<button type="button" class="'+cls+'" data-a="map" data-map-url="'+esc(url)+'">'+name+'</button>';
  function tileAnchor(z,x,y){return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
  function mount(root,points,opts={}){
   const expanded=!!opts.expanded;
@@ -230,7 +230,6 @@ const atlas=(()=>{
   }
   function actionArea(){
    const p=points[selected],way=mode?opts.href:target(p),href=mode?opts.href:mapUrl({addr:p.q});
-   const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
    const active=rail.children[selected];
    [...rail.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
    rail.scrollLeft=Math.max(0,active.offsetLeft-rail.offsetLeft-rail.clientWidth/2+active.offsetWidth/2);
@@ -247,9 +246,9 @@ const atlas=(()=>{
     (mode?'<div class="atlasDirection"><b>출발</b><span>'+esc(points[0].q)+'</span><b>도착</b><span>'+esc(destination)+'</span></div>':'<div class="atlasAddress">'+esc(p.q)+'</div>')+
     '<div class="atlasActions">'+rawLink(href,ic(mode?'route':'pin',17)+(mode?'Google 길찾기':'Google 지도'),'primary')+
     (way&&!mode?rawLink(way,ic('route',16)+'길찾기','outline'):'')+
-    (android?rawLink(androidMapIntent(href),'지도 앱으로 열기','outline'):'')+'</div>'+
+    '</div>'+
     '<div class="atlasCopy">'+ctrl('address',mode?'도착지 복사':'주소 복사',mode?'도착지 복사':'주소 복사','')+
-    ctrl('url','링크 복사','지도 링크 복사','')+'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">새 창 열기</a></div>'+
+    ctrl('url','링크 복사','지도 링크 복사','')+rawLink(href,'새 창 열기','textAct')+'</div>'+
     '<div class="atlasFeedback" role="status"></div><textarea rows="2" hidden readonly aria-label="직접 복사할 내용"></textarea>'+pick;
    const editor=qr(focus,'details');
    scene.classList.toggle('picking',!!editor?.open);
@@ -257,7 +256,6 @@ const atlas=(()=>{
     editor.ontoggle=()=>{scene.classList.toggle('picking',editor.open);if(editor.open)syncCoords()};
     syncCoords()
    }
-   for(const an of focus.querySelectorAll('a'))an.onclick=()=>{rememberMapDay();qr(focus,'.atlasFeedback').textContent='열리지 않으면 링크를 복사해 Chrome 주소창에 붙여 넣으세요.'};
    qr(focus,'[data-geo="address"]').onclick=()=>copy(destination,'주소');
    qr(focus,'[data-geo="url"]').onclick=()=>copy(href,'링크');
   }
