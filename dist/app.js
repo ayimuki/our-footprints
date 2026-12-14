@@ -32,7 +32,7 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // Place and leg links go straight to Google Maps; the daily map remains interactive in place.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" data-map-link target="_blank" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
+const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" data-map-link target="_self" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
