@@ -32,7 +32,7 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // Place and leg links go straight to Google Maps; the daily map remains interactive in place.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='')=>'<button type="button" class="'+cls+'" data-a="map" data-map-url="'+esc(url)+'">'+txt+'</button>';
+const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" data-map-link href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
@@ -425,15 +425,9 @@ function info(){
  show('운영시간과 자료 출처','<p class="meta">2026년 12월 12–13일 확인 · 미 서부 현지 시각(PST)</p><h3>일정과 예약</h3><p>항공편과 여행 날짜, LA 숙소와 12/26 게티 두 곳의 예약은 전달해 주신 정보예요. 항공 시각은 e티켓을 확인하세요. 라스베이거스 호텔, 투어, 공연은 예약 후 직접 완료로 표시할 수 있어요. 나머지 일정은 편집 가능한 제안이며 실제 예약은 진행하지 않았어요.</p><h3>하루 지도</h3><p>핀 번호는 일정 순서이고 점선은 방문 순서를 이은 선이에요. 가까운 번호는 겹치지 않게 옮기고 실제 위치에 가는 선을 연결했어요. 실내 매장은 건물 단위로 표시될 수 있어요. 배경은 OpenStreetMap이며 연결이 안 될 때 기본 약도로 표시해요. 12/27 자동차 길찾기는 주차장이나 진입 기준 주소, 도보 길찾기는 방문 장소를 이용해요. 주차장 핀은 대략적인 위치예요. 실제 입구 표지를 따라가세요.</p><h3>운영시간과 이동</h3><p>장소 이름을 누르면 운영시간과 확인한 링크가 표시돼요. 연말 특별 운영이 따로 표시되지 않은 경우 평소 기준이에요. 12월 24·25·31일에는 당일 재확인하세요.</p><p>게티 두 곳 사이 직행 20–45분은 공식 안내예요. 나머지는 여유를 둔 계획용 추정치로 실시간 교통이 반영되지 않아요. 동선에서 일부 구간의 기본 소요시간과 Google 지도 길찾기를 열 수 있어요.</p><div class="rowlinks">'+link(parkURL,'게티 차량 이동','external')+link('https://www.rome2rio.com/s/Los-Angeles-Airport-LAX/Glendale-CA-USA','공항 이동','external')+link(getty+'center/parking-and-transportation/','I-405 교통 안내','external')+link('https://www.rome2rio.com/s/Glendale-Los-Angeles-County-CA-USA/Las-Vegas','글렌데일–라스베이거스','external')+'</div><p class="meta">표지와 장소 이미지는 AI로 만든 여행 일러스트 이미지예요. 실제 모습과 다를 수 있어요.</p>')
 }
 document.addEventListener('click',ev=>{
+ if(ev.target.closest('a[data-map-link]'))return;
  const target=ev.target.closest('[data-a]');if(!target)return;
  ev.preventDefault();const {a,id}=target.dataset;
- if(a==='map'){
-  const url=target.dataset.mapUrl;
-  if(!url||!url.startsWith(mapsRoot))return;
-  rememberMapDay();
-  try{window.top.location.href=url}catch{location.assign(url)}
-  return
- }
  if($('.dates'))sessionScroll=$('.dates').scrollLeft;
  const item=byId(id),task=data.tasks.find(t=>t.id===id);
  switch(a){

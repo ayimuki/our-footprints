@@ -120,7 +120,7 @@ const atlas=(()=>{
  let current=null,large=null;
  const selectedByDay=new Map();
  const qr=(root,s)=>root.querySelector(s);
- const rawLink=(url,name,cls)=>'<button type="button" class="'+cls+'" data-a="map" data-map-url="'+esc(url)+'">'+name+'</button>';
+ const rawLink=(url,name,cls)=>'<a class="'+cls+'" data-map-link href="'+esc(url)+'" rel="noopener noreferrer">'+name+'</a>';
  function tileAnchor(z,x,y){return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
  function mount(root,points,opts={}){
   const expanded=!!opts.expanded;

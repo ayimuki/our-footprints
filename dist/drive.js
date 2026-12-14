@@ -69,7 +69,7 @@ function lotParam(q,field){
 }
 function launchMap(q,title,walkFrom=''){
  const href=walkFrom?directionsUrl(walkFrom,q,true):mapUrl({addr:q});
- return '<button type="button" class="garageLink" data-a="map" data-map-url="'+esc(href)+'">'+ic(walkFrom?'walk':'pin',16)+esc(title)+'</button>';
+ return '<a class="garageLink" data-map-link href="'+esc(href)+'" rel="noopener noreferrer">'+ic(walkFrom?'walk':'pin',16)+esc(title)+'</a>';
 }
 function garageBlock({lot:g,items},i){
  const first=items[0],last=items.at(-1);

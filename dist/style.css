@@ -208,7 +208,7 @@ form .choice{display:flex;align-items:center;min-height:36px}
 .atlasDirection{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
 .atlasNote{color:#94530c;font-size:.86rem}
 .atlasActions{gap:8px;flex-wrap:wrap;margin-top:14px}
-.atlasActions button{font-size:.94rem;min-height:46px;flex:1;padding:0 10px}
+.atlasActions a{font-size:.94rem;min-height:46px;flex:1;padding:0 10px}
 .atlasCopy{gap:7px 16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .atlasCopy>*{min-height:40px;color:var(--blue);font-size:.91rem}
 .atlasPick{font-size:.93rem;padding:11px 0;border-top:1px solid var(--stroke)}
@@ -231,7 +231,7 @@ button[data-maps]{min-height:40px;min-width:42px}
  .atlasFull .atlasScene{height:clamp(208px,38dvh,380px)}
  .atlasFull .mapFocus{padding:12px 15px calc(12px + env(safe-area-inset-bottom))}
  .atlasFull .mapHeading{padding-left:15px}
- .atlasActions button{padding:0 8px;font-size:.9rem}
+ .atlasActions a{padding:0 8px;font-size:.9rem}
  .atlasCopy{gap:5px 12px}
  .atlasCopy>*{font-size:.875rem}
 }
@@ -239,7 +239,7 @@ button[data-maps]{min-height:40px;min-width:42px}
  .atlasLegend,.atlasCredit{font-size:12px;letter-spacing:-.035em;padding:2px 3px}
  .atlasCredit[data-status=both]+.atlasLegend{bottom:21px}
  .mapHeading h3 svg{display:none}
- .atlasActions button svg{display:none}
+ .atlasActions a svg{display:none}
 }
 
 /* Drive-day shortcuts */
