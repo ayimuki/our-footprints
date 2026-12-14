@@ -8,7 +8,7 @@ const bottega='https://bottegalouie.com/locations',disney='https://disneyland.di
 const categories={plane:'항공',bed:'숙소',food:'식사',pin:'관광',bag:'쇼핑',coffee:'카페',museum:'미술관',car:'이동',star:'기타'};
 const locations={};
 function place(key,name,cat,photo,addr,hours,site,source='공식 안내'){locations[key]={name,cat,photo,addr,hours,site,source}}
-place('disney','디즈니 캘리포니아 어드벤처','pin',-1,'Disney California Adventure Park, Anaheim, CA','12/25 날짜별 입장권·파크 예약·운영시간 확인',disney+'calendars/day/');
+place('disney','디즈니 캘리포니아 어드벤처','pin',-1,'Disney California Adventure Park, Anaheim, CA','12/25 DCA 파크 예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장 · 당일 운영시간 재확인',disney+'calendars/day/');
 place('universal','유니버설 스튜디오 할리우드','pin',-1,'Universal Studios Hollywood, 100 Universal City Plaza, Universal City, CA 91608','날짜별 1일권과 운영시간 확인 · 익스프레스는 선택', 'https://www.universalstudioshollywood.com/web/en/us/tickets-and-passes');
 place('jolly','파시픽 와프 카페','food',-1,'Pacific Wharf Cafe, Disney California Adventure Park, Anaheim, CA','파크 내 영업시간 미확인 · 당일 앱에서 확인',disney+'dining/disney-california-adventure/pacific-wharf-cafe/');
 place('plaza','카테이 서클 레스토랑','food',-1,'Carthay Circle Restaurant, Disney California Adventure Park, Anaheim, CA','영업·예약 상황 미확인 · 당일 앱에서 확인',disney+'dining/disney-california-adventure/carthay-circle-restaurant/');
@@ -68,11 +68,11 @@ place('roller','하이 롤러','pin',30,'High Roller Observation Wheel, 3545 S L
 place('linq','인앤아웃 링크 프롬나드','food',7,'In-N-Out Burger, 3545 S Las Vegas Blvd Ste L24, Las Vegas, NV','일–목 10:30–다음 날 01:00 · 금·토 10:30–다음 날 01:30','https://locations.in-n-out.com/320');
 place('las','해리 리드 공항 T3','plane',-1,'Harry Reid International Airport Terminal 3 Departures, Las Vegas, NV','공항 안내상 대한항공은 터미널 3 · 당일 탑승권 우선','https://www.harryreidairport.com/flights/airlines');
 place('ke6','KE006 · 인천행 출발','plane',-1,locations.las.addr,'12/31 겨울 운항표 22:50 · 실제 출발 시각은 e티켓 확인','https://www.flightinformation.com/KE6-LAS-ICN','운항표 참고');
-const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니랜드 크리스마스','게티와 산타모니카','UCLA와 할리우드','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
+const presets=['출국 전날 준비','LA 도착과 글렌데일','디즈니 캘리포니아 어드벤처','게티와 산타모니카','UCLA와 할리우드','라스베이거스로 이동','캐니언 투어와 휴식','스피어와 벨라지오','링크 산책과 귀국'];
 const tips=[
 '오늘은 한국 기준 출국 준비일이에요. 준비물 탭에서 가족별 서류와 짐을 확인하세요.',
 '호텔에 주차한 뒤 도보로 이동해요. 일찍 도착하면 19시, 늦어지면 20시 눈 행사에 맞춰 보세요.',
-'디즈니랜드와 유니버설 중 아직 선택하지 않았어요. 하나를 고른 뒤 입장권과 날짜별 운영시간을 확인하세요. 디즈니랜드는 입장권과 해당 날짜 파크 예약이 모두 필요해요.',
+'디즈니 캘리포니아 어드벤처 방문일이에요. Klook 1일 1파크 + Lightning Lane Multi Pass 3장, 12/25 DCA 파크 예약 완료. 앱에 티켓 3장과 예약이 보이는지 확인하고 주차·운영시간을 살펴보세요.',
 '주차와 트램에 여유를 두세요. 게티 센터와 빌라를 같은 날 방문하면 센터 안내 데스크에서 주차 쿠폰을 받을 수 있어요.',
 '17시 전후로 길이 밀릴 수 있어요. 그리피스 주차가 어렵다면 글렌데일로 바로 이동하세요. 주차 후 층과 구역 번호를 사진으로 남겨 두세요.',
 '라스베이거스에서 렌터카를 반납할 시간을 먼저 확인하세요. 정체로 늦어지면 세븐 매직 마운틴스는 건너뛰세요.',
@@ -93,7 +93,7 @@ function baseTrip(){
  add(24,'18:45','hotel','체크인 후 짐 정리 · 12/28까지 4박','레지던스 인 LA 글렌데일','차량 50–95분','in');
  add(24,'19:20','cheese','저녁 · 파스타와 치즈케이크 나눠 먹기. 이브 마감 시간 재확인','','도보 10–18분');
  add(24,'20:00','snow','시간이 맞으면 저녁 8시 인공 눈과 트리를 구경해요.','','도보 2–5분');
- add(25,'08:00','disney','방문 후보 · 디즈니랜드와 유니버설 중 선택 전이에요. 선택 후 날짜별 입장권, 운영시간, 주차를 확인하세요.','','차량 50–80분');
+ add(25,'08:00','disney','예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장 · Disney California Adventure Park 파크 예약 12/25 완료. Klook 바우처의 MyDisney 계정으로 앱에 로그인해 티켓과 예약이 표시되는지 확인하세요.','','차량 50–80분');
  add(25,'11:15','jolly','점심 · 메인 스트리트에서 샌드위치와 수프','','파크 내 도보 5–15분');
  add(25,'17:30','plaza','저녁 · 치킨을 나눠 먹고 야간 공연 일정 확인','','파크 내 도보 5–15분');
  add(26,'07:10','breakfast','아침 · 호텔 무료 조식 후 07:45 출발');
@@ -139,10 +139,10 @@ function baseTrip(){
  add(31,'16:00','bags','짐을 찾아 택시로 공항 T3로 출발해요. 17시부터 스트립 버스 우회가 예정돼 있어요.','','','v42');
  add(31,'16:45','las','연말 혼잡에 대비한 이른 도착 목표예요. 수하물 접수 전 대기할 수 있어요. 저녁은 공항에서 먹어요.','','택시 대기 포함 20–45분','v43');
  add(31,'22:50','ke6','운항표 참고 시각이에요. 출발 시간과 탑승구는 e티켓과 당일 공항 안내를 확인하세요.','','같은 공항','v44');
- const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니랜드 방문 시 입장권과 파크 예약','테마파크 선택 · 입장권 예약 · 날짜별 운영 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
+ const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니 캘리포니아 어드벤처 12/25 파크 예약 완료','디즈니 바우처의 MyDisney 계정으로 앱 로그인 · 티켓 3장·Multi Pass·예약 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
  groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- tasks.push({id:'book-disney-universal',group:'미리 예약할 일정',name:'디즈니랜드 또는 유니버설 선택 · 날짜별 입장권 예약',done:false},{id:'book-tour',group:'미리 예약할 일정',name:'12/29 캐니언 투어 업체와 픽업 시각 · 코스 · 포함 식사 확인 후 예약',done:false},{id:'book-o',group:'미리 예약할 일정',name:'12/30 O 쇼 회차 · 좌석 예약',done:false},{id:'book-sphere',group:'미리 예약할 일정',name:'12/30 스피어 회차 · 입장권 예약',done:false},{id:'rental-sixt',group:'미리 확인할 교통',name:'SIXT 라스베이거스 반납 지점 · 영업시간 · 반납 후 웨스틴 이동 확인',done:false});
+ tasks.push({id:'book-disney-universal',group:'미리 예약할 일정',name:'디즈니 캘리포니아 어드벤처 12/25 · 3매 + Lightning Lane Multi Pass 예약 완료',done:true},{id:'book-tour',group:'미리 예약할 일정',name:'12/29 캐니언 투어 업체와 픽업 시각 · 코스 · 포함 식사 확인 후 예약',done:false},{id:'book-o',group:'미리 예약할 일정',name:'12/30 O 쇼 회차 · 좌석 예약',done:false},{id:'book-sphere',group:'미리 예약할 일정',name:'12/30 스피어 회차 · 입장권 예약',done:false},{id:'rental-sixt',group:'미리 확인할 교통',name:'SIXT 라스베이거스 반납 지점 · 영업시간 · 반납 후 웨스틴 이동 확인',done:false});
  return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:true},westinConfirmedRev:1,westinRev:1,lunchRev:1,signRev:1,bcdRev:1,driveRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
@@ -196,11 +196,12 @@ function updateVegas(d){
 // Apply the new stop to defaults in older browser saves and imported backups.
 function updateNewConfirmations(d){
  if(d.westinConfirmedRev!==1){if(d.vegas?.name==='웨스틴 라스베이거스 호텔 & 스파')d.vegas.confirmed=true;d.westinConfirmedRev=1}
- for(const t of initial().tasks.filter(x=>['book-disney-universal','book-tour','book-o','book-sphere','rental-sixt'].includes(x.id)))if(!d.tasks.some(x=>x.id===t.id))d.tasks.push(t);
+ for(const t of initial().tasks.filter(x=>['book-disney-universal','book-tour','book-o','book-sphere','rental-sixt'].includes(x.id)))if(!d.tasks.some(x=>x.id===t.id))d.tasks.push(t);else if(t.id==='book-disney-universal'){const existing=d.tasks.find(x=>x.id===t.id);if(existing.name==='디즈니랜드 또는 유니버설 선택 · 날짜별 입장권 예약'){existing.name=t.name;existing.done=true}}
  const plan=initial();
  for(const [id,note] of [['v29',plan.events.find(x=>x.id==='v29')?.note],['v30',plan.events.find(x=>x.id==='v30')?.note],['v32',plan.events.find(x=>x.id==='v32')?.note],['v35',plan.events.find(x=>x.id==='v35')?.note],['v38',plan.events.find(x=>x.id==='v38')?.note]]){const e=d.events.find(x=>x.id===id),oldNotes={v29:'차량 정리와 주유 후 반납 · 실제 계약서 주소 우선',v30:'프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.',v32:'04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.',v35:'12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.',v38:'벨라지오 안에서 이동해 18:00까지 극장에 도착해요.'};if(e&&e.note===oldNotes[id]&&note)e.note=note}
- const theme=plan.events.find(x=>x.day===25&&x.key==='disney'),existing=d.events.find(x=>x.day===25&&x.key==='disney');if(existing&&existing.note==='방문 제안 · 06:00에 간단한 아침을 챙겨 출발해 주차와 입장 대기 시간 확보')existing.note=theme.note;
- if(d.titles[2]==='디즈니랜드 크리스마스')d.titles[2]='테마파크 선택 · 디즈니랜드 또는 유니버설';
+ const theme=plan.events.find(x=>x.day===25&&x.key==='disney'),existing=d.events.find(x=>x.day===25&&x.key==='disney');if(existing&&['방문 후보 · 디즈니랜드와 유니버설 중 선택 전이에요. 선택 후 날짜별 입장권, 운영시간, 주차를 확인하세요.','방문 제안 · 06:00에 간단한 아침을 챙겨 출발해 주차와 입장 대기 시간 확보'].includes(existing.note))existing.note=theme.note;
+ if(['디즈니랜드 크리스마스','테마파크 선택 · 디즈니랜드 또는 유니버설','테마파크 선택 전'].includes(d.titles[2]))d.titles[2]='디즈니 캘리포니아 어드벤처';
+ for(const [id,done] of [['c0-8',true],['c0-9',false]]){const t=d.tasks.find(x=>x.id===id);if(t){t.done=done;if(id==='c0-9')t.name=plan.tasks.find(x=>x.id==='c0-9').name}}
 }
 function refreshTrip(d){
  updateNewConfirmations(d);

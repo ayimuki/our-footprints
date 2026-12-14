@@ -32,7 +32,8 @@ const btn=(action,txt,cls='',id='',label='')=>'<button type="button" class="'+cl
 // Place and leg links go straight to Google Maps; the daily map remains interactive in place.
 const mapsRoot='https://www.google.com/maps/';
 const link=(url,txt,cls='',id='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+txt+'</a>';
-const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" data-a="map" href="'+esc(url)+'" rel="noopener noreferrer">'+txt+'</a>';
+const mapsAppUrl=url=>/Android/i.test(navigator.userAgent)?androidMapIntent(url):url;
+const mapAction=(url,txt,cls='')=>'<a class="'+cls+'" href="'+esc(mapsAppUrl(url))+'" rel="noopener noreferrer" referrerpolicy="no-referrer">'+txt+'</a>';
 const mapQuery=e=>String(e.addr||'').trim()||String(e.name||'').trim();
 const mapUrl=e=>mapsRoot+'search/?api=1&query='+encodeURIComponent(mapQuery(e))+lotParam(mapQuery(e),'query');
 const directionsUrl=(from,to,walk)=>from===to?mapUrl({addr:to}):mapsRoot+'dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+(walk?'walking':'driving')+lotParam(from,'origin')+lotParam(to,'destination');
@@ -430,7 +431,6 @@ function info(){
 document.addEventListener('click',ev=>{
  const target=ev.target.closest('[data-a]');if(!target)return;
  ev.preventDefault();const {a,id}=target.dataset;
- if(a==='map'){location.assign(target.href);return}
  if($('.dates'))sessionScroll=$('.dates').scrollLeft;
  const item=byId(id),task=data.tasks.find(t=>t.id===id);
  switch(a){
