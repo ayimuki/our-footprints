@@ -431,8 +431,7 @@ document.addEventListener('click',ev=>{
   const url=target.dataset.mapUrl;
   if(!url||!url.startsWith(mapsRoot))return;
   rememberMapDay();
-  const opened=window.open(url,'_blank');
-  if(opened)opened.opener=null;else location.assign(url);
+  try{window.top.location.href=url}catch{location.assign(url)}
   return
  }
  if($('.dates'))sessionScroll=$('.dates').scrollLeft;
