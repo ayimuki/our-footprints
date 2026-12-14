@@ -48,7 +48,7 @@ const westinAddr='The Westin Las Vegas Hotel & Spa, 160 E Flamingo Rd, Las Vegas
 const westinURL='https://www.marriott.com/en-us/hotels/lasvw-the-westin-las-vegas-hotel-and-spa/';
 const rtcURL='https://www.rtcsnv.com/ways-to-travel/new-years-eve-transit-detours/';
 const benefitURL='https://www.marriott.com/loyalty/member-benefits/';
-const vegasBookingKeys=['tour','sphere','show'];
+const vegasBookingKeys=['tour','sphere','show','ka'];
 place('lvhotel','호텔 체크인','bed',22,westinAddr,'체크인 16:00부터 · 기본 체크아웃 12:00',westinURL+'overview/');
 place('lvout','체크아웃과 짐 보관','bed',27,westinAddr,'기본 체크아웃 12:00 · 16:00 연장은 프런트 확인',westinURL+'overview/');
 place('lvmeal','호텔에서 저녁','food',-1,westinAddr,'호텔 내 The Good Plate · 매일 06:00–22:00',westinURL+'dining/');
@@ -59,7 +59,8 @@ place('bags','짐 수령 후 공항 출발','car',27,westinAddr,'12/31 17시부�
 place('lux','그랜드 럭스 카페','food',15,'Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','베네시안 지점 · 24시간',ven+'dining/restaurants/grand-lux-cafe-venetian.html');
 place('tour','캐니언 가족 투어','pin',24,westinAddr,'지도는 숙소 기준 · 집결지와 픽업 시각은 업체 안내 우선','https://www.nps.gov/grca/planyourvisit/winter-visits.htm','그랜드 캐니언 겨울 안내');
 place('gondola','베네시안 실내 운하','pin',23,'Gondola Rides at The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','실내 곤돌라 일–목 10:00–22:00 · 금·토 10:00–23:00',ven+'resort/attractions/gondola-rides.html');
-place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/30 오전 회차 · 입장 시각은 티켓 확인 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
+place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/31 11:00 회차 후보 · 문은 10:15 개방 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
+place('ka','KÀ · MGM 그랜드','star',28,'KÀ Theatre, MGM Grand, 3799 S Las Vegas Blvd, Las Vegas, NV 89109','12/28 20:30 회차 후보 · 공연 약 90분 · 도착 지연 시 관람이 빠듯해요.','https://mgmgrand.mgmresorts.com/en/entertainment/ka-cirque-du-soleil-show.html');
 place('gardenlv','벨라지오 실내 정원','pin',29,'Bellagio Conservatory and Botanical Gardens, 3600 S Las Vegas Blvd, Las Vegas, NV','통상 24시간 · 연말 전시 안내 확인',bell+'entertainment/conservatory-botanical-garden.html');
 place('snacks','벨라지오 스낵스','food',15,'Snacks, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','매일 24시간',bell+'restaurants/snacks.html');
 place('show','태양의서커스 O 쇼','star',31,'O Theatre, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','12/30 18:30 회차 · 좌석과 입장 시간은 예매처 확인','https://www.cirquedusoleil.com/o/buy-tickets');
@@ -93,7 +94,7 @@ function baseTrip(){
  add(24,'18:45','hotel','체크인 후 짐 정리 · 12/28까지 4박','레지던스 인 LA 글렌데일','차량 50–95분','in');
  add(24,'19:20','cheese','저녁 · 파스타와 치즈케이크 나눠 먹기. 이브 마감 시간 재확인','','도보 10–18분');
  add(24,'20:00','snow','시간이 맞으면 저녁 8시 인공 눈과 트리를 구경해요.','','도보 2–5분');
- add(25,'08:00','disney','예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장 · Disney California Adventure Park 파크 예약 12/25 완료. Klook 바우처의 MyDisney 계정으로 앱에 로그인해 티켓과 예약이 표시되는지 확인하세요.','','차량 50–80분');
+ add(25,'08:00','disney','예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장 · Disney California Adventure Park 파크 예약 12/25 완료. Klook 바우처의 MyDisney 계정으로 앱에 로그인해 티켓과 예약이 표시되는지 확인하세요.','','차량 50–80분');events.at(-1).confirmed=true;
  add(25,'11:15','jolly','점심 · 메인 스트리트에서 샌드위치와 수프','','파크 내 도보 5–15분');
  add(25,'17:30','plaza','저녁 · 치킨을 나눠 먹고 야간 공연 일정 확인','','파크 내 도보 5–15분');
  add(26,'07:10','breakfast','아침 · 호텔 무료 조식 후 07:45 출발');
@@ -140,9 +141,9 @@ function baseTrip(){
  add(31,'16:45','las','연말 혼잡에 대비한 이른 도착 목표예요. 수하물 접수 전 대기할 수 있어요. 저녁은 공항에서 먹어요.','','택시 대기 포함 20–45분','v43');
  add(31,'22:50','ke6','운항표 참고 시각이에요. 출발 시간과 탑승구는 e티켓과 당일 공항 안내를 확인하세요.','','같은 공항','v44');
  const groups=[['서류와 예약','여권 3인 · 유효기간 확인','ESTA 승인 내역','KE019 · KE006 전자항공권','글렌데일 예약서 · 라스베이거스 호텔 확정','여행자 보험 증서','게티 센터 · 빌라 예약증 저장','렌터카 편도 예약과 반납지 · 운전면허 서류','디즈니 캘리포니아 어드벤처 12/25 파크 예약 완료','디즈니 바우처의 MyDisney 계정으로 앱 로그인 · 티켓 3장·Multi Pass·예약 확인'],['전자기기','미국용 플러그와 충전기','보조 배터리','eSIM 또는 로밍 설정','오프라인 지도 다운로드'],['옷과 생활용품','가벼운 겉옷과 긴 바지','캐니언 방문 시 방한복과 장갑','편한 운동화','선글라스와 선크림','세면도구와 개인 상비약','아이 간식과 기내 용품']];
- groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','투어 픽업 장소 · 식사 포함 여부와 간식 준비','스피어와 O 쇼 회차 · 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
+ groups.push(['라스베이거스 3박','호텔 예약 인원과 세금 포함 최종 요금 확인','조식 대상 인원과 레이트 체크아웃 확인','12/30 그랜드캐니언 투어 픽업 장소 · 식사 포함 여부와 간식 준비','12/28 KÀ · 12/31 스피어 회차와 입장권 저장','31일 택시 승차 위치와 KE006 수하물 접수 시각 확인']);
  const tasks=groups.flatMap(([group,...items],n)=>items.map((name,i)=>({id:'c'+n+'-'+i,group,name,done:false})));
- tasks.push({id:'book-disney-universal',group:'미리 예약할 일정',name:'디즈니 캘리포니아 어드벤처 12/25 · 3매 + Lightning Lane Multi Pass 예약 완료',done:true},{id:'book-tour',group:'미리 예약할 일정',name:'12/29 캐니언 투어 업체와 픽업 시각 · 코스 · 포함 식사 확인 후 예약',done:false},{id:'book-o',group:'미리 예약할 일정',name:'12/30 O 쇼 회차 · 좌석 예약',done:false},{id:'book-sphere',group:'미리 예약할 일정',name:'12/30 스피어 회차 · 입장권 예약',done:false},{id:'rental-sixt',group:'미리 확인할 교통',name:'SIXT 라스베이거스 반납 지점 · 영업시간 · 반납 후 웨스틴 이동 확인',done:false});
+ tasks.push({id:'book-disney-universal',group:'미리 예약할 일정',name:'디즈니 캘리포니아 어드벤처 12/25 · 3매 + Lightning Lane Multi Pass 예약 완료',done:true},{id:'book-tour',group:'미리 예약할 일정',name:'12/30 그랜드캐니언 당일 투어 · 픽업 시각 · 코스 · 포함 식사 확인 후 예약',done:false},{id:'book-o',group:'미리 예약할 일정',name:'12/28 KÀ 회차 · 좌석 예약 후 확인',done:false},{id:'book-sphere',group:'미리 예약할 일정',name:'12/31 스피어 회차 · 입장권 예약',done:false},{id:'rental-sixt',group:'미리 확인할 교통',name:'SIXT 라스베이거스 반납 지점 · 영업시간 · 반납 후 웨스틴 이동 확인',done:false});
  return {version:1,hotel:{name:hotelName,addr:hotelAddress},vegas:{name:westinName,addr:westinAddr,confirmed:true},westinConfirmedRev:1,westinRev:1,lunchRev:1,signRev:1,bcdRev:1,driveRev:1,events,tasks,titles:[...presets],lunch:true,stamp:0}
 }
 
@@ -196,6 +197,8 @@ function updateVegas(d){
 // Apply the new stop to defaults in older browser saves and imported backups.
 function updateNewConfirmations(d){
  if(d.westinConfirmedRev!==1){if(d.vegas?.name==='웨스틴 라스베이거스 호텔 & 스파')d.vegas.confirmed=true;d.westinConfirmedRev=1}
+ const disneyEvent=d.events.find(e=>e.day===25&&e.key==='disney');if(disneyEvent){disneyEvent.confirmed=true;if(!disneyEvent.manual&&(disneyEvent.note||'').startsWith('디즈니 캘리포니아 어드벤처 1일권과 12/25 날짜 예약 확인.'))disneyEvent.note='예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장. Klook 바우처 MyDisney 계정으로 앱에 로그인해 티켓과 12/25 파크 예약이 모두 표시되는지 확인하세요. 주차는 디즈니랜드와 공용 구역이에요. 연말 운영시간은 당일 앱에서 확인하세요.'}
+ const disneyTask=d.tasks.find(t=>t.id==='book-disney-universal');if(disneyTask){disneyTask.name='디즈니 캘리포니아 어드벤처 12/25 · 3매 + Lightning Lane Multi Pass 예약 완료';disneyTask.done=true}
  for(const t of initial().tasks.filter(x=>['book-disney-universal','book-tour','book-o','book-sphere','rental-sixt'].includes(x.id)))if(!d.tasks.some(x=>x.id===t.id))d.tasks.push(t);else if(t.id==='book-disney-universal'){const existing=d.tasks.find(x=>x.id===t.id);if(existing.name==='디즈니랜드 또는 유니버설 선택 · 날짜별 입장권 예약'){existing.name=t.name;existing.done=true}}
  const plan=initial();
  for(const [id,note] of [['v29',plan.events.find(x=>x.id==='v29')?.note],['v30',plan.events.find(x=>x.id==='v30')?.note],['v32',plan.events.find(x=>x.id==='v32')?.note],['v35',plan.events.find(x=>x.id==='v35')?.note],['v38',plan.events.find(x=>x.id==='v38')?.note]]){const e=d.events.find(x=>x.id===id),oldNotes={v29:'차량 정리와 주유 후 반납 · 실제 계약서 주소 우선',v30:'프런트에서 조식 혜택과 31일 체크아웃 시간을 확인하세요.',v32:'04:00은 예시예요. 숙소 앞 픽업 여부와 출발·귀환 시각을 확인하세요. 그랜드 캐니언 사우스림, 어퍼 앤텔로프, 홀스슈 벤드 방문 순서는 업체에 따라 달라요.',v35:'12:15까지 입구 도착을 목표로 해요. 지각 입장이 안 돼요. 14:15경 관람 후 택시로 벨라지오까지 이동해요.',v38:'벨라지오 안에서 이동해 18:00까지 극장에 도착해요.'};if(e&&e.note===oldNotes[id]&&note)e.note=note}
@@ -209,7 +212,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);
+ holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);vegasFinalPlan(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -342,7 +345,9 @@ function holidayPlan(d){
 }
 
 place('ellis','엘리스 아일랜드 BBQ · 포장 문의','food',-1,'Ellis Island BBQ, 4178 Koval Ln, Las Vegas, NV 89109','월 16:00–22:00 · 21세 이상만 입장 · 포장 미확인','https://www.ellisislandcasino.com/ellis-island-bbq');
-place('north','라스베이거스 노스 프리미엄 아울렛','bag',-1,'Las Vegas North Premium Outlets, 875 S Grand Central Pkwy, Las Vegas, NV 89106','12/30 특별 영업 10:00–21:00 · 매장별 상이','https://www.premiumoutlets.com/outlet/las-vegas-north/hours');
+place('north','라스베이거스 노스 프리미엄 아울렛','bag',-1,'Las Vegas North Premium Outlets, 875 S Grand Central Pkwy, Las Vegas, NV 89106','12/29 특별 영업 10:00–21:00 · 매장별 상이','https://www.premiumoutlets.com/outlet/las-vegas-north/hours');
+place('mms','M&M’s 라스베이거스 임시 매장','bag',-1,'M&M’s, Showcase Mall, 3785 S Las Vegas Blvd, Las Vegas, NV 89109','기존 대형 매장은 공사 중 · 인근 임시 매장 운영 · 정확한 위치와 12/31 영업시간 확인 필요','https://www.mars.com/news-and-stories/press-releases-statements/mars-transform-mms-las-vegas-flagship-store');
+place('coke','코카콜라 스토어 라스베이거스','food',-1,'Coca-Cola Store, 3785 S Las Vegas Blvd, Las Vegas, NV 89109','통상 09:00–23:00 · 12/31 특별 영업시간 재확인','https://www.coca-colastore.com/retail/las-vegas');
 place('gabi','몽 아미 가비 · 파리 호텔 브런치','food',-1,'Mon Ami Gabi, Paris Las Vegas, 3655 S Las Vegas Blvd, Las Vegas, NV 89109','아침 메뉴 07:00–11:00 · 12/31 특별 영업 재확인','https://www.monamigabi.com/las-vegas/');
 function vegasShopping(d){
  if(d.shoppingRev)return d;
@@ -423,4 +428,47 @@ function brunchPlan(d){
  }
  change('rest31',{time:'14:35',from:'alo31',travel:'도보 25–40분'});
  return d
+}
+
+function vegasFinalPlan(d){
+ if(d.lvShowsRev>=1)return d;
+ const get=id=>d.events.find(e=>e.id===id);
+ const update=(e,fields)=>{if(e&&!e.done&&!e.confirmed&&!e.manual)Object.assign(e,fields)};
+ // Keep the 12/30 canyon tour fixed. Put KÀ on arrival night and Sphere on the flight day.
+ const ka=get('v38');
+ if(ka&&ka.key==='show'&&!ka.done&&!ka.confirmed)Object.assign(ka,{day:28,time:'20:30',key:'ka',name:locations.ka.name,addr:locations.ka.addr,cat:locations.ka.cat,from:'v31',travel:'택시와 대기 15–30분',note:'예약 후보 · 12/28 20:30 KÀ. SIXT 18:00 반납과 호텔 체크인 뒤 이동이 빠듯해요. 차가 늦으면 공연을 놓칠 수 있어요. 20:00까지 MGM 그랜드 도착 목표.'});
+ if(!d.events.some(e=>e.key==='ka')){
+  const p=locations.ka;d.events.push({id:'ka28',key:'ka',day:28,time:'20:30',name:p.name,addr:p.addr,cat:p.cat,from:'v31',travel:'택시와 대기 15–30분',note:'예약 후보 · 12/28 20:30 KÀ. SIXT 18:00 반납과 호텔 체크인 뒤 이동이 빠듯해요. 차가 늦으면 공연을 놓칠 수 있어요. 20:00까지 MGM 그랜드 도착 목표.',done:false})
+ }
+ const sphere=d.events.find(e=>e.key==='sphere');
+ if(sphere&&!sphere.done&&!sphere.confirmed)Object.assign(sphere,{day:31,time:'11:00',name:locations.sphere.name,addr:locations.sphere.addr,cat:locations.sphere.cat,from:'v39',travel:'택시와 대기 15–30분',note:'예약 전 후보 · 12/31 11:00 오즈의 마법사 체험. 문은 10:15에 열려요. 체크아웃과 짐 보관을 마치고 10:15까지 입구에 도착하세요. 약 75분.'});
+ else if(!sphere){const p=locations.sphere;d.events.push({id:'sphere31',key:'sphere',day:31,time:'11:00',name:p.name,addr:p.addr,cat:p.cat,from:'v39',travel:'택시와 대기 15–30분',note:'예약 전 후보 · 12/31 11:00 오즈의 마법사 체험. 문은 10:15에 열려요. 체크아웃과 짐 보관을 마치고 10:15까지 입구에 도착하세요. 약 75분.',done:false})}
+ // Remove optional stops that no longer fit the flight-day route.
+ d.events=d.events.filter(e=>!['v36','v40','v41','alo31','rest31'].includes(e.id)||e.done||e.confirmed);
+ const oldUrth=get('am31');if(oldUrth&&!oldUrth.done&&!oldUrth.confirmed&&oldUrth.key==='urth')d.events=d.events.filter(e=>e!==oldUrth);
+ if(!d.events.some(e=>e.key==='mms')){const p=locations.mms;d.events.push({id:'mms31',key:'mms',day:31,time:'12:30',name:p.name,addr:p.addr,cat:p.cat,from:d.events.find(e=>e.key==='sphere')?.id||'sphere31',travel:'택시와 대기 15–30분',note:'스피어 관람 후 Showcase Mall의 임시 매장 방문. 기존 대형 매장은 공사 중이며 임시 매장의 정확한 위치와 12/31 운영시간은 확인이 필요해요.',done:false})}
+ if(!d.events.some(e=>e.key==='coke')){const p=locations.coke;d.events.push({id:'coke31',key:'coke',day:31,time:'13:30',name:p.name,addr:p.addr,cat:p.cat,from:d.events.find(e=>e.key==='mms')?.id||'mms31',travel:'도보 3–10분',note:'M&M’s 임시 매장에서 같은 Showcase Mall 안의 코카콜라 스토어로 이동. 통상 09:00–23:00, 12/31 특별 영업시간은 재확인하세요.',done:false})}
+ update(get('v29'),{time:'17:30',note:'SIXT 반납 예약은 18:00 · 17:30 도착 목표. 예약서에 적힌 반납 지점과 절차를 확인하세요.'});
+ update(get('v30'),{time:'18:45',note:'SIXT에서 웨스틴으로 이동해 체크인해요. 짐을 풀고 간단히 먹은 뒤 20:00까지 KÀ 극장에 도착하는 계획이라 여유가 적어요.'});
+ update(get('v31'),{time:'19:20',name:'엘리스 아일랜드 BBQ 포장 저녁',note:'BBQ 포장 후 호텔에서 먹어요. 19:50쯤 MGM 그랜드로 출발해요. 주문 지연 시 바로 호텔 식사로 바꾸고 KÀ 이동을 우선하세요.'});
+ update(get('bbq28'),{time:'18:55',note:'엘리스 아일랜드 BBQ 포장은 선택. 주문·픽업 가능 여부를 미리 확인하고 성인 한 명만 다녀와요. 19:20까지 호텔에 돌아오지 못하면 생략하고 KÀ 이동을 우선하세요.'});
+ const brunch=get('v33');
+ if(brunch&&!brunch.done&&!brunch.confirmed&&!brunch.manual&&brunch.key==='lvam'&&brunch.day===30){const p=locations.bluehill;Object.assign(brunch,{day:29,time:'08:00',key:'bluehill',name:p.name,addr:p.addr,cat:p.cat,travel:'택시 15–30분',note:'블루베리 힐 브런치 후보. 09:20쯤 노스 아울렛으로 이동해요. 정확한 지점과 당일 영업을 확인하세요.'})}
+ update(get('v33'),{day:29,time:'08:00',name:locations.bluehill.name,addr:locations.bluehill.addr,key:'bluehill',cat:locations.bluehill.cat,note:'블루베리 힐 브런치 후보. 09:20쯤 노스 아울렛으로 이동해요. 정확한 지점과 당일 영업을 확인하세요.'});
+ update(get('v34'),{day:29,time:'10:00',note:'노스 프리미엄 아울렛 쇼핑. 점심은 아울렛 안에서 간단히 해결하고 14:30쯤 호텔로 출발해요.'});
+ update(get('lunch30'),{time:'15:30',note:'쇼핑백을 객실에 두고 쉬어요. 투어 픽업이 12/29 밤으로 안내되면 22:30까지 로비에 준비해요.'});
+ update(get('v37'),{time:'17:00',note:'이른 저녁 또는 간식 후 투어 준비와 휴식. 픽업 시각은 투어사 안내가 우선이에요.'});
+ update(get('v32'),{day:30,time:'00:00',note:'12/30 당일 투어 · 자정은 표시용 후보예요. 픽업은 12/29 23:00–12/30 01:00일 수 있으니 바우처의 현지 날짜·시각·웨스틴 픽업을 확인하세요. 코스·식사·귀환 시각도 업체 안내를 따르세요.'});
+ update(get('v39'),{time:'08:30',note:'체크아웃하고 짐을 프런트에 맡겨요. 09:30 출발해 스피어 10:15 입장을 목표로 해요.'});
+ update(get('v42'),{time:'15:45',from:d.events.find(e=>e.key==='coke')?.id||'coke31',note:'호텔에서 맡긴 짐을 찾아 공항으로 출발해요. 연말 교통을 고려해 17시 전 스트립 출발 목표.'});
+ update(get('v43'),{time:'16:30',from:'v42',note:'공항 도착 목표 예시 · e티켓과 수하물 접수 시각 확인. NYE 혼잡 대비 여유를 둬요.'});
+ const kaTask=d.tasks.find(t=>t.id==='book-o');if(kaTask)kaTask.name='12/28 KÀ 20:30 회차 후보 · 좌석 예매 후 확인';
+ const summaryTask=d.tasks.find(t=>t.name==='스피어와 O 쇼 회차 · 입장권 저장');if(summaryTask)summaryTask.name='12/28 KÀ · 12/31 스피어 회차와 입장권 저장';
+ const oldTask=d.tasks.find(t=>t.id==='c3-3');if(oldTask)oldTask.name='KÀ 12/28 · 예매 여부와 좌석 확인';
+ const tourTask=d.tasks.find(t=>t.id==='book-tour');if(tourTask)tourTask.name='12/30 그랜드캐니언 당일 투어 · 픽업 날짜·시각·장소와 코스 확인';
+ if(!d.tasks.some(t=>t.id==='book-sphere'))d.tasks.push({id:'book-sphere',group:'미리 예약할 일정',name:'12/31 스피어 오즈 체험 11:00 회차 · 좌석 예매 후 확인',done:false});
+ const oTask=d.tasks.find(t=>t.id==='c3-3');if(oTask&&oTask.name.startsWith('O 쇼'))oTask.name='KÀ 12/28 · 예매 여부와 좌석 확인';
+ if(d.titles[7]===presets[7]||d.titles[7]==='노스 아울렛과 휴식')d.titles[7]='노스 아울렛과 KÀ';
+ if(d.titles[8]===presets[8]||d.titles[8]==='스트립 브런치와 귀국')d.titles[8]='스피어·M&M’s·코카콜라·귀국';
+ d.lvShowsRev=1;return d
 }

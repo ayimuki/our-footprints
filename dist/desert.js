@@ -16,7 +16,7 @@ tips[4]='정오 전후 LA 출발이 목표예요. 일몰은 16:42경, 달이 뜨
 tips[5]='10:30 출발 목표 · 주유와 휴식을 포함해 약 5시간 반~6시간을 잡았어요. 지연되면 산책을 줄여 18시 반납을 우선하세요.';
 tips[6]='오늘 밤 23시부터 픽업 가능성이 있어요. 쇼핑을 일찍 마치고 숙소에서 충분히 쉬세요.';
 tips[7]='라스베이거스 기준 일정이에요. 애리조나는 1시간 빨라요. 투어사가 안내하는 집결 시각과 장소를 따르세요.';
-function initial(){return desertPlan(priorTrip())}
+function initial(){return vegasFinalPlan(desertPlan(priorTrip()))}
 function desertPlan(d){
  if(d.desertRev>=3)return d;
  const old=priorTrip();d.desertRev=3;
