@@ -66,21 +66,31 @@ async function wikiImage(query,subject,cover){
  })();imageCache.set(key,p);
  const result=await p;if(!result)imageCache.delete(key);return result;
 }
+const loadedPhotos=new Map();
+function resolvedPhoto(result){
+ const key=result.src;if(loadedPhotos.has(key))return loadedPhotos.get(key);
+ const p=(async()=>{for(const src of [...new Set([result.src,result.fallback].filter(Boolean))]){
+   const verified=await new Promise(resolve=>{const img=new Image();let timer;const finish=v=>{clearTimeout(timer);img.onload=img.onerror=null;resolve(v)};img.referrerPolicy='no-referrer';img.onload=()=>finish(img.naturalWidth>0?img.src:null);img.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),12000);img.src=src;});
+   if(verified)return verified;
+ }return null;})();loadedPhotos.set(key,p);p.then(src=>{if(!src)loadedPhotos.delete(key)});return p;
+}
+function paintPhoto(el,src,result){
+ // Same background-image rendering as the original LA hero; no separate transparent image layer.
+ el.style.backgroundImage='url('+JSON.stringify(src)+')';
+ el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.classList.add('hasPhoto');
+ el.dataset.fpImageState='loaded';delete el.dataset.fpLoading;
+ el.querySelector(':scope > .fpCredit')?.remove();
+ const a=document.createElement('a');a.href=result.url;a.target='_blank';a.rel='noopener noreferrer';a.className='fpCredit';a.textContent=result.credit;a.title=result.title+' · '+result.credit;el.append(a);
+}
 function loadImages(root){
  root.querySelectorAll('[data-fpimage]').forEach(async el=>{
   const q=el.dataset.fpimage,subject=el.dataset.fpsubject||q,cover=!el.classList.contains('fpThumb');
   if(!q||el.dataset.fpLoading===q||el.classList.contains('hasPhoto'))return;
   el.dataset.fpLoading=q;const result=await wikiImage(q,subject,cover);
+  const src=result?await resolvedPhoto(result):null;
   if(!el.isConnected||el.dataset.fpimage!==q)return;
-  if(!result){delete el.dataset.fpLoading;el.dataset.fpImageState='unavailable';return}
-  const img=document.createElement('img');img.className='fpAutoPhoto';img.alt=result.title;img.decoding='async';img.referrerPolicy='no-referrer';
-  let triedFallback=false;
-  img.onload=()=>{if(!el.isConnected||el.dataset.fpimage!==q){img.remove();return}
-   el.classList.add('hasPhoto');el.dataset.fpImageState='loaded';delete el.dataset.fpLoading;
-   const a=document.createElement('a');a.href=result.url;a.target='_blank';a.rel='noopener noreferrer';a.className='fpCredit';a.textContent=result.credit;a.title=result.title+' · '+result.credit;el.append(a);
-  };
-  img.onerror=()=>{if(!triedFallback&&result.fallback&&result.fallback!==img.getAttribute('src')){triedFallback=true;img.src=result.fallback;return}img.remove();delete el.dataset.fpLoading;el.dataset.fpImageState='unavailable';};
-  el.prepend(img);img.src=result.src;
+  if(src)paintPhoto(el,src,result);
+  else{delete el.dataset.fpLoading;el.dataset.fpImageState='unavailable';}
  });
 }
 const catCode={관광:'pin',맛집:'food',쇼핑:'bag',숙소:'bed',교통:'car',공연:'ticket',휴식:'coffee'};
@@ -111,7 +121,7 @@ function dateButtons(t,selected){const out=[];let d=new Date(t.start+'T12:00:00Z
 
 function bind(id,fn){by('#'+id)?.addEventListener('click',fn)}
 function save(t){if(t.id===LEGACY){const {id,entries,start,end,...meta}=t;data.legacyTripMeta=meta;}else data.extraTrips=[...all().filter(x=>x.id!==t.id),t];record('여행 기록을 저장했어요.');}
-function applyLegacyMeta(){const m=data.legacyTripMeta||{},t=legacy(),hero=by('#legacyTrip .hero');if(!hero)return;const title=by('#legacyTrip footer span');if(title)title.textContent='Tripnote · '+t.name;if(m.name&&m.name!=='LA & Las Vegas 2026')by('#city').textContent=m.name;if(m.country&&m.country!=='미국')by('#country').innerHTML=ic('pin',16)+h(m.country);const q=m.destination?imageQuery(t):'';if(hero.dataset.fpimage!==q){hero.querySelectorAll(':scope > img,:scope > .fpCredit').forEach(n=>n.remove());hero.classList.remove('hasPhoto');hero.dataset.fpimage=q;hero.dataset.fpsubject=m.destination||'';delete hero.dataset.fpLoading;if(q)loadImages(by('#legacyTrip'))}}
+function applyLegacyMeta(){const m=data.legacyTripMeta||{},t=legacy(),hero=by('#legacyTrip .hero');if(!hero)return;const title=by('#legacyTrip footer span');if(title)title.textContent='Tripnote · '+t.name;if(m.name&&m.name!=='LA & Las Vegas 2026')by('#city').textContent=m.name;if(m.country&&m.country!=='미국')by('#country').innerHTML=ic('pin',16)+h(m.country);const q=m.destination?imageQuery(t):'';if(hero.dataset.fpimage!==q){hero.querySelectorAll(':scope > img,:scope > .fpCredit').forEach(n=>n.remove());hero.classList.remove('hasPhoto');hero.style.removeProperty('background-image');hero.style.removeProperty('background-size');hero.style.removeProperty('background-position');hero.dataset.fpimage=q;hero.dataset.fpsubject=m.destination||'';delete hero.dataset.fpLoading;if(q)loadImages(by('#legacyTrip'))}}
 
 function list(){
  current=null;filter='';const t=legacy(),rows=all().filter(t=>!t.deleted).sort((a,b)=>String(b.start).localeCompare(String(a.start)));
