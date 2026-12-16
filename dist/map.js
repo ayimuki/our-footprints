@@ -130,6 +130,7 @@ const atlas=(()=>{
   const missing=points.length-withXY.length;
   const tour=points.some(p=>p.key==='tour');
   if(!points.length){root.innerHTML='';return null}
+  const mapExternal=(url,name,cls)=>opts.generic?'<a class="'+cls+'" target="_blank" href="'+esc(url)+'" rel="noopener noreferrer">'+name+'</a>':rawLink(url,name,cls);
   const ctrl=(cmd,inner,title,cls='')=>'<button type="button" data-geo="'+cmd+'" class="'+cls+'" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+inner+'</button>';
   const head=opts.title||(mode?(mode==='walking'?'도보':'자동차')+' 길찾기':day?'12월 '+day+'일 지도':'장소 지도');
   const summary=(mode?'구간 위치':day?points.length+'개 일정':'위치')+(missing?' · 핀 미지정 '+missing:'');
@@ -181,7 +182,7 @@ const atlas=(()=>{
    const status=!ok?'local':ok===tiles.children.length?'full':'both';
    if(status!==credit.dataset.status){
     credit.dataset.status=status;
-    credit.innerHTML=(status==='full'?'':status==='both'?'약도 · ':'약도 · 대략적 위치')+(ok?'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>':'')
+    credit.innerHTML=(status==='full'?'':opts.generic?'지도 타일 미수신 · ':status==='both'?'약도 · ':'약도 · 대략적 위치')+(ok?'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>':'')
    }
   }
   function draw(){
@@ -245,8 +246,8 @@ const atlas=(()=>{
    const destination=mode?points.at(-1).q:p.q;
    focus.innerHTML=intro+(p.note?'<div class="atlasNote">'+esc(p.note)+'</div>':'')+
     (mode?'<div class="atlasDirection"><b>출발</b><span>'+esc(points[0].q)+'</span><b>도착</b><span>'+esc(destination)+'</span></div>':'<div class="atlasAddress">'+esc(p.q)+'</div>')+
-    '<div class="atlasActions">'+rawLink(href,ic(mode?'route':'pin',17)+(mode?'Google 길찾기':'Google 지도'),'primary')+
-    (way&&!mode?rawLink(way,ic('route',16)+'길찾기','outline'):'')+
+    '<div class="atlasActions">'+mapExternal(href,ic(mode?'route':'pin',17)+(mode?'Google 길찾기':'Google 지도'),'primary')+
+    (way&&!mode?mapExternal(way,ic('route',16)+'길찾기','outline'):'')+
     '</div>'+
     '<div class="atlasCopy">'+ctrl('address',mode?'도착지 복사':'주소 복사',mode?'도착지 복사':'주소 복사','')+
     ctrl('url','링크 복사','지도 링크 복사','')+'<a class="textAct" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">새 창 열기</a>'+'</div>'+

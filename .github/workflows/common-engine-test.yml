@@ -1,0 +1,26 @@
+name: Common trip engine checks
+on:
+  push:
+    branches: ['refactor/common-trip-engine']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax and import checks
+        run: |
+          for f in dist/*.js; do node --check "$f" || exit 1; done
+          node tests/trip-import.test.cjs
+      - name: Install isolated browser test tooling
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Mobile browser smoke test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/footprints-test-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/mobile-smoke.cjs
