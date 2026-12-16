@@ -1,14 +1,20 @@
 const {chromium}=require('playwright');
-const assert=require('node:assert/strict');
+const assert=require('node:assert/strict');const fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try{
  const ctx=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,serviceWorkers:'block'});
- await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+ let remote={revision:0,data:null};
+ const intercept=async r=>{const url=r.request().url();
+ if(url.startsWith('https://script.google.com/macros/')){const q=r.request().postDataJSON();const reply=q.action==='load'?{ok:true,...remote}:q.action==='save'&&q.revision===remote.revision?(remote={revision:remote.revision+1,data:q.data},{ok:true,revision:remote.revision}):{ok:false,error:'CONFLICT'};return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(reply)})}
+ if(url.endsWith('/covers/kobe.jpg'))return r.fulfill({status:200,contentType:'image/webp',body:fs.readFileSync('dist/sunset.webp')});
+ return url.startsWith('http://127.0.0.1:8765/')?r.continue():r.abort()};
+ await ctx.route('**/*',intercept);
  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const sample={format:'our-footprints-trip',version:1,trip:{name:'고베 테스트 여행',country:'일본',destination:'고베',start:'2027-02-20',end:'2027-02-23',timezone:'Asia/Tokyo'},entries:[{kind:'event',date:'2027-02-20',time:'10:00',name:'테스트 장소',category:'관광',address:'Kobe, Japan',latitude:34.69,longitude:135.19,hours:'10:00–18:00',website:'https://example.com',transport:'도보',duration:'15분'},{kind:'event',date:'2027-02-20',time:'10:00',name:'두 번째 장소',category:'맛집',latitude:34.68,longitude:135.18},{kind:'task',name:'여권',category:'서류'},{kind:'reservation',date:'2027-02-20',name:'테스트 항공편',category:'항공'}]};
  await p.goto('http://127.0.0.1:8765/#trips');await p.locator('#fpImport').click();await p.locator('#fpImportForm textarea').fill(JSON.stringify(sample));await p.locator('#fpImportForm button[type=submit],#fpImportForm button.primary').click();await p.locator('#fpImportConfirm').click();
  await p.locator('#fpDailyMap .atlasScene').waitFor({state:'visible'});
+ await p.locator('#fpPage .hero.hasPhoto').waitFor({state:'visible'});assert.match(await p.locator('#fpPage .hero').evaluate(e=>getComputedStyle(e).backgroundImage),/covers\/kobe.jpg/);
  assert.equal(await p.locator('#fpDailyMap .atlasDot').count(),2);
  await p.locator('#fpLocalClock').waitFor({state:'visible'});
  assert.match(await p.locator('#fpPage .warn').innerText(),/같은 시각/);
@@ -22,6 +28,18 @@ const assert=require('node:assert/strict');
  await p.locator('#fpNavreservation').click();assert.match(await p.locator('#fpPage').innerText(),/테스트 항공편/);
  await p.locator('#fpMore').click();await p.locator('#fpSettingsTrips').click();await p.locator('#modal button').filter({hasText:'LA & Las Vegas'}).click();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});assert.match(await p.locator('#legacyTrip #city').innerText(),/Los Angeles|Las Vegas|Joshua Tree|Grand Canyon/);
  await p.reload();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});
- const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.equal(state.extraTrips.length,1);assert.ok(state.events.length>0);assert.ok(state.extraTrips[0].entries.some(e=>e.name==='여권'&&e.done));assert.deepEqual(errors,[]);console.log('Mobile smoke test passed: import, map, metadata edit, pin, checklist, reservation, switch, persistence');
+ const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.equal(state.extraTrips.length,1);assert.ok(state.events.length>0);assert.ok(state.extraTrips[0].entries.some(e=>e.name==='여권'&&e.done));assert.deepEqual(errors,[]);
+ // The server is mocked; the real family key and private spreadsheet are never accessed.
+ p.on('dialog',d=>d.accept());
+ await p.locator('#legacyTrip #more').click();await p.locator('#modal [data-a=familySync]').click();
+ await p.locator('#syncForm [name=familyKey]').fill('mock-family-key-for-test-only-12345');await p.locator('#syncForm button.primary').click();await p.locator('#syncPush').click();
+ await p.waitForFunction(()=>document.querySelector('#syncMessage')?.textContent.includes('동기화 완료'));
+ assert.equal(remote.data.extraTrips.length,1);assert.equal(remote.revision,1);
+ const second=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,serviceWorkers:'block'});await second.route('**/*',intercept);const p2=await second.newPage();
+ await p2.addInitScript(()=>sessionStorage.setItem('footprints-session-key-v1','mock-family-key-for-test-only-12345'));
+ await p2.goto('http://127.0.0.1:8765/#trip/'+remote.data.extraTrips[0].id+'/event');
+ await p2.locator('#fpDailyMap .atlasScene').waitFor({state:'visible'});await p2.locator('#fpPage .hero.hasPhoto').waitFor({state:'visible'});assert.match(await p2.locator('#fpPage .hero h1').innerText(),/고베 테스트 여행/);
+ const downloaded=await p2.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.ok(downloaded.extraTrips[0].entries.some(e=>e.kind==='task'&&e.done));assert.equal(downloaded.events.length,state.events.length);await second.close();
+ console.log('Mobile smoke test passed: import, image rendering, map, metadata edit, pin, checklist, reservation, switch, persistence and mocked two-device family sync');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
