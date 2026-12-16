@@ -174,9 +174,7 @@ function tourLinks(e){
  if(e.key!=='tour')return '';
  return '<div class="rowlinks">'+[['그랜드 캐니언','Grand Canyon South Rim Visitor Center AZ'],['로워 앤텔로프 후보','Lower Antelope Canyon AZ'],['홀스슈 벤드','Horseshoe Bend Page AZ']].map(([t,addr])=>mapLink({addr},t)).join('')+link('https://www.zoomzoomtour.com/tour/2195','카를로스 조건','external')+link('https://parangtour.co/pages/tours','파랑투어','external')+link('https://navajonationparks.org/guided-tour-operators/antelope-canyon-tour-operators/','가이드 예약 안내','external')+'</div>'
 }
-function tick(e,type='visit'){
- return '<button class="tick '+(e.done?'done':'')+'" data-a="'+type+'" data-id="'+esc(e.id)+'" aria-pressed="'+e.done+'" aria-label="'+esc(e.name)+(type==='visit'?' 방문':'')+' 완료'+(e.done?' 취소':'')+'"><span>'+ic('check',17)+'</span></button>'
-}
+function tick(e,type='visit'){return fpUI.tick({done:e.done,attrs:'data-a="'+type+'" data-id="'+esc(e.id)+'"',label:e.name+(type==='visit'?' 방문':'')+' 완료'+(e.done?' 취소':''),icon:ic('check',17)})}
 function mendoSchedule(){
  const meal=byId('lunch'),[a,b]=bookings();
  if(meal?.key!=='mendo'||custom(meal)||!lunchOK(a,b)||meal.day!==a.day||meal.time!=='12:30'||a.time!=='10:30'||b.time!=='14:00')return false;
@@ -207,10 +205,7 @@ function stopCard(e,i,ev){
  }
  if(e.key==='tour')sub='픽업 후보지 · '+(data.vegas.name||'숙소 미정')+'\n'+sub;
  let trip=!s&&i&&!prep.includes(e.key)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';
- return (i?trip:s?'<div class="firstleg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+'숙소 출발 · '+esc(s.txt),'leglink')+'</div>':'')+'<div class="stop '+(e.done?'checked':'')+'"><time>'+e.time+'</time><span class="node"></span><article>'+photo(e)+
- '<div class="stopText"><div class="cap"><b class="mobileTime">'+e.time+'</b><span class="label '+e.cat+'">'+esc(categories[e.cat])+'</span>'+(b?'<span class="bookstat">예약</span>':vegasBookingKeys.includes(e.key)?confirmed(e):'')+(noMap(e)&&!prep.includes(e.key)?'<span class="pending">숙소 미정</span>':'')+(closed(e)?'<span class="pending">휴무 확인</span>':'')+'</div>'+
- '<button class="stopTitle" data-a="detail" data-id="'+ident+'">'+esc(e.name)+'</button><p>'+esc(sub)+'</p>'+garageChip(e,i,ev)+'<div class="cardActions">'+mapLink(e)+'<i></i>'+btn('detail',ic('clock',15)+'상세 정보','light',e.id, e.name+' 상세 정보')+'<i></i>'+btn('edit',ic('edit',15)+'편집','light',e.id,e.name+' 편집')+'</div></div>'+tick(e)+'</article></div>'+
- ''
+ return fpUI.stop({done:e.done,time:e.time,photo:photo(e),categoryCode:e.cat,category:categories[e.cat],name:e.name,note:sub,titleAttrs:'data-a="detail" data-id="'+ident+'"',leg:i?trip:s?'<div class="firstleg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+'숙소 출발 · '+esc(s.txt),'leglink')+'</div>':'',badges:(b?'<span class="bookstat">예약</span>':vegasBookingKeys.includes(e.key)?confirmed(e):'')+(noMap(e)&&!prep.includes(e.key)?'<span class="pending">숙소 미정</span>':'')+(closed(e)?'<span class="pending">휴무 확인</span>':''),extra:garageChip(e,i,ev),actions:mapLink(e)+'<i></i>'+btn('detail',ic('clock',15)+'상세 정보','light',e.id,e.name+' 상세 정보')+'<i></i>'+btn('edit',ic('edit',15)+'편집','light',e.id,e.name+' 편집'),tick:tick(e)});
 }
 function bookPanel(full=false){
  const bs=bookings(),n=bs.filter(x=>!x.day).length;
@@ -243,10 +238,7 @@ function hotelPanel(){
  return '<section class="panel hotel"><div class="panelhead"><h3>'+ic('bed',22)+'숙소</h3>'+btn('hotel',ic('edit',16)+'편집','light','','숙소 편집')+'</div><h4>'+esc(data.hotel.name)+'</h4><p>12/24 – 12/27 · LA 3박 · 예약 변경 확인</p><div class="rowlinks">'+mapLink(data.hotel)+(customHotel()?'':link(marriott+'overview/','호텔 안내','external'))+'</div>'+jtPanel+'<div class="lvline"><h4>'+esc(data.vegas.name||'라스베이거스')+(data.vegas.addr?'':' <span class="pending">호텔 미정</span>')+'</h4><p>12/28 – 12/31 · 라스베이거스 3박</p><div class="rowlinks">'+confirmed(data.vegas)+btn('vegas','숙소 정보','maplink')+(data.vegas.addr?mapLink(data.vegas):btn('hotel',ic('plus',16)+'숙소 등록','maplink'))+'</div></div></section>'
 }
 function flights(){return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+['lax','ke6'].map(k=>{const e=data.events.find(x=>x.key===k);return e?'<h4>12/'+e.day+' · '+(k==='lax'?'KE019 인천 → LA':'KE006 라스베이거스 → 인천')+'</h4><p>'+e.time+(k==='lax'?' LA 도착 예상':' 출발 예상')+' · e티켓 확인</p>'+btn('edit',ic('edit',15)+'시간 편집','maplink',e.id,k==='lax'?'KE019 시간 편집':'KE006 시간 편집')+(k==='lax'?mapAction('https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport',ic('pin',16)+'인천공항 지도','maplink'):''):''}).join('')+'</section>'}
-function progress(){
- const active=data.events.filter(tripVisible),all=active.length,done=active.filter(e=>e.done).length;
- return '<section class="panel progress"><div class="panelhead"><h3>'+ic('route',21)+'전체 방문 기록</h3><b>'+done+' / '+all+'</b></div><progress aria-label="전체 방문 기록" value="'+done+'" max="'+all+'"></progress></section>'
-}
+function progress(){const active=data.events.filter(tripVisible);return fpUI.progress({icon:ic('route',21),done:active.filter(e=>e.done).length,total:active.length})}
 const countPending=()=>bookings().filter(e=>!e.day).length;
 function planView(){
  const d=activeDay,ev=atDay(d),met=bookings().filter(e=>e.day===d),n=countPending();
@@ -260,7 +252,7 @@ function planView(){
   if(next?.key==='barstow'&&mins(next.time)-time<150)issues.push('사진 촬영 후 바스토까지 시간이 빠듯해요. 점심과 렌터카 반납 시각을 확인하세요.');
  }
  if(new Set(ev.map(e=>e.time)).size<ev.length)issues.push('같은 시각에 일정이 2개 이상 있어요. 시간을 확인하세요.');
- return '<div class="dates" aria-label="12월 날짜 선택">'+days.map((x,j)=>'<button data-a="day" data-id="'+x+'" class="date '+(x===d?'active':'')+'" aria-pressed="'+(x===d)+'" aria-label="'+dayLabel(x)+'"><span>'+(x===23?'준비':week[j])+'</span><b>'+x+'</b>'+(bookings().some(y=>y.day===x)?'<i></i>':'')+'</button>').join('')+'</div>'+
+ return fpUI.dates(days.map((x,j)=>({attrs:'data-a="day" data-id="'+x+'" aria-label="'+dayLabel(x)+'"',active:x===d,weekday:x===23?'준비':week[j],label:x,pending:bookings().some(y=>y.day===x)})))+
  (n?btn('dates',ic('ticket',18)+'게티 예약 '+n+'건 · 날짜 미정 <b>날짜 설정</b>','notice'):'')+
  '<div class="columns"><div class="schedule"><div class="dayHead"><div class="daytitle"><span class="daytag">'+(d===23?'준비':'DAY '+(d-23))+'</span>'+btn('title',esc(dayTitle(d))+ic('edit',17),'titlebutton','','일정 제목 변경')+'</div><div class="group">'+btn('route',ic('route',18)+'동선','outline')+btn('add',ic('plus',18)+'일정 추가','outline add')+'</div></div>'+
  (d>=28?vegasStrip():'')+(d===27&&!byId('night27')?.confirmed?'<div class="traffic">'+ic('bed',18)+'<span>독채 1박 후보 · '+link('https://www.airbnb.com/rooms/1308042656642960410?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','Star Gazing','external')+link('https://www.airbnb.com/rooms/1359864161870063234?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','High View','external')+'</span></div>':'')+(d===31?'<div class="traffic">'+ic('info',17)+'<span>17시부터 스트립 버스 우회 · '+link(rtcURL,'RTC 공지','external')+'</span></div>':'')+msgBox(issues)+driveTools(d)+'<section class="atlasPanel" id="dailyMap" aria-label="하루 지도"></section><div class="timeline">'+ev.map(stopCard).join('')+(ev.length?'':'<div class="empty">아직 일정이 없어요.'+btn('add','첫 일정 추가','soft')+'</div>')+'</div>'+
@@ -285,7 +277,7 @@ function packView(){
  const tasks=data.tasks,n=tasks.filter(e=>e.done).length;
  let groups=[...new Set(tasks.map(e=>e.group))];
  return '<div class="columns other packing"><div><div class="dayHead"><h2>준비물 체크리스트</h2>'+btn('packadd',ic('plus',18)+'항목 추가','outline add')+'</div><div class="panel packtop"><div class="panelhead"><strong>'+n+'개 준비 완료</strong><b>'+n+' / '+tasks.length+'</b></div><progress aria-label="준비물" max="'+(tasks.length||1)+'" value="'+n+'"></progress></div>'+
- groups.map(g=>'<section class="panel pack"><h3>'+esc(g)+'</h3>'+tasks.filter(t=>t.group===g).map(e=>'<div class="task '+(e.done?'checked':'')+'">'+tick(e,'task')+btn('task',esc(e.name),'taskname',e.id)+btn('packedit',ic('edit',17),'iconbtn',e.id,e.name+' 수정')+'</div>').join('')+'</section>').join('')+'</div><aside>'+bookPanel()+hotelPanel()+'</aside></div>'
+ groups.map(g=>'<section class="panel pack"><h3>'+esc(g)+'</h3>'+tasks.filter(t=>t.group===g).map(e=>fpUI.task({done:e.done,tick:tick(e,'task'),title:btn('task',esc(e.name),'taskname',e.id),edit:btn('packedit',ic('edit',17),'iconbtn',e.id,e.name+' 수정')})).join('')+'</section>').join('')+'</div><aside>'+bookPanel()+hotelPanel()+'</aside></div>'
 }
 function revealDate(){
  const tab=$('.date.active'),shell=$('.dates');if(tab)shell.scrollLeft=tab.offsetLeft-shell.offsetLeft-shell.clientWidth/2+tab.clientWidth/2
@@ -297,7 +289,7 @@ function render(){
  $('.hero').classList.toggle('vegas',vegas);
 
  let nav=[['plan','calendar','여행 일정'],['book','ticket','예약 관리'],['pack','list','준비물'],['journal','edit','여행 기록']];
- $('#nav').innerHTML=nav.map(([a,i,t])=>'<button data-a="'+a+'" '+(page===a?'aria-current="page"':'')+'>'+ic(i,20)+t+(a==='book'&&countPending()?'<span class="dot"></span>':'')+'</button>').join('');
+ $('#nav').innerHTML=fpUI.nav(nav.map(([a,i,t])=>({key:a,attrs:'data-a="'+a+'"',icon:ic(i,20),label:t,pending:a==='book'&&countPending()})),page);
  $('#view').innerHTML=page==='plan'?planView():page==='book'?reservationView():packView();
  $('#alert').innerHTML=saved?'':'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 파일로 백업하세요.</div>';
  let oldScroll=+sessionScroll;if(page==='plan'){if(oldScroll>=0)$('.dates').scrollLeft=oldScroll;else revealDate();}

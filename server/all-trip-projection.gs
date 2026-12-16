@@ -1,10 +1,12 @@
 // Add this file to the existing private Our Footprints Apps Script project.
 // Requires its existing DB_ID and readState(sheet). No change to doPost or FAMILY_KEY.
 function installAllTripProjection(){
+ refreshAllTripTables();
  const lock=LockService.getScriptLock();lock.waitLock(30000);
  try{
-  for(const t of ScriptApp.getProjectTriggers())if(['refreshFootprintsTables','refreshAllTripTables'].includes(t.getHandlerFunction()))ScriptApp.deleteTrigger(t);
+  const old=ScriptApp.getProjectTriggers().filter(t=>['refreshFootprintsTables','refreshAllTripTables'].includes(t.getHandlerFunction()));
   ScriptApp.newTrigger('refreshAllTripTables').timeBased().everyMinutes(1).create();
+  for(const t of old)ScriptApp.deleteTrigger(t);
  }finally{lock.releaseLock()}
  refreshAllTripTables();
 }

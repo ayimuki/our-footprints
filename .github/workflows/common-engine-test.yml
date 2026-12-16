@@ -17,6 +17,7 @@ jobs:
           node tests/trip-import.test.cjs
           node tests/common-model.test.cjs
           node tests/projection.test.cjs
+          node tests/common-ui.test.cjs
       - name: Install isolated browser test tooling
         run: |
           npm install --no-save --no-package-lock playwright
