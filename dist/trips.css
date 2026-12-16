@@ -5,3 +5,5 @@
 #fpPage .hero.hasPhoto,#legacyTrip .hero.hasPhoto,.fpCover.hasPhoto,.fpThumb.hasPhoto{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 #fpPage .hero.hasPhoto:before,#legacyTrip .hero.hasPhoto:before{z-index:-1!important;background:linear-gradient(90deg,#0d1d3b99,#0d1d3b22),linear-gradient(0deg,#0d1d3b44,transparent 65%)}
 .fpCover.hasPhoto>span{position:relative;z-index:2}.fpThumb.hasPhoto>svg,.fpThumb.hasPhoto>span{display:none}.fpCredit{z-index:4!important;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:9px}.fpThumb .fpCredit{max-width:100%;font-size:7px;right:0;bottom:0;border-radius:4px 0 0 0}
+
+.fpLocalClock{position:absolute;bottom:23px;right:26px;padding:7px 14px;border-radius:30px;background:#17213475;backdrop-filter:blur(10px);border:1px solid #ffffff40;font-size:.875rem;font-variant-numeric:tabular-nums;z-index:2}@media(max-width:740px){.fpLocalClock{bottom:14px;right:14px}}#fpDailyMap{margin-bottom:20px}

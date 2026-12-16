@@ -131,7 +131,7 @@ const atlas=(()=>{
   const tour=points.some(p=>p.key==='tour');
   if(!points.length){root.innerHTML='';return null}
   const ctrl=(cmd,inner,title,cls='')=>'<button type="button" data-geo="'+cmd+'" class="'+cls+'" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+inner+'</button>';
-  const head=mode?(mode==='walking'?'도보':'자동차')+' 길찾기':day?'12월 '+day+'일 지도':'장소 지도';
+  const head=opts.title||(mode?(mode==='walking'?'도보':'자동차')+' 길찾기':day?'12월 '+day+'일 지도':'장소 지도');
   const summary=(mode?'구간 위치':day?points.length+'개 일정':'위치')+(missing?' · 핀 미지정 '+missing:'');
   root.innerHTML='<div class="mapHeading"><h3>'+ic('map',19)+head+'</h3><span>'+summary+'</span>'+
    (expanded?ctrl('close',ic('close',23),'지도 닫기','iconbtn'):ctrl('expand','크게 보기','하루 지도 크게 보기','mapExpand'))+'</div>'+
@@ -144,14 +144,14 @@ const atlas=(()=>{
   let w=0,h=0,z=10,center=[0,0],panning=false,moveStart=null,skipClick=false,drawId=0,cleaned=false,loaded=0;
   const canvasSize=()=>256*2**z;
   const pixel=ll=>{const [a,b]=project(ll);return [(a-center[0])*canvasSize()+w/2,(b-center[1])*canvasSize()+h/2]};
-  const firstPair=()=>withXY[0]?.xy||(day>=29?[36.116,-115.17]:[34.054,-118.28]);
+  const firstPair=()=>withXY[0]?.xy||(opts.generic?(safePair(opts.center)?opts.center:[0,0]):day>=29?[36.116,-115.17]:[34.054,-118.28]);
   function fit(){
    const v=withXY.map(p=>project(p.xy));
    if(!v.length)v.push(project(firstPair()));
    const range=i=>{const a=v.map(p=>p[i]);return [Math.min(...a),Math.max(...a)]};
    const [[x0,x1],[y0,y1]]=[range(0),range(1)];
    z=clamp(Math.floor(Math.log2(Math.min(Math.max(90,w-115)/Math.max(1e-10,x1-x0),Math.max(80,h-100)/Math.max(1e-10,y1-y0))/256)),2,withXY.length>1?17:15);
-   if(!withXY.length)z=11;
+   if(!withXY.length)z=opts.generic&&!safePair(opts.center)?2:11;
    center=[(x0+x1)/2+16/canvasSize(),(y0+y1)/2+4/canvasSize()];
    draw()
   }
@@ -187,7 +187,7 @@ const atlas=(()=>{
   function draw(){
    if(!w||!h||cleaned)return;
    center=center.map(x=>clamp(x,0,1));
-   base.innerHTML=overview(w,h,pixel,z);
+   base.innerHTML=opts.generic?'':overview(w,h,pixel,z);
    drawTiles();
    // Displace overlapping controls only. The fine leader ends at the original coordinates.
    const taken=[],views=points.map(p=>p.xy&&pixel(p.xy));
@@ -221,6 +221,7 @@ const atlas=(()=>{
    qr(root,'[data-geo="out"]').disabled=z===2;
   }
   function target(p){
+   if(opts.generic)return opts.routeFor?.(p)||null;
    if(p.id&&byId(p.id)){
     const list=atDay(day),i=list.findIndex(e=>e.id===p.id);
     const leg=i<0?null:segment(list[i-1],list[i]);
@@ -229,7 +230,7 @@ const atlas=(()=>{
    return null
   }
   function actionArea(){
-   const p=points[selected],way=mode?opts.href:target(p),href=mode?opts.href:mapUrl({addr:p.q});
+   const p=points[selected],way=mode?opts.href:target(p),href=mode?opts.href:opts.generic?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.xy?p.xy.join(','):p.q):mapUrl({addr:p.q});
    const active=rail.children[selected];
    [...rail.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
    rail.scrollLeft=Math.max(0,active.offsetLeft-rail.offsetLeft-rail.clientWidth/2+active.offsetWidth/2);
@@ -270,7 +271,7 @@ const atlas=(()=>{
   }
   function choose(i,focusPin=true){
    selected=i;const p=points[i];
-   if(!expanded&&day)selectedByDay.set(day,p.id);
+   if(!expanded&&day&&!opts.generic)selectedByDay.set(day,p.id);
    if(focusPin&&p.xy){
     z=Math.max(z,15);center=project(p.xy);
    }
@@ -292,12 +293,13 @@ const atlas=(()=>{
    const target=ev.target.closest('[data-geo]');if(!target)return;
    const cmd=target.dataset.geo;
    if(cmd==='close'){close();return}
-   if(cmd==='expand'||cmd==='open'){open(points,{day,id:points[selected].id,index:selected,focus:cmd==='open'});return}
+   if(cmd==='expand'||cmd==='open'){open(points,{...opts,day,id:points[selected].id,index:selected,focus:cmd==='open'});return}
    if(cmd==='fit'){fit();syncCoords();return}
    if(cmd==='in'||cmd==='out'){zoom(cmd==='in'?1:-1);return}
    if(cmd==='savepin'){
     const value=parsePair(qr(focus,'input').value),p=points[selected];
     if(!value){qr(focus,'.atlasFeedback').textContent='위도, 경도를 숫자로 입력하세요.';return}
+    if(opts.generic){close();opts.onSavePin?.(p,value);return}
     const pins={...data.mapPins,[normalize(p.q)]:value};data.mapPins=pins;
     close();record('지도에 위치를 저장했어요.');return
    }
@@ -346,7 +348,7 @@ const atlas=(()=>{
   if(!points.length)return;
   if(large)large();
   mapSheet.innerHTML='<div class="atlasPanel atlasFull"></div>';
-  mapSheet.setAttribute('aria-label',opts.mode?'구간 지도':opts.day?dayLabel(opts.day)+' 지도':'장소 지도');
+  mapSheet.setAttribute('aria-label',opts.title||(opts.mode?'구간 지도':opts.day?dayLabel(opts.day)+' 지도':'장소 지도'));
   if(!mapSheet.open)mapSheet.showModal();
   document.body.classList.add('modalOn');
   mapSheet.scrollTop=0;
@@ -374,5 +376,5 @@ const atlas=(()=>{
   if(deepLink)selectedByDay.set(activeDay,deepLink.id);
   current=mount(panel,points,{day:activeDay,id:selectedByDay.get(activeDay),focus:!!deepLink})
  }
- return {refresh,openLink,close,daily,pairFor,parsePair}
+ return {refresh,openLink,close,daily,pairFor,parsePair,mount,open}
 })();
