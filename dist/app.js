@@ -290,7 +290,8 @@ function render(){
 
  let nav=[['plan','calendar','여행 일정'],['book','ticket','예약 관리'],['pack','list','준비물'],['journal','edit','여행 기록']];
  $('#nav').innerHTML=fpUI.nav(nav.map(([a,i,t])=>({key:a,attrs:'data-a="'+a+'"',icon:ic(i,20),label:t,pending:a==='book'&&countPending()})),page);
- $('#view').innerHTML=page==='plan'?planView():page==='book'?reservationView():packView();
+ $('#view').innerHTML=page==='plan'?planView():page==='book'?reservationView():page==='journal'?'<div id="laExpenseRoot" class="expDashboard"></div><div class="expOther"><button class="outline" id="laOtherRecords">예약 · 여행 일기</button></div>':packView();
+ if(page==='journal'&&typeof renderLaExpenses==='function')renderLaExpenses();
  $('#alert').innerHTML=saved?'':'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 파일로 백업하세요.</div>';
  let oldScroll=+sessionScroll;if(page==='plan'){if(oldScroll>=0)$('.dates').scrollLeft=oldScroll;else revealDate();}
  atlas.refresh();
@@ -336,7 +337,7 @@ function detail(e){
  (e.key==='mendo'&&!custom(e)?'<section class="line"><b>주차와 포장</b><p>매장에서 주차 확인을 받으면 발레 주차 1시간이 무료예요. 주문 대기가 길면 샌드위치를 포장해 빌라 입장 후 카페 앞 야외 테이블에서 드세요.</p></section>':'')+
  '<section class="line"><b>운영 정보</b><p>'+esc(hours(e))+'</p><div class="rowlinks">'+sources(e)+'</div></section>'+
  (s?'<section class="line"><b>'+esc(s.start.name)+' 출발</b><p>'+esc(s.txt)+'</p><div class="rowlinks">'+mapAction(s.way,s.way.startsWith(mapsRoot+'search/')?'위치 보기':'구간 길찾기','external maplink',e.id)+(s.ref?link(s.url,esc(s.ref),'external'):'')+'</div></section>':'')+
- '<p class="meta">2026. 12. '+((['mendo','sign','bcd'].includes(e.key)||e.day===27)?'13':e.day>=28||e.key==='pier'?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
+ '<p class="meta">2026. 12. '+((['mendo','sign','bcd'].includes(e.key)||e.day===27)?'13':e.day>=28||e.key==='pier'?'12–13':'12')+'. 자료 기준 · 연말 운영과 당일 교통은 출발 전 다시 확인하세요.</p>'+((typeof laExpenseConfig==='function'&&fpExpenses.linkSummary(laExpenseConfig(),e.id))?'<p class="expLinkedSummary">연결 경비 · '+esc(fpExpenses.linkSummary(laExpenseConfig(),e.id))+'</p>':'')+btn('linkedExpense',ic('plus')+'이 일정 경비 추가','soft wide',e.id)+btn('edit',ic('edit')+'일정 편집','primary wide',e.id))
 }
 function route(){
  const ev=atDay(activeDay);
@@ -450,6 +451,7 @@ document.addEventListener('click',ev=>{
  case 'fpTripSwitcher':window.fpOpenTripMenu?.();break;
  case 'familySync':window.familySync?.open();break;
  case 'journal':openJournal();break;
+ case 'linkedExpense':{const e=byId(id);if(e)openLaLinkedExpense(e);break;}
  case 'save':record('이 브라우저에 저장했어요.');break;
  case 'info':info();break;
  case 'backup':{let l=document.createElement('a');l.download='Tripnote-LA-2026.json';l.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));l.click();setTimeout(()=>URL.revokeObjectURL(l.href),8000);break}
