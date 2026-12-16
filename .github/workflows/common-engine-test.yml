@@ -18,6 +18,7 @@ jobs:
           node tests/common-model.test.cjs
           node tests/projection.test.cjs
           node tests/common-ui.test.cjs
+          node tests/expense-edit.test.cjs
       - name: Install isolated browser test tooling
         run: |
           npm install --no-save --no-package-lock playwright
