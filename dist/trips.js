@@ -22,19 +22,67 @@ const defaults={일본:'JPY',미국:'USD',한국:'KRW',태국:'THB',유럽:'EUR'
 const select=(n,l,opts,v)=>'<label>'+h(l)+'<select name="'+n+'">'+[...new Set([...opts,...(v&&!opts.includes(v)?[v]:[])])].map(x=>'<option value="'+h(x)+'" '+(x===v?'selected':'')+'>'+h(x)+'</option>').join('')+'</select></label>';
 let current=null,tab='event',filter='';
 const imageCache=new Map();
-const strip=x=>String(x||'').replace(/<[^>]*>/g,'');
-async function wikiImage(query){
- if(imageCache.has(query))return imageCache.get(query);
- const promise=(async()=>{for(const lang of ['ko','en']){try{
- const u=new URL('https://'+lang+'.wikipedia.org/w/api.php');
- u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:query,gsrnamespace:'0',gsrlimit:'3',prop:'pageimages|info',inprop:'url',pithumbsize:'1000',format:'json',origin:'*'});
- const r=await fetch(u,{credentials:'omit',signal:AbortSignal.timeout(7000)});if(!r.ok)continue;
- const j=await r.json();const pages=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index);
- const p=pages.find(p=>p.thumbnail?.source?.startsWith('https://upload.wikimedia.org/')&&p.fullurl);
- if(p)return {src:p.thumbnail.source,url:p.fullurl,title:p.title};
- }catch{}}return null})();imageCache.set(query,promise);return promise;
+const normalizeImage=x=>String(x||'').normalize('NFKC').replace(/20\d{2}|여행|가족|일정/g,'').replace(/\s+/g,' ').trim();
+const plain=x=>new DOMParser().parseFromString(String(x||''),'text/html').body.textContent.trim();
+const kobeCover={src:'covers/kobe.jpg',fallback:'https://upload.wikimedia.org/wikipedia/commons/c/ca/Meriken_Park_at_night.jpg',url:'https://commons.wikimedia.org/wiki/File:Meriken_Park_at_night.jpg',title:'Meriken Park at night',credit:'Kakidai · CC BY-SA 4.0',license:'https://creativecommons.org/licenses/by-sa/4.0/'};
+function isKobeCover(q){return /(?:고베|神戸|kobe)/i.test(q)&&!/포트타워|포트 타워|port tower|하버랜드|harborland|메리켄|meriken|기타노|kitano/i.test(q);}
+async function api(host,params){
+ const u=new URL('https://'+host+'/w/api.php');u.search=new URLSearchParams({format:'json',formatversion:'2',origin:'*',...params});
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
+ try{const r=await fetch(u,{credentials:'omit',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}
 }
-function loadImages(root){root.querySelectorAll('[data-fpimage]').forEach(async el=>{const q=el.dataset.fpimage;if(!q)return;const result=await wikiImage(q);if(!result||!el.isConnected||el.dataset.fpimage!==q)return;const img=document.createElement('img');img.src=result.src;img.alt=result.title;img.loading='lazy';img.referrerPolicy='no-referrer';img.onload=()=>{if(!el.isConnected)return;el.classList.add('hasPhoto');el.prepend(img);const a=document.createElement('a');a.href=result.url;a.target='_blank';a.rel='noopener noreferrer';a.className='fpCredit';a.textContent='Wikipedia ↗';a.title='이미지 출처 및 라이선스 확인';el.append(a)};});}
+async function fileInfo(name){
+ if(!name)return null;
+ const j=await api('commons.wikimedia.org',{action:'query',titles:'File:'+name,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'960'});
+ const m=j.query?.pages?.[0]?.imageinfo?.[0],e=m?.extmetadata;
+ if(!m||!e)return null;const license=plain(e.LicenseShortName?.value),artist=plain(e.Artist?.value);
+ if(!/^(CC BY(?:-SA)?(?: |$)|CC0|Public domain|PD)/i.test(license))return null;
+ const src=m.thumburl||m.url;
+ if(!src?.startsWith('https://upload.wikimedia.org/'))return null;
+ return {src,fallback:m.url,url:m.descriptionurl,title:name,credit:[artist||'Wikimedia Commons',license].join(' · ').slice(0,180),license:plain(e.LicenseUrl?.value)};
+}
+const aliases={'고베':'고베시','Kobe':'Kobe','오사카':'오사카시','도쿄':'도쿄','교토':'교토시','후쿠오카':'후쿠오카시','삿포로':'삿포로시'};
+async function wikiImage(query,subject,cover){
+ const q=normalizeImage(query),primary=normalizeImage(subject)||q;if(!q)return null;
+ if(cover&&isKobeCover(primary))return kobeCover;
+ const key=JSON.stringify([q,primary,cover]);
+ if(imageCache.has(key))return imageCache.get(key);
+ const p=(async()=>{
+  const title=aliases[primary]||primary;
+  for(const lang of /[가-힣]/.test(title)?['ko','en']:['en','ko']){
+   for(const mode of ['exact','search']){
+    try{
+     const params={action:'query',prop:'pageimages|info',inprop:'url',piprop:'thumbnail|name',pilicense:'free',pithumbsize:'960',redirects:'1'};
+     if(mode==='exact')params.titles=title;
+     else Object.assign(params,{generator:'search',gsrsearch:primary,gsrnamespace:'0',gsrlimit:'4'});
+     const j=await api(lang+'.wikipedia.org',params);
+     const pages=(j.query?.pages||[]).filter(x=>!x.missing&&x.pageimage).sort((a,b)=>(a.index||0)-(b.index||0));
+     const match=pages.find(x=>{const a=normalizeImage(x.title).toLowerCase().replace(/\s/g,''),b=primary.toLowerCase().replace(/\s/g,'');return mode==='exact'||a.includes(b)||b.includes(a)});
+     if(match){const info=await fileInfo(match.pageimage);if(info)return info}
+    }catch{}
+   }
+  }
+  return null;
+ })();imageCache.set(key,p);
+ const result=await p;if(!result)imageCache.delete(key);return result;
+}
+function loadImages(root){
+ root.querySelectorAll('[data-fpimage]').forEach(async el=>{
+  const q=el.dataset.fpimage,subject=el.dataset.fpsubject||q,cover=!el.classList.contains('fpThumb');
+  if(!q||el.dataset.fpLoading===q||el.classList.contains('hasPhoto'))return;
+  el.dataset.fpLoading=q;const result=await wikiImage(q,subject,cover);
+  if(!el.isConnected||el.dataset.fpimage!==q)return;
+  if(!result){delete el.dataset.fpLoading;el.dataset.fpImageState='unavailable';return}
+  const img=document.createElement('img');img.className='fpAutoPhoto';img.alt=result.title;img.decoding='async';img.referrerPolicy='no-referrer';
+  let triedFallback=false;
+  img.onload=()=>{if(!el.isConnected||el.dataset.fpimage!==q){img.remove();return}
+   el.classList.add('hasPhoto');el.dataset.fpImageState='loaded';delete el.dataset.fpLoading;
+   const a=document.createElement('a');a.href=result.url;a.target='_blank';a.rel='noopener noreferrer';a.className='fpCredit';a.textContent=result.credit;a.title=result.title+' · '+result.credit;el.append(a);
+  };
+  img.onerror=()=>{if(!triedFallback&&result.fallback&&result.fallback!==img.getAttribute('src')){triedFallback=true;img.src=result.fallback;return}img.remove();delete el.dataset.fpLoading;el.dataset.fpImageState='unavailable';};
+  el.prepend(img);img.src=result.src;
+ });
+}
 const catCode={관광:'pin',맛집:'food',쇼핑:'bag',숙소:'bed',교통:'car',공연:'ticket',휴식:'coffee'};
 const catIcon={관광:'pin',맛집:'food',쇼핑:'bag',숙소:'bed',교통:'car',공연:'ticket',휴식:'coffee'};
 const imageQuery=t=>[t.destination||t.name.replace(/\b20\d\d\b/g,'').replace(/여행/g,''),t.country].join(' ').trim();
@@ -43,7 +91,7 @@ function route(id,kind='event'){const hash=id?'#trip/'+encodeURIComponent(id)+'/
 function pageView(title,subtitle,body,trip=null){
  closeModal();by('#legacyTrip').hidden=true;const p=by('#fpPage');p.hidden=false;document.title=title+' · Our Footprints';
  const nav=trip?'<nav aria-label="여행 메뉴">'+navItems.map(([k,i,l])=>'<button type="button" id="fpNav'+k+'" '+((k===tab||(k==='expense'&&tab==='memory'))?'aria-current="page"':'')+'>'+ic(i,20)+h(l)+'</button>').join('')+'</nav>':'';
- p.innerHTML='<header><div class="wrap bar"><a href="#trips" class="brand"><img src="mark.svg" width="37" height="37" alt="">Tripnote</a>'+nav+'<div class="group">'+(trip?ib('fpSave','save','일정 저장','primary'):'')+'<button type="button" class="iconbtn" id="fpMore" aria-label="여행 설정 및 백업">'+ic('more',23)+'</button></div></div></header><main class="wrap"><section class="hero fpHero" '+(trip?'data-fpimage="'+h(imageQuery(trip))+'"':'')+'><div class="kicker">'+ic('pin',16)+h(trip?trip.country:subtitle)+'</div><h1><span>'+h(title)+'</span>'+planeArt+'</h1>'+(trip?'<div class="range">'+ic('calendar',18)+'<span>'+h(trip.start)+' – '+h(trip.end)+'</span></div>':'')+'</section><div id="fpSyncBar" class="rowlinks"><span id="fpSyncStatus" class="meta">'+h(by('#familySyncStatus').textContent)+'</span>'+button('fpSync','가족 동기화')+'</div>'+(!saved?'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 백업하세요.</div>':'')+body+'<footer><a href="#trips">전체 여행</a><span>Tripnote · Our Footprints</span></footer></main>';
+ p.innerHTML='<header><div class="wrap bar"><a href="#trips" class="brand"><img src="mark.svg" width="37" height="37" alt="">Tripnote</a>'+nav+'<div class="group">'+(trip?ib('fpSave','save','일정 저장','primary'):'')+'<button type="button" class="iconbtn" id="fpMore" aria-label="여행 설정 및 백업">'+ic('more',23)+'</button></div></div></header><main class="wrap"><section class="hero fpHero" '+(trip?'data-fpimage="'+h(imageQuery(trip))+'" data-fpsubject="'+h(normalizeImage(trip.destination||trip.name))+'"':'')+'><div class="kicker">'+ic('pin',16)+h(trip?trip.country:subtitle)+'</div><h1><span>'+h(title)+'</span>'+planeArt+'</h1>'+(trip?'<div class="range">'+ic('calendar',18)+'<span>'+h(trip.start)+' – '+h(trip.end)+'</span></div>':'')+'</section><div id="fpSyncBar" class="rowlinks"><span id="fpSyncStatus" class="meta">'+h(by('#familySyncStatus').textContent)+'</span>'+button('fpSync','가족 동기화')+'</div>'+(!saved?'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 백업하세요.</div>':'')+body+'<footer><a href="#trips">전체 여행</a><span>Tripnote · Our Footprints</span></footer></main>';
  bind('fpSync',()=>window.familySync.open());bind('fpMore',()=>trip?tripSettings(trip.id):settings());bind('fpSave',()=>record('이 브라우저에 저장했어요.'));
  if(trip)navItems.forEach(([k])=>bind('fpNav'+k,()=>route(trip.id,k)));loadImages(p);
 }
@@ -63,11 +111,11 @@ function dateButtons(t,selected){const out=[];let d=new Date(t.start+'T12:00:00Z
 
 function bind(id,fn){by('#'+id)?.addEventListener('click',fn)}
 function save(t){if(t.id===LEGACY){const {id,entries,start,end,...meta}=t;data.legacyTripMeta=meta;}else data.extraTrips=[...all().filter(x=>x.id!==t.id),t];record('여행 기록을 저장했어요.');}
-function applyLegacyMeta(){const m=data.legacyTripMeta||{},t=legacy(),hero=by('#legacyTrip .hero');if(!hero)return;const title=by('#legacyTrip footer span');if(title)title.textContent='Tripnote · '+t.name;if(m.name&&m.name!=='LA & Las Vegas 2026')by('#city').textContent=m.name;if(m.country&&m.country!=='미국')by('#country').innerHTML=ic('pin',16)+h(m.country);const q=m.destination?imageQuery(t):'';if(hero.dataset.fpimage!==q){hero.querySelectorAll(':scope > img,:scope > .fpCredit').forEach(n=>n.remove());hero.classList.remove('hasPhoto');hero.dataset.fpimage=q;if(q)loadImages(by('#legacyTrip'))}}
+function applyLegacyMeta(){const m=data.legacyTripMeta||{},t=legacy(),hero=by('#legacyTrip .hero');if(!hero)return;const title=by('#legacyTrip footer span');if(title)title.textContent='Tripnote · '+t.name;if(m.name&&m.name!=='LA & Las Vegas 2026')by('#city').textContent=m.name;if(m.country&&m.country!=='미국')by('#country').innerHTML=ic('pin',16)+h(m.country);const q=m.destination?imageQuery(t):'';if(hero.dataset.fpimage!==q){hero.querySelectorAll(':scope > img,:scope > .fpCredit').forEach(n=>n.remove());hero.classList.remove('hasPhoto');hero.dataset.fpimage=q;hero.dataset.fpsubject=m.destination||'';delete hero.dataset.fpLoading;if(q)loadImages(by('#legacyTrip'))}}
 
 function list(){
  current=null;filter='';const t=legacy(),rows=all().filter(t=>!t.deleted).sort((a,b)=>String(b.start).localeCompare(String(a.start)));
- pageView('우리 가족 여행','FAMILY TRAVEL JOURNAL','<div class="fpSectionHead"><h2>여행 목록</h2>'+ib('fpNew','plus','새 여행','primary')+'</div><div class="fpGrid"><article class="fpCard fpLA"><div class="fpCover" '+(t.destination?'data-fpimage="'+h(imageQuery(t))+'"':'')+'><span>'+h(t.country)+'</span></div><div class="fpCardBody"><h3>'+h(t.name)+'</h3><p>'+h(t.start)+' – '+h(t.end)+'</p><p class="meta">일정 '+data.events.length+'개 · 준비물 '+data.tasks.length+'개</p><div class="rowlinks">'+button('fpLegacy','여행 열기','primary')+ib('fpEditLegacy','edit','수정')+'</div></div></article>'+rows.map((t,i)=>'<article class="fpCard"><div class="fpCover generic" data-fpimage="'+h(imageQuery(t))+'"><span>'+h(t.country)+'</span></div><div class="fpCardBody"><h3>'+h(t.name)+'</h3><p>'+h(t.start)+' ~ '+h(t.end)+'</p><p class="meta">일정 '+(t.entries||[]).filter(e=>e.kind==='event').length+'개</p><div class="rowlinks">'+button('fpOpen'+i,'여행 열기','primary')+ib('fpListEdit'+i,'edit','수정')+'</div></div></article>').join('')+'</div>');
+ pageView('우리 가족 여행','FAMILY TRAVEL JOURNAL','<div class="fpSectionHead"><h2>여행 목록</h2>'+ib('fpNew','plus','새 여행','primary')+'</div><div class="fpGrid"><article class="fpCard fpLA"><div class="fpCover" '+(t.destination?'data-fpimage="'+h(imageQuery(t))+'" data-fpsubject="'+h(normalizeImage(t.destination||t.name))+'"':'')+'><span>'+h(t.country)+'</span></div><div class="fpCardBody"><h3>'+h(t.name)+'</h3><p>'+h(t.start)+' – '+h(t.end)+'</p><p class="meta">일정 '+data.events.length+'개 · 준비물 '+data.tasks.length+'개</p><div class="rowlinks">'+button('fpLegacy','여행 열기','primary')+ib('fpEditLegacy','edit','수정')+'</div></div></article>'+rows.map((t,i)=>'<article class="fpCard"><div class="fpCover generic" data-fpimage="'+h(imageQuery(t))+'" data-fpsubject="'+h(normalizeImage(t.destination||t.name))+'"><span>'+h(t.country)+'</span></div><div class="fpCardBody"><h3>'+h(t.name)+'</h3><p>'+h(t.start)+' ~ '+h(t.end)+'</p><p class="meta">일정 '+(t.entries||[]).filter(e=>e.kind==='event').length+'개</p><div class="rowlinks">'+button('fpOpen'+i,'여행 열기','primary')+ib('fpListEdit'+i,'edit','수정')+'</div></div></article>').join('')+'</div>');
  bind('fpNew',()=>edit());bind('fpLegacy',()=>route(LEGACY));bind('fpEditLegacy',()=>edit(LEGACY));rows.forEach((t,i)=>{bind('fpOpen'+i,()=>route(t.id));bind('fpListEdit'+i,()=>edit(t.id))});
 }
 function edit(id){
@@ -85,7 +133,7 @@ function detail(id,kind='event'){
  const pcard=(title,icon,rows,empty,action)=>'<section class="panel"><div class="panelhead"><h3>'+ic(icon,22)+h(title)+'</h3></div>'+(rows.length?rows.slice(0,8).map(e=>'<div class="bres"><div class="thumb blank fpThumb">'+ic(e.category==='숙소'?'bed':icon,26)+'</div><div class="btext"><b>'+h(e.name)+'</b><div>'+h(e.date||'')+'</div></div></div>').join(''):'<p>'+h(empty)+'</p>')+action+'</section>';
  const sidebar='<aside>'+pcard('예약 관리','ticket',book,'아직 예약 내역이 없어요.',ib('fpSideBook','ticket','예약 관리','soft wide'))+pcard('숙소','bed',hotels,'숙소를 등록해 보세요.',ib('fpSideHotel','plus','숙소 추가','soft wide'))+'<section class="panel progress"><div class="panelhead"><h3>'+ic('route',21)+'전체 방문 기록</h3><b>'+done+' / '+count.length+'</b></div><progress max="'+Math.max(1,count.length)+'" value="'+done+'"></progress></section></aside>';
  const dayTitle=t.dayTitles?.[filter]|| (filter?filter.slice(5).replace('-','/')+' 여행 일정':'여행 일정');
- const rowCard=(e,i)=>'<div class="stop '+(e.done?'checked':'')+'"><time>'+h(e.time||'미정')+'</time><span class="node"></span><article><div class="thumb blank fpThumb" data-fpimage="'+h(e.name+' '+(t.destination||t.name)+' '+t.country)+'">'+ic(catIcon[e.category]||'pin',32)+'</div><div class="stopText"><div class="cap"><b class="mobileTime">'+h(e.time||'미정')+'</b><span class="label '+(catCode[e.category]||'pin')+'">'+h(e.category||'기타')+'</span>'+(!filter?'<small>'+h(e.date)+'</small>':'')+'</div><button class="stopTitle" id="fpDetailRow'+i+'">'+h(e.name)+'</button><p>'+h(e.note||e.reference)+'</p><div class="cardActions">'+mapLink(search(e),'Google 지도')+'<i></i>'+ib('fpDetailAction'+i,'clock','상세 정보','light')+'<i></i>'+ib('fpEditRow'+i,'edit','편집','light')+'</div></div><button class="tick '+(e.done?'done':'')+'" id="fpDone'+i+'" aria-label="방문 완료"><span>'+ic('check',17)+'</span></button></article></div>';
+ const rowCard=(e,i)=>'<div class="stop '+(e.done?'checked':'')+'"><time>'+h(e.time||'미정')+'</time><span class="node"></span><article><div class="thumb blank fpThumb" data-fpimage="'+h(e.name+' '+(t.destination||t.name)+' '+t.country)+'" data-fpsubject="'+h(e.name)+'">'+ic(catIcon[e.category]||'pin',32)+'</div><div class="stopText"><div class="cap"><b class="mobileTime">'+h(e.time||'미정')+'</b><span class="label '+(catCode[e.category]||'pin')+'">'+h(e.category||'기타')+'</span>'+(!filter?'<small>'+h(e.date)+'</small>':'')+'</div><button class="stopTitle" id="fpDetailRow'+i+'">'+h(e.name)+'</button><p>'+h(e.note||e.reference)+'</p><div class="cardActions">'+mapLink(search(e),'Google 지도')+'<i></i>'+ib('fpDetailAction'+i,'clock','상세 정보','light')+'<i></i>'+ib('fpEditRow'+i,'edit','편집','light')+'</div></div><button class="tick '+(e.done?'done':'')+'" id="fpDone'+i+'" aria-label="방문 완료"><span>'+ic('check',17)+'</span></button></article></div>';
  let body='';
  if(kind==='event'){
  const dayMap='<section class="panel fpDayMap"><div class="panelhead"><h3>'+ic('map',22)+'하루 지도</h3>'+ib('fpMapOpen','map','지도 보기','outline')+'</div><p>'+h(filter||'전체 일정')+' · '+entries.length+'개 일정</p>'+(entries.length?'<div class="fpMapStops">'+entries.map((e,i)=>'<a target="_blank" rel="noopener noreferrer" href="'+h(maps(search(e)))+'"><span>'+ (i+1)+'</span>'+h(e.name)+'</a>').join('')+'</div>':'<p class="meta">일정을 추가하면 방문 장소가 여기에 표시돼요.</p>')+'</section>';
