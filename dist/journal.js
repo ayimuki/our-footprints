@@ -1,11 +1,11 @@
 'use strict';
 function laExpenseConfig(){
  const date=d=>'2026-12-'+String(d).padStart(2,'0');
- return {id:'la-west-2026',start:'2026-12-23',end:'2026-12-31',date:date(activeDay),timezone:'America/Los_Angeles',defaultCurrency:'USD',
+ return {id:'la-west-2026',start:'2026-12-24',end:'2026-12-31',date:date(activeDay),timezone:'America/Los_Angeles',defaultCurrency:'USD',
  rows:()=> (data.journal||[]).map(r=>({...r,date:r.date||date(r.day)})),
  links:()=>[...data.events.filter(e=>e.day>0).map(e=>({id:e.id,kind:'event',name:e.name,date:date(e.day)})),...(data.journal||[]).filter(r=>r.kind==='reservation').map(r=>({id:r.id,kind:'reservation',name:r.name,date:r.date||date(r.day)}))],
  budgets:()=>data.expenseBudgets||{},setBudget:(c,n)=>{const before=data.expenseBudgets;data.expenseBudgets={...before,[c]:n};if(!store()){data.expenseBudgets=before;toast('저장 실패');return false}return true},
- save:r=>{const old=data.journal;data.journal=[...(old||[]).filter(x=>x.id!==r.id),{...r,day:Number(r.date.slice(-2))}];if(!store()){data.journal=old;toast('저장 실패');return false}return true},
+ save:r=>{const old=data.journal;data.journal=[...(old||[]).filter(x=>x.id!==r.id),{...r,day:r.date>='2026-12-23'&&r.date<='2026-12-31'?Number(r.date.slice(-2)):(old||[]).find(x=>x.id===r.id)?.day||24}];if(!store()){data.journal=old;toast('저장 실패');return false}return true},
  remove:id=>{const old=data.journal;data.journal=(old||[]).filter(x=>x.id!==id);if(!store()){data.journal=old;toast('저장 실패');return false}return true},
  open:()=>{closeModal();navTo('journal')}
  };

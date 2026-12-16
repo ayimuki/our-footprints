@@ -407,7 +407,7 @@ function editHotel(){
 function settings(){
  const when=data.stamp?new Date(data.stamp).toLocaleString('ko-KR'):'아직 저장 내역이 없어요.';
  show('저장 및 설정','<h3>이 기기에 자동 저장</h3><p>수정한 일정과 체크 내역은 이 브라우저에 저장돼요. 기기를 옮기거나 브라우저 데이터를 지우기 전에 파일로 백업하세요.</p><p class="meta">마지막 저장 · '+esc(when)+'</p>'+
- '<div class="settings">'+btn('fpTripSwitcher',ic('plane',19)+'다른 여행 보기','soft')+btn('familySync','가족 동기화 설정','primary')+btn('backup',ic('save')+'백업 파일 내려받기','soft')+btn('restore',ic('list')+'백업 불러오기','outline')+btn('hotel',ic('bed')+'기준 숙소 변경','outline')+btn('info',ic('info')+'운영시간과 자료 출처','outline')+'</div><input type="file" id="file" accept=".json,application/json" hidden><div id="fileNotice" role="alert"></div>');
+ '<div class="settings">'+btn('fpTripSwitcher',ic('plane',19)+'다른 여행 보기','soft')+btn('fpLegacyMeta',ic('edit',18)+'여행 정보 수정','outline')+btn('familySync','가족 동기화 설정','primary')+btn('backup',ic('save')+'백업 파일 내려받기','soft')+btn('restore',ic('list')+'백업 불러오기','outline')+btn('hotel',ic('bed')+'기준 숙소 변경','outline')+btn('info',ic('info')+'운영시간과 자료 출처','outline')+'</div><input type="file" id="file" accept=".json,application/json" hidden><div id="fileNotice" role="alert"></div>');
  $('#file').onchange=async ev=>{
   const file=ev.target.files[0];if(!file)return;
   try{if(file.size>1500000)throw Error();
@@ -448,6 +448,7 @@ document.addEventListener('click',ev=>{
  case 'hotel':editHotel();break;
  case 'defaultHotel':$('#hotelform').elements.name.value=hotelName;$('#hotelform').elements.addr.value=hotelAddress;break;
  case 'more':settings();break;
+ case 'fpLegacyMeta':window.fpEditLegacy?.();break;
  case 'fpTripSwitcher':window.fpOpenTripMenu?.();break;
  case 'familySync':window.familySync?.open();break;
  case 'journal':openJournal();break;
