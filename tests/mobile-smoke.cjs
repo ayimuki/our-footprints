@@ -12,7 +12,14 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  await ctx.route('**/*',intercept);
  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const sample={format:'our-footprints-trip',version:1,trip:{name:'고베 테스트 여행',country:'일본',destination:'고베',start:'2027-02-20',end:'2027-02-23',timezone:'Asia/Tokyo'},entries:[{kind:'event',date:'2027-02-20',time:'10:00',name:'테스트 장소',category:'관광',address:'Kobe, Japan',latitude:34.69,longitude:135.19,hours:'10:00–18:00',website:'https://example.com',transport:'도보',duration:'15분'},{kind:'event',date:'2027-02-20',time:'10:00',name:'두 번째 장소',category:'맛집',latitude:34.68,longitude:135.18},{kind:'task',name:'여권',category:'서류'},{kind:'reservation',date:'2027-02-20',name:'테스트 항공편',category:'항공'}]};
- await p.goto('http://127.0.0.1:8765/#trips');await p.locator('#fpImport').click();await p.locator('#fpImportForm textarea').fill(JSON.stringify(sample));await p.locator('#fpImportForm button[type=submit],#fpImportForm button.primary').click();await p.locator('#fpImportConfirm').click();
+ await p.goto('http://127.0.0.1:8765/#trips');await p.locator('#fpLegacy').waitFor();
+ assert.equal(await p.locator('#fpNew,#fpImport,#fpEditLegacy').count(),0);
+ assert.match(await p.locator('#fpPage').innerText(),/ChatGPT에서 대화로 요청/);
+ // Simulate a trip created by the private ChatGPT command queue, not a browser import.
+ const fixture=await p.evaluate(s=>({...initial(),extraTrips:[{...s.trip,id:'chat-fixture-12345',entries:s.entries.map((e,i)=>({...e,id:'chat-fixture-'+i,done:false})),updatedAt:new Date().toISOString()}]}),sample);
+ remote={revision:1,data:fixture};
+ await p.addInitScript(()=>sessionStorage.setItem('footprints-session-key-v1','mock-family-key-for-test-only-12345'));
+ await p.reload();await p.locator('#fpOpen0').waitFor();await p.locator('#fpOpen0').click();
  await p.locator('#fpDailyMap .atlasScene').waitFor({state:'visible'});
  await p.locator('#fpPage .hero.hasPhoto').waitFor({state:'visible'});assert.match(await p.locator('#fpPage .hero').evaluate(e=>getComputedStyle(e).backgroundImage),/covers\/kobe.jpg/);
  assert.equal(await p.locator('#fpDailyMap .atlasDot').count(),2);
@@ -26,20 +33,20 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  await p.locator('.stop').filter({hasText:'테스트 장소'}).locator('button[id^=fpEditRow]').click();assert.equal(await p.locator('#fpEntry [name=coordinates]').inputValue(),'34.7, 135.2');await p.locator('#fpCancel').click();
  await p.locator('#fpNavtask').click();await p.locator('#fpDone0').click();assert.match(await p.locator('#fpPage .packtop').innerText(),/1개 준비 완료/);
  await p.locator('#fpNavreservation').click();assert.match(await p.locator('#fpPage').innerText(),/테스트 항공편/);
- await p.locator('#fpMore').click();await p.locator('#fpSettingsTrips').click();await p.locator('#modal button').filter({hasText:'LA & Las Vegas'}).click();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});assert.match(await p.locator('#legacyTrip #city').innerText(),/Los Angeles|Las Vegas|Joshua Tree|Grand Canyon/);
+ await p.locator('#fpMore').click();assert.equal(await p.locator('#fpSettingsEdit,#fpSettingsDelete').count(),0);await p.locator('#fpSettingsTrips').click();assert.equal(await p.locator('#fpSwitchNew,#fpSwitchImport').count(),0);await p.locator('#modal button').filter({hasText:'LA & Las Vegas'}).click();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});assert.match(await p.locator('#legacyTrip #city').innerText(),/Los Angeles|Las Vegas|Joshua Tree|Grand Canyon/);
  await p.reload();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});
  const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.equal(state.extraTrips.length,1);assert.ok(state.events.length>0);assert.ok(state.extraTrips[0].entries.some(e=>e.name==='여권'&&e.done));assert.deepEqual(errors,[]);
- // The server is mocked; the real family key and private spreadsheet are never accessed.
- p.on('dialog',d=>d.accept());
- await p.locator('#legacyTrip #more').click();await p.locator('#modal [data-a=familySync]').click();
- await p.locator('#syncForm [name=familyKey]').fill('mock-family-key-for-test-only-12345');await p.locator('#syncForm button.primary').click();await p.locator('#syncPush').click();
- await p.waitForFunction(()=>document.querySelector('#syncMessage')?.textContent.includes('동기화 완료'));
- assert.equal(remote.data.extraTrips.length,1);assert.equal(remote.revision,1);
+ // Both the LA and generic trip editing controls remain available.
+ await p.locator('#legacyTrip #more').click();assert.equal(await p.locator('#modal [data-a=fpImport],#modal [data-a=fpLegacyMeta]').count(),0);await p.locator('#modal [data-a=close]').click();
+ await p.locator('#legacyTrip #nav [data-a=pack]').click();await p.locator('#legacyTrip [data-a=packadd]').click();
+ await p.locator('#taskform [name=name]').fill('자동테스트 준비물');await p.locator('#taskform button.primary').click();
+ await p.waitForFunction(()=>document.querySelector('#familySyncStatus')?.textContent.includes('동기화 완료'),{},{timeout:30000});
+ assert.equal(remote.data.extraTrips.length,1);assert.ok(remote.data.tasks.some(x=>x.name==='자동테스트 준비물'));assert.ok(remote.revision>=2);
  const second=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,serviceWorkers:'block'});await second.route('**/*',intercept);const p2=await second.newPage();
  await p2.addInitScript(()=>sessionStorage.setItem('footprints-session-key-v1','mock-family-key-for-test-only-12345'));
  await p2.goto('http://127.0.0.1:8765/#trip/'+remote.data.extraTrips[0].id+'/event');
  await p2.locator('#fpDailyMap .atlasScene').waitFor({state:'visible'});await p2.locator('#fpPage .hero.hasPhoto').waitFor({state:'visible'});assert.match(await p2.locator('#fpPage .hero h1').innerText(),/고베 테스트 여행/);
  const downloaded=await p2.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.ok(downloaded.extraTrips[0].entries.some(e=>e.kind==='task'&&e.done));assert.equal(downloaded.events.length,state.events.length);await second.close();
- console.log('Mobile smoke test passed: import, image rendering, map, metadata edit, pin, checklist, reservation, switch, persistence and mocked two-device family sync');
+ console.log('Mobile smoke test passed: chat-created trip sync, no manual trip controls, LA packing add, images, map, edits and two-device sync');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

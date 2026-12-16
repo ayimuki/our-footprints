@@ -1,7 +1,7 @@
 name: Common trip engine checks
 on:
   push:
-    branches: ['refactor/common-trip-engine']
+    branches: ['refactor/common-trip-engine','feature/chat-only-trip-management']
   workflow_dispatch:
 permissions:
   contents: read
