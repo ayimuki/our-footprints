@@ -56,7 +56,7 @@ function valid(d){
  new Set([...d.events,...d.tasks].map(e=>e.id)).size===d.events.length+d.tasks.length&&d.tasks.every(e=>st(e.group))&&
  d.events.every(e=>(days.includes(e.day)||(e.day===0&&['center','villa'].includes(e.id)))&&Object.hasOwn(categories,e.cat)&&(!e.key||Object.hasOwn(locations,e.key))&&st(e.addr)&&st(e.note,1500)&&st(e.travel)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))
 }
-try{const prev=localStorage.getItem(key);if(prev){const d=JSON.parse(prev);if(!valid(d))throw Error();data=refreshTrip(d)}}catch{blocked=true;saved=false}
+try{const prev=localStorage.getItem(key);if(prev){const d=JSON.parse(prev);if(!valid(d))throw Error();data=d}}catch{blocked=true;saved=false}
 function store(){
  if(blocked)return false;
  try {data.stamp=Date.now();localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
@@ -262,7 +262,7 @@ function planView(){
  return '<div class="dates" aria-label="12월 날짜 선택">'+days.map((x,j)=>'<button data-a="day" data-id="'+x+'" class="date '+(x===d?'active':'')+'" aria-pressed="'+(x===d)+'" aria-label="'+dayLabel(x)+'"><span>'+(x===23?'준비':week[j])+'</span><b>'+x+'</b>'+(bookings().some(y=>y.day===x)?'<i></i>':'')+'</button>').join('')+'</div>'+
  (n?btn('dates',ic('ticket',18)+'게티 예약 '+n+'건 · 날짜 미정 <b>날짜 설정</b>','notice'):'')+
  '<div class="columns"><div class="schedule"><div class="dayHead"><div class="daytitle"><span class="daytag">'+(d===23?'준비':'DAY '+(d-23))+'</span>'+btn('title',esc(dayTitle(d))+ic('edit',17),'titlebutton','','일정 제목 변경')+'</div><div class="group">'+btn('route',ic('route',18)+'동선','outline')+btn('add',ic('plus',18)+'일정 추가','outline add')+'</div></div>'+
- (d>=28?vegasStrip():'')+(d===27?'<div class="traffic">'+ic('bed',18)+'<span>독채 1박 후보 · '+link('https://www.airbnb.com/rooms/1308042656642960410?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','Star Gazing','external')+link('https://www.airbnb.com/rooms/1359864161870063234?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','High View','external')+'</span></div>':'')+(d===31?'<div class="traffic">'+ic('info',17)+'<span>17시부터 스트립 버스 우회 · '+link(rtcURL,'RTC 공지','external')+'</span></div>':'')+msgBox(issues)+driveTools(d)+'<section class="atlasPanel" id="dailyMap" aria-label="하루 지도"></section><div class="timeline">'+ev.map(stopCard).join('')+(ev.length?'':'<div class="empty">아직 일정이 없어요.'+btn('add','첫 일정 추가','soft')+'</div>')+'</div>'+
+ (d>=28?vegasStrip():'')+(d===27&&!byId('night27')?.confirmed?'<div class="traffic">'+ic('bed',18)+'<span>독채 1박 후보 · '+link('https://www.airbnb.com/rooms/1308042656642960410?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','Star Gazing','external')+link('https://www.airbnb.com/rooms/1359864161870063234?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','High View','external')+'</span></div>':'')+(d===31?'<div class="traffic">'+ic('info',17)+'<span>17시부터 스트립 버스 우회 · '+link(rtcURL,'RTC 공지','external')+'</span></div>':'')+msgBox(issues)+driveTools(d)+'<section class="atlasPanel" id="dailyMap" aria-label="하루 지도"></section><div class="timeline">'+ev.map(stopCard).join('')+(ev.length?'':'<div class="empty">아직 일정이 없어요.'+btn('add','첫 일정 추가','soft')+'</div>')+'</div>'+
  (ev.some(e=>e.key==='tour')?'<div class="panel dayextra"><h3>투어 가는 날의 식사</h3><p>새벽에는 전날 준비한 빵과 과일을 챙겨요. 점심과 저녁은 투어에 포함되는지, 몇 시에 호텔로 돌아오는지 예약 전에 확인하세요.</p>'+(atWestin()?'<p>21시 전에 도착하면 호텔에서 저녁을 먹고, 늦으면 휴게소에서 미리 식사해요.</p>'+link(westinURL+'dining/','호텔 식당 안내','external'):'')+'</div><div class="panel dayextra"><h3>투어를 쉬는 날의 식사 제안</h3><p>11:00 베네시안 그랜드 럭스 카페에서 브런치</p>'+mapLink(locations.lux)+'<p>18:00 벨라지오 스낵스에서 피자와 샐러드</p>'+mapLink(locations.snacks)+'</div>':'')+
  '<div class="tip">'+ic('info',18)+'<div>'+esc(met.length&&d===26?'주차와 트램 시간을 고려해 출발하세요. I-405 교통 상황은 출발 전에 확인하세요.':d===26?'예약일이 달라졌다면 해변 산책과 식사 시간도 조정해 보세요.':tips[d-23])+'</div></div></div>'+
  '<aside>'+(d>=28?hotelPanel()+flights()+bookPanel():bookPanel()+hotelPanel()+flights())+progress()+'</aside></div>'
@@ -295,7 +295,7 @@ function render(){
  $('#city').textContent=atDay(activeDay).some(e=>e.key==='tour')&&page==='plan'?'Grand Canyon':activeDay===27&&page==='plan'?'Joshua Tree':vegas?'Las Vegas':'Los Angeles';
  $('.hero').classList.toggle('vegas',vegas);
 
- let nav=[['plan','calendar','여행 일정'],['book','ticket','예약 관리'],['pack','list','준비물']];
+ let nav=[['plan','calendar','여행 일정'],['book','ticket','예약 관리'],['pack','list','준비물'],['journal','edit','여행 기록']];
  $('#nav').innerHTML=nav.map(([a,i,t])=>'<button data-a="'+a+'" '+(page===a?'aria-current="page"':'')+'>'+ic(i,20)+t+(a==='book'&&countPending()?'<span class="dot"></span>':'')+'</button>').join('');
  $('#view').innerHTML=page==='plan'?planView():page==='book'?reservationView():packView();
  $('#alert').innerHTML=saved?'':'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 파일로 백업하세요.</div>';
@@ -322,9 +322,9 @@ mapSheet.oncancel=e=>{e.preventDefault();atlas.close()};
 mapSheet.onclick=e=>{if(e.target===mapSheet){const r=mapSheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)atlas.close()}};
 function returnLeg(e){
  if(!e||noMap(e)||['lax','ke6','las'].includes(e.key))return null;
- const stay=e.day>=28?data.vegas:data.hotel;
- if(!stay.addr||e.addr===stay.addr)return null;
- return segment(e,{...stay,day:e.day,from:'',key:e.day>=28?'lvhotel':'hotel'})
+ const stay=e.day>=28?data.vegas:e.day===27?byId('night27'):data.hotel;
+ if(!stay?.addr||e.addr===stay.addr)return null;
+ return segment(e,{...stay,day:e.day,from:'',key:e.day>=28?'lvhotel':e.day===27?'cabin':'hotel'})
 }
 function bcdInfo(e){
  if(e.key!=='bcd'||custom(e))return '';
@@ -360,7 +360,7 @@ function datesDialog(){
  function preview(){$('#previewWarnings').innerHTML=msgBox(clash(...trial()))}
  form.onchange=preview;preview();
  form.onsubmit=ev=>{ev.preventDefault();const t=trial();let focus=t.find((e,i)=>e.day&&e.day!==bs[i].day)||t.find(e=>e.day);
- bs.forEach((e,i)=>e.day=t[i].day);data.lunch=form.elements.lunch.checked;syncLunch();closeModal();store();if(focus)navTo('plan',focus.day);else render();toast('게티 날짜를 반영했어요.')}
+ bs.forEach((e,i)=>e.day=t[i].day);data.lunch=form.elements.lunch.checked;syncLunch();closeModal();store();if(focus)navTo('plan',focus.day);else render();toast(saved?'게티 날짜를 반영했어요.':'저장하지 못했어요. 백업을 내려받으세요.')}
 }
 const field=(name,title,value='',max=120,req=true)=>'<label>'+title+'<input type="text" autocomplete="off" maxlength="'+max+'" name="'+name+'" value="'+esc(value)+'" '+(req?'required pattern=".*\\S.*"':'')+'></label>';
 const actions=(label,del='',id='')=>'<div class="formActions">'+(del?btn(del,ic('trash')+'삭제','danger',id):'')+'<button class="primary">'+label+'</button></div>';
@@ -416,7 +416,7 @@ function settings(){
  $('#file').onchange=async ev=>{
   const file=ev.target.files[0];if(!file)return;
   try{if(file.size>1500000)throw Error();
-   const candidate=JSON.parse(await file.text());if(!valid(candidate))throw Error();refreshTrip(candidate);
+   const candidate=JSON.parse(await file.text());if(!valid(candidate))throw Error();
    show('백업을 불러올까요?','<p>현재 일정과 준비물이 선택한 파일의 내용으로 바뀝니다. 일정 '+candidate.events.length+'개, 준비물 '+candidate.tasks.length+'개를 불러옵니다.</p><div class="formActions">'+btn('more','취소','outline')+'<button id="apply" class="primary">불러오기</button></div>');
    $('#apply').onclick=()=>{undo=structuredClone(data);blocked=false;data=candidate;closeModal();record('백업을 불러왔어요.',true)}
   }catch{$('#fileNotice').innerHTML='<p class="warn">이 여행의 올바른 JSON 백업 파일을 선택하세요.</p>'}
@@ -426,6 +426,7 @@ function info(){
  show('운영시간과 자료 출처','<p class="meta">2026년 12월 12–13일 확인 · 미 서부 현지 시각(PST)</p><h3>일정과 예약</h3><p>항공편과 여행 날짜, LA 숙소와 12/26 게티 두 곳의 예약은 전달해 주신 정보예요. 항공 시각은 e티켓을 확인하세요. 라스베이거스 호텔, 투어, 공연은 예약 후 직접 완료로 표시할 수 있어요. 나머지 일정은 편집 가능한 제안이며 실제 예약은 진행하지 않았어요.</p><h3>하루 지도</h3><p>핀 번호는 일정 순서이고 점선은 방문 순서를 이은 선이에요. 가까운 번호는 겹치지 않게 옮기고 실제 위치에 가는 선을 연결했어요. 실내 매장은 건물 단위로 표시될 수 있어요. 배경은 OpenStreetMap이며 연결이 안 될 때 기본 약도로 표시해요. 12/27 자동차 길찾기는 주차장이나 진입 기준 주소, 도보 길찾기는 방문 장소를 이용해요. 주차장 핀은 대략적인 위치예요. 실제 입구 표지를 따라가세요.</p><h3>운영시간과 이동</h3><p>장소 이름을 누르면 운영시간과 확인한 링크가 표시돼요. 연말 특별 운영이 따로 표시되지 않은 경우 평소 기준이에요. 12월 24·25·31일에는 당일 재확인하세요.</p><p>게티 두 곳 사이 직행 20–45분은 공식 안내예요. 나머지는 여유를 둔 계획용 추정치로 실시간 교통이 반영되지 않아요. 동선에서 일부 구간의 기본 소요시간과 Google 지도 길찾기를 열 수 있어요.</p><div class="rowlinks">'+link(parkURL,'게티 차량 이동','external')+link('https://www.rome2rio.com/s/Los-Angeles-Airport-LAX/Glendale-CA-USA','공항 이동','external')+link(getty+'center/parking-and-transportation/','I-405 교통 안내','external')+link('https://www.rome2rio.com/s/Glendale-Los-Angeles-County-CA-USA/Las-Vegas','글렌데일–라스베이거스','external')+'</div><p class="meta">표지와 장소 이미지는 AI로 만든 여행 일러스트 이미지예요. 실제 모습과 다를 수 있어요.</p>')
 }
 document.addEventListener('click',ev=>{
+ if(ev.target.closest('[data-map-link]'))rememberMapDay();
  const target=ev.target.closest('[data-a]');if(!target)return;
  ev.preventDefault();const {a,id}=target.dataset;
  if($('.dates'))sessionScroll=$('.dates').scrollLeft;
@@ -434,7 +435,7 @@ document.addEventListener('click',ev=>{
  case 'plan':case 'book':case 'pack':if(md.open)closeModal();navTo(a);window.scrollTo(0,0);break;
  case 'day':activeDay=+id;render();revealDate();break;
  case 'title':show('하루 제목 바꾸기','<form id="titleform">'+field('name',dayLabel(activeDay),dayTitle(activeDay),45)+actions('저장')+'</form>');$('#titleform').onsubmit=event=>{event.preventDefault();data.titles[activeDay-23]=new FormData(event.target).get('name').trim();closeModal();record('제목을 바꿨어요.')};break;
- case 'garages':openGarages(item);break;
+ case 'garages':openGarages(null);break;
  case 'garage':openGarages(item);break;
  case 'sales':salesDialog();break;
  case 'griffMode':data.skipGriff=!data.skipGriff;record(data.skipGriff?'그리피스를 빼고 동선을 바꿨어요.':'그리피스를 다시 넣었어요.');break;
@@ -452,6 +453,7 @@ document.addEventListener('click',ev=>{
  case 'hotel':editHotel();break;
  case 'defaultHotel':$('#hotelform').elements.name.value=hotelName;$('#hotelform').elements.addr.value=hotelAddress;break;
  case 'more':settings();break;
+ case 'journal':openJournal();break;
  case 'save':record('이 브라우저에 저장했어요.');break;
  case 'info':info();break;
  case 'backup':{let l=document.createElement('a');l.download='Tripnote-LA-2026.json';l.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));l.click();setTimeout(()=>URL.revokeObjectURL(l.href),8000);break}

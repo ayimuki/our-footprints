@@ -239,7 +239,7 @@ const atlas=(()=>{
     focus.innerHTML=intro+ctrl('open',ic('pin',16)+(p.xy?'위치 보기':'핀 지정'),p.name+' 위치 보기','soft');
     return
    }
-   const allowFix=!mode&&!!p.q&&(!p.xy||!!data.mapPins?.[normalize(p.q)]);
+   const allowFix=!mode&&!!p.q;
    const pick=allowFix?'<details class="atlasPick" '+(!p.xy?'open':'')+'><summary>핀 위치 지정</summary><p>지도를 움직여 가운데 십자 표시를 목적지에 맞추거나 위도와 경도를 입력하세요.</p><div><input aria-label="위도와 경도" placeholder="34.05, -118.24" inputmode="text">'+ctrl('savepin','위치 저장','핀 위치 저장','soft')+'</div></details>':'';
    const destination=mode?points.at(-1).q:p.q;
    focus.innerHTML=intro+(p.note?'<div class="atlasNote">'+esc(p.note)+'</div>':'')+
@@ -248,7 +248,7 @@ const atlas=(()=>{
     (way&&!mode?rawLink(way,ic('route',16)+'길찾기','outline'):'')+
     '</div>'+
     '<div class="atlasCopy">'+ctrl('address',mode?'도착지 복사':'주소 복사',mode?'도착지 복사':'주소 복사','')+
-    ctrl('url','링크 복사','지도 링크 복사','')+rawLink(href,'새 창 열기','textAct')+'</div>'+
+    ctrl('url','링크 복사','지도 링크 복사','')+'<a class="textAct" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">새 창 열기</a>'+'</div>'+
     '<div class="atlasFeedback" role="status"></div><textarea rows="2" hidden readonly aria-label="직접 복사할 내용"></textarea>'+pick;
    const editor=qr(focus,'details');
    scene.classList.toggle('picking',!!editor?.open);
