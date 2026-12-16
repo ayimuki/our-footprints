@@ -7,6 +7,8 @@ let secret='',base=null,busy=false,remote=null,timer=null,paused=false,epoch=0,s
 try{secret=sessionStorage.getItem(SESSION)||'';const m=JSON.parse(localStorage.getItem(META)||'null');if(m&&Number.isSafeInteger(m.revision)&&valid(m.data))base=m}catch{}
 const same=(a,b)=>JSON.stringify({...a,stamp:0})===JSON.stringify({...b,stamp:0});
 const dirty=()=>!base||!same(data,base.data);
+const pristine=()=>!blocked&&!base&&same(data,initial());
+const summary=d=>d.events.length+'개 일정 · 준비물 '+d.tasks.filter(t=>t.done).length+'/'+d.tasks.length+' 완료';
 const setStatus=s=>{status=s;const el=$('#familySyncStatus');if(el)el.textContent='가족 동기화: '+s;const el2=$('#syncMessage');if(el2)el2.textContent=s};
 function persistBase(revision,snapshot){base={revision,data:structuredClone(snapshot)};try{localStorage.setItem(META,JSON.stringify(base));return true}catch{setStatus('동기화 기준 저장 실패 · 백업 필요');return false}}
 function download(snapshot,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
@@ -36,7 +38,7 @@ function installRemote(r){
  try{localStorage.setItem(key,JSON.stringify(r.data))}catch{setStatus('로컬 저장 실패 · 원격본 적용하지 않음');return false}
  data=structuredClone(r.data);saved=true;blocked=false;undo=null;
  try{localStorage.setItem(META+'-previous',JSON.stringify(old))}catch{}
- persistBase(r.revision,data);remote=null;paused=false;render();setStatus('동기화 완료 · v'+r.revision);return true
+ persistBase(r.revision,data);remote=null;paused=false;render();setStatus('동기화 완료 · v'+r.revision+' · '+summary(data));return true
 }
 async function sync(){
  if(!secret||busy||paused||blocked||!navigator.onLine)return;
@@ -47,6 +49,7 @@ async function sync(){
   remote=r;
   if(!base){
    if(r.data&&same(data,r.data)){persistBase(r.revision,data);remote=null;setStatus('동기화 완료 · v'+r.revision)}
+   else if(r.data&&pristine()){installRemote(r)}
    else{paused=true;setStatus(r.data?'최초 연결 · 기록 선택 필요':'최초 연결 · 업로드 승인 필요')}
    return
   }
@@ -66,12 +69,13 @@ async function inspect(){
  if(busy||!secret)return;busy=true;const run=epoch;
  try{setStatus('서버 확인 중…');const r=await api('load');if(run!==epoch)return;remote=r;
  if(r.data&&same(data,r.data)){persistBase(r.revision,data);remote=null;paused=false;setStatus('동기화 완료 · v'+r.revision)}
+ else if(r.data&&!blocked&&(pristine()||(base&&!dirty()))){installRemote(r)}
  else if(base&&r.revision===base.revision){paused=false;setStatus('연결됨 · 변경사항 확인 대기')}
  else{paused=true;setStatus(r.data?'서버와 기기 기록 선택 필요':'서버가 비어 있음 · 최초 업로드 필요')}
  }catch(e){if(run===epoch)failure(e)}finally{busy=false;if($('#syncForm'))open()}
 }
 function open(){
- show('가족 동기화','<p class="meta">Google 스프레드시트는 비공개입니다. 가족 키는 이 탭에서만 유지하며 주소나 GitHub에 저장하지 않습니다.</p><p id="syncMessage" role="status">'+esc(status)+'</p><form id="syncForm"><label>가족 전용 비밀번호<input type="password" name="familyKey" minlength="24" autocomplete="off" placeholder="'+(secret?'연결 중 · 변경 시 입력':'가족 키 입력')+'"></label><button class="primary wide">연결 / 서버 확인</button></form><div class="settings"><button id="syncCheck" type="button" class="outline">서버 기록 확인</button><button id="syncLocalBackup" type="button" class="outline">이 기기 기록 백업</button><button id="syncDisconnect" type="button" class="outline">연결 해제</button></div>'+(remote&&paused?'<section class="line"><b>기록 선택</b><p>서버 버전 '+remote.revision+' · '+(remote.data?'저장된 여행 기록 있음':'저장된 기록 없음')+'</p><p>자동 덮어쓰기는 하지 않습니다. 필요한 경우 양쪽 백업을 먼저 저장하세요.</p><button id="syncPush" type="button" class="primary wide">이 기기 기록을 서버에 저장</button>'+(remote.data?'<button id="syncRemoteBackup" type="button" class="outline wide">서버 기록 백업</button><button id="syncPull" type="button" class="outline wide">서버 기록을 이 기기에 적용</button>':'')+'</section>':''));
+ show('가족 동기화','<p class="meta">Google 스프레드시트는 비공개입니다. 가족 키는 이 탭에서만 유지하며 주소나 GitHub에 저장하지 않습니다.</p><p id="syncMessage" role="status">'+esc(status)+'</p><form id="syncForm"><label>가족 전용 비밀번호<input type="password" name="familyKey" minlength="24" autocomplete="off" placeholder="'+(secret?'연결 중 · 변경 시 입력':'가족 키 입력')+'"></label><button class="primary wide">연결 / 서버 확인</button></form><div class="settings"><button id="syncCheck" type="button" class="outline">서버 기록 확인</button><button id="syncLocalBackup" type="button" class="outline">이 기기 기록 백업</button><button id="syncDisconnect" type="button" class="outline">연결 해제</button></div>'+(remote&&paused?'<section class="line"><b>기록 선택</b><p>서버 버전 '+remote.revision+' · '+(remote.data?esc(summary(remote.data)):'저장된 기록 없음')+'</p><p>이 기기: '+esc(summary(data))+'</p><p>기존 수정 기록은 자동으로 덮어쓰지 않습니다.</p>'+(remote.data?'<button id="syncPull" type="button" class="primary wide">서버 기록을 이 기기에 적용</button><button id="syncRemoteBackup" type="button" class="outline wide">서버 기록 백업</button>':'')+'<button id="syncPush" type="button" class="outline wide">이 기기 기록을 서버에 저장</button>'+'</section>':''));
  $('#syncForm').onsubmit=e=>{e.preventDefault();if(busy)return;const val=new FormData(e.target).get('familyKey').trim();if(val){secret=val;epoch++;try{sessionStorage.setItem(SESSION,secret)}catch{}}if(!secret){setStatus('비밀번호를 입력하세요');return}inspect()};
  $('#syncCheck').onclick=()=>{if(secret)inspect();else setStatus('비밀번호를 입력하세요')};
  $('#syncLocalBackup').onclick=()=>download(data,'Our-Footprints-local.json');
