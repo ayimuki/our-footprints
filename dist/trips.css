@@ -7,3 +7,6 @@
 .fpCover.hasPhoto>span{position:relative;z-index:2}.fpThumb.hasPhoto>svg,.fpThumb.hasPhoto>span{display:none}.fpCredit{z-index:4!important;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:9px}.fpThumb .fpCredit{max-width:100%;font-size:7px;right:0;bottom:0;border-radius:4px 0 0 0}
 
 .fpLocalClock{position:absolute;bottom:23px;right:26px;padding:7px 14px;border-radius:30px;background:#17213475;backdrop-filter:blur(10px);border:1px solid #ffffff40;font-size:.875rem;font-variant-numeric:tabular-nums;z-index:2}@media(max-width:740px){.fpLocalClock{bottom:14px;right:14px}}#fpDailyMap{margin-bottom:20px}
+
+/* Keep actual overflow buttons above hero and card links. */
+#fpPage>header,#legacyTrip>header{position:relative;z-index:25}#fpPage .bar>.group{position:relative;z-index:2}#fpPage .bar .brand{position:relative;z-index:2}#fpPage .hero{z-index:0}#fpPage .bar #fpMore{flex:none;min-width:40px}

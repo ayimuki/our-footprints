@@ -16,6 +16,7 @@ jobs:
           for f in dist/*.js; do node --check "$f" || exit 1; done
           node tests/trip-import.test.cjs
           node tests/common-model.test.cjs
+          node tests/projection.test.cjs
       - name: Install isolated browser test tooling
         run: |
           npm install --no-save --no-package-lock playwright
