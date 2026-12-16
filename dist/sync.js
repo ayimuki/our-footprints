@@ -8,7 +8,7 @@ const DEVICE='footprints-device-key-v1';
  function forgetKey(){try{localStorage.removeItem(DEVICE)}catch{}try{sessionStorage.removeItem(SESSION)}catch{}}
  function rememberKey(){if(!secret)return;try{localStorage.setItem(DEVICE,secret);sessionStorage.removeItem(SESSION)}catch{}}
  try{secret=localStorage.getItem(DEVICE)||sessionStorage.getItem(SESSION)||''}catch{try{secret=sessionStorage.getItem(SESSION)||''}catch{}}
- try{const m=JSON.parse(localStorage.getItem(META)||'null');if(m&&Number.isSafeInteger(m.revision)&&valid(m.data))base=m}catch{}
+ try{const m=JSON.parse(localStorage.getItem(META)||'null');if(m&&Number.isSafeInteger(m.revision)&&valid(m.data))base={...m,data:updateLaVegasBookings(m.data)}}catch{}
 const same=(a,b)=>JSON.stringify({...a,stamp:0})===JSON.stringify({...b,stamp:0});
 const dirty=()=>!base||!same(data,base.data);
 const pristine=()=>!blocked&&!base&&same(data,initial());
@@ -26,6 +26,7 @@ async function api(action,extra={}){
   if(!Number.isSafeInteger(r.revision)||r.revision<0)throw Error('INVALID_REVISION');
   if(action==='load'&&r.data!==null&&!valid(r.data))throw Error('INVALID_REMOTE_DATA');
   if(action==='load'&&((r.revision===0)!==(r.data===null)))throw Error('INVALID_REMOTE_STATE');
+  if(action==='load'&&r.data)updateLaVegasBookings(r.data);
   return r;
  }finally{clearTimeout(timeout)}
 }

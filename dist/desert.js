@@ -16,7 +16,51 @@ tips[4]='정오 전후 LA 출발이 목표예요. 일몰은 16:42경, 달이 뜨
 tips[5]='10:30 출발 목표 · 주유와 휴식을 포함해 약 5시간 반~6시간을 잡았어요. 지연되면 산책을 줄여 18시 반납을 우선하세요.';
 tips[6]='오늘 밤 23시부터 픽업 가능성이 있어요. 쇼핑을 일찍 마치고 숙소에서 충분히 쉬세요.';
 tips[7]='라스베이거스 기준 일정이에요. 애리조나는 1시간 빨라요. 투어사가 안내하는 집결 시각과 장소를 따르세요.';
-function initial(){return vegasFinalPlan(desertPlan(priorTrip()))}
+function initial(){
+ const d=vegasFinalPlan(desertPlan(priorTrip()));
+ return updateLaVegasBookings(d);
+}
+function updateLaVegasBookings(d){
+ applyBookedCanyonTour(d);
+ applyConfirmedVegasPlan(d);
+ refreshSphereBooking(d);
+ return d;
+}
+function refreshSphereBooking(d){
+ if(d.sphereBookingRev>=1)return;
+ const shows=d.events.filter(e=>e.key==='sphere'&&['sphere31','v35'].includes(e.id));
+ const booked=shows.find(e=>e.bookingDetails)||shows.find(e=>e.id==='sphere31')||shows[0];
+ if(booked&&booked.day===31&&booked.time==='11:00'&&!booked.bookingDetails){
+  Object.assign(booked,{time:'14:00',confirmed:true,bookingDetails:booked.bookingDetails||'좌석은 입장권 확인',
+   note:'13:15 입장 시작 · 약 75분. 공연 후 웨스틴으로 돌아가 짐을 찾아요.'});
+ }
+ if(booked?.day===31&&booked.time==='14:00'&&booked.confirmed){
+  const old=shows.find(e=>e!==booked&&!e.manual&&(
+   (e.day===31&&e.time==='11:00')||(e.day===30&&e.time==='13:00')));
+  if(old){
+   booked.done=booked.done||old.done;
+   d.events=d.events.filter(e=>e!==old);
+   for(const e of d.events)if(e.from===old.id)e.from=booked.id;
+  }
+ }
+ d.sphereBookingRev=1;
+}
+function applyBookedCanyonTour(d){
+ if(d.canyonBookingRev>=2)return;
+ const e=d.events.find(x=>x.id==='v32'&&x.key==='tour'&&x.day===30);
+ if(e){
+  e.confirmed=true;
+  if(!e.manual){
+   e.name='그랜드캐니언 VIP 당일투어';
+   e.note='3명 예약 완료 · 그랜드캐니언, 로워 앤텔로프 캐년, 홀슈밴드, 파웰호수, 별구경. 픽업 날짜·시각·장소는 마이리얼트립 바우처 확인.';
+  }
+ }
+ d.canyonBookingRev=2;
+ let booked=d.tasks.find(t=>t.id==='book-tour');
+ if(booked){booked.name='12/30 그랜드캐니언 VIP 투어 3인 예약 완료 · MyRealTrip 3753950';booked.done=true}
+ else d.tasks.push({id:'book-tour',group:'미리 예약할 일정',name:'12/30 그랜드캐니언 VIP 투어 3인 예약 완료 · MyRealTrip 3753950',done:true});
+ if(!d.tasks.some(t=>t.id==='tour-voucher'))d.tasks.push({id:'tour-voucher',group:'미리 확인할 일정',name:'투어 바우처에서 웨스틴 픽업 시각·최종 코스·현지 추가 비용 확인',done:false});
+}
 function desertPlan(d){
  if(d.desertRev>=3)return d;
  const old=priorTrip();d.desertRev=3;
@@ -109,3 +153,70 @@ function desertPlan(d){
  return d
 }
 place('inoutH','인앤아웃 할리우드','food',locations.inout.photo,'In-N-Out Burger, 7009 W Sunset Blvd, Hollywood, CA','연말 영업과 대기 확인','https://www.in-n-out.com/locations');
+
+place('bellagioNoodles','벨라지오 Noodles','food',-1,'Noodles, Bellagio, 3600 S Las Vegas Blvd, Las Vegas, NV','월요일 통상 11:00–23:00 · 연말 운영과 대기 확인','https://bellagio.mgmresorts.com/en/restaurants/noodles.html');
+place('northShake','쉐이크쉑 · 노스 프리미엄 아울렛','food',-1,'Shake Shack, Las Vegas North Premium Outlets, 875 S Grand Central Pkwy, Las Vegas, NV','아울렛 안 매장 · 연말 영업시간 확인','https://shakeshack.com/location/las-vegas-north-premium-outlets-nv');
+place('hotJuicy','Hot N Juicy Crawfish · 미라클 마일','food',-1,'Hot N Juicy Crawfish, 3663 S Las Vegas Blvd Suite 590, Las Vegas, NV','매장 연말 영업시간 확인 · 해산물 보일과 맵기 선택','https://www.miraclemileshopslv.com/dine-drink/hot_and_juicy_crawfish/');
+locations.mms.addr='M&M’s 임시 매장 · Showcase Mall 인근, 3785 S Las Vegas Blvd, Las Vegas, NV';
+locations.mms.hours='본점 공사 중 · 인근 임시 매장 이용 · 정확한 입구와 영업시간은 현장 확인';
+locations.coke.hours='연말 영업시간은 방문 전 매장 안내 확인';
+locations.coke.site='https://www.coca-colastore.com/stores/las-vegas';
+locations.show.hours='12/28 21:00 회차 · 공연 약 90분 · 20:20 극장 도착 목표';
+locations.sphere.hours='12/31 14:00 회차 · 13:15 입장 시작 · 약 75분';
+tips[5]='SIXT 반납과 웨스틴 체크인 후 벨라지오에서 저녁과 공연을 한 번에 해결해요.';
+tips[6]='쇼핑과 이른 저녁을 마친 뒤 웨스틴에서 쉬어요. 투어 픽업 날짜와 시간은 바우처를 따르세요.';
+tips[8]='스피어 상영 후 웨스틴에서 짐을 찾고 16:15 공항 출발을 목표로 해요. 교통과 수하물 접수 시각은 당일 확인하세요.';
+
+function applyConfirmedVegasPlan(d){
+ if(d.confirmedVegasRev>=1)return;
+
+ function stop(id,key,day,time,from,travel,note,extra={}){
+  let event=d.events.find(item=>item.id===id)??d.events.find(item=>item.key===key&&item.day>=28&&item.day<=31&&['show','sphere','mms','coke','tour'].includes(key));
+  const {name,addr,cat}=locations[key];
+  const fields={key,day,time,from,travel,note,name,addr,cat,...extra};
+  if(event)Object.assign(event,fields);
+  else{
+   event={id,done:false,...fields};
+   d.events.push(event);
+  }
+  return event;
+ }
+ function task(id,name,done){
+  const item=d.tasks.find(item=>item.id===id);
+  if(item)Object.assign(item,{name,done});
+  else d.tasks.push({id,name,done,group:'미리 예약할 일정'});
+ }
+
+ const oBooked=d.events.some(e=>e.key==='show'&&e.day===28&&e.time==='21:00'&&e.confirmed);
+ d.events=d.events.filter(e=>e.day<28||!['ellis','ka'].includes(e.key));
+ stop('v31','bellagioNoodles',28,'19:30','v30','택시 15–30분','벨라지오 안에서 국수나 볶음밥을 가족끼리 나눠 먹어요. 대기가 길면 같은 호텔의 Snacks에서 간단히 먹고 극장으로 이동하세요.');
+ stop('v38','show',28,'21:00','v31','호텔 안 도보','20:20까지 극장 도착 목표. 체력이 남고 운영 중이면 공연 후 벨라지오 분수 구경.',{confirmed:oBooked});
+
+ const outlet=d.events.find(e=>e.id==='v34');
+ if(outlet)outlet.note='아울렛 쇼핑 후 매장 안에서 점심. 14:30쯤 출발해 웨스틴에 쇼핑백을 두고 스트립으로 이동해요.';
+ stop('outletLunch29','northShake',29,'12:30','v34','아울렛 안 도보','버거, 감자튀김, 셰이크로 간단히 점심을 먹어요.');
+ stop('lunch30','lvback',29,'15:00','outletLunch29','택시 20–40분','웨스틴에 쇼핑백을 두고 잠깐 쉬었다 출발해요.',{name:'웨스틴에 쇼핑백 두기',addr:d.vegas.addr||westinAddr});
+ const mms=stop('mms31','mms',29,'16:00','lunch30','택시 15–25분','Showcase Mall 인근 임시 매장. 기존 본점에서 몇 문 떨어진 곳이라 현장 안내를 확인하세요.');
+ const coke=stop('coke31','coke',29,'16:30',mms.id,'도보 3–10분','코카콜라 굿즈 구경. 원하면 2층에서 음료를 시음해 보세요.');
+ const dinner=stop('juicy29','hotJuicy',29,'17:15',coke.id,'도보 10–20분 또는 택시','새우·게·감자·옥수수를 나눠 먹고, 아이는 순한 맛이나 갈릭 버터로 주문해요. 픽업이 밤으로 잡히면 식사 후 곧바로 호텔로.');
+ stop('v37','lvback',29,'18:45',dinner.id,'택시 10–20분','간식과 물을 챙긴 뒤 휴식. 바우처에 적힌 라스베이거스 현지 픽업 날짜·시각·장소를 확인하세요.',{name:'웨스틴 복귀와 투어 준비',addr:d.vegas.addr||westinAddr});
+
+ const tour=d.events.find(e=>e.id==='v32')??d.events.find(e=>e.key==='tour');
+ stop(tour?.id||'v32','tour',30,(tour?.pickupTimeKnown??tour?.manual)?tour.time:'00:00','base','','3명 예약 완료 · 마이리얼트립 상품 3753950. 그랜드캐니언, 로워 앤텔로프 캐년, 홀슈밴드, 파웰호수, 별구경. 웨스틴 픽업 날짜·시각·집결 장소와 복귀 시각은 바우처 확인.',{confirmed:true,bookingDetails:'3명 · 마이리얼트립 상품 3753950'});
+ const back=d.events.find(e=>e.id==='back30');
+ if(back)back.note='호텔 복귀 시각은 예시예요. 확정된 시간은 바우처와 가이드 안내를 따르세요. 복귀 후 휴식.';
+
+ stop('v39','lvout',31,'10:30','base','','체크아웃 후 웨스틴에 짐을 맡겨요. 호텔에서 택시로 베네시안으로 이동.');
+ const lunch=stop('venetianLunch31','lux',31,'11:45','v39','택시 10–20분','베네시안 그랜드 럭스 카페에서 점심. 식사 후 13:15까지 스피어에 도착하도록 이동해요.');
+ const sphere=stop('sphere31','sphere',31,'14:00',lunch.id,'베네시안 연결 통로 또는 택시','13:15 입장 시작 · 약 75분. 공연 후 웨스틴으로 돌아가 짐을 찾아요.',{confirmed:true,bookingDetails:d.events.find(e=>e.key==='sphere'&&e.bookingDetails)?.bookingDetails||'좌석은 입장권 확인'});
+ stop('v42','bags',31,'16:15',sphere.id,'웨스틴 경유 후 공항 택시','15:15경 상영 종료 후 웨스틴으로 복귀해 짐을 찾아요. 16:15 전후 공항으로 출발하고, 연말 교통에 따라 앞당겨요.');
+ stop('v43','las',31,'17:15','v42','','해리 리드 공항 T3 도착 목표. 항공사 수하물 접수 시작과 실제 출발 시각은 e티켓을 확인하세요.');
+
+ Object.assign(d.titles,{5:'라스베이거스 도착과 O쇼',6:'아울렛·M&M’s·코카콜라',7:'그랜드캐니언 VIP 당일투어',8:'스피어 14:00과 귀국'});
+ task('book-tour','12/30 그랜드캐니언 VIP 당일투어 · 3명 예약 완료 · 마이리얼트립 3753950',true);
+ task('book-sphere','12/31 스피어 14:00 · 예약 완료',true);
+ task('book-o','12/28 O쇼 21:00 · 티켓 확인',oBooked);
+ const reminder=d.tasks.find(t=>t.id==='c3-3');
+ if(reminder)reminder.name='12/28 O쇼 입장권과 12/31 스피어 티켓 저장';
+ d.confirmedVegasRev=1;
+}

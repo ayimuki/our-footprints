@@ -57,7 +57,7 @@ place('lvback','숙소 복귀','bed',22,westinAddr,'벨라지오에서 동쪽으
 place('lvrest','호텔에서 휴식','bed',27,westinAddr,'레이트 체크아웃 승인 여부에 따라 객실 또는 로비 이용',westinURL+'overview/');
 place('bags','짐 수령 후 공항 출발','car',27,westinAddr,'12/31 17시부터 스트립 일대 버스 우회 · 택시 경로는 당일 확인',rtcURL,'RTC 연말 교통 공지');
 place('lux','그랜드 럭스 카페','food',15,'Grand Lux Cafe, The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','베네시안 지점 · 24시간',ven+'dining/restaurants/grand-lux-cafe-venetian.html');
-place('tour','캐니언 가족 투어','pin',24,westinAddr,'지도는 숙소 기준 · 집결지와 픽업 시각은 업체 안내 우선','https://www.nps.gov/grca/planyourvisit/winter-visits.htm','그랜드 캐니언 겨울 안내');
+place('tour','그랜드캐니언 VIP 당일투어','pin',24,westinAddr,'웨스틴 픽업 · 바우처의 집결 시각과 장소 우선','https://experiences.myrealtrip.com/products/3753950','마이리얼트립 투어 상품');
 place('gondola','베네시안 실내 운하','pin',23,'Gondola Rides at The Venetian, 3355 S Las Vegas Blvd, Las Vegas, NV','실내 곤돌라 일–목 10:00–22:00 · 금·토 10:00–23:00',ven+'resort/attractions/gondola-rides.html');
 place('sphere','스피어 · 오즈의 마법사','pin',28,'Sphere, 255 Sands Ave, Las Vegas, NV','12/31 11:00 회차 후보 · 문은 10:15 개방 · 약 75분','https://www.thesphere.com/shows/wizard-of-oz-experience');
 place('ka','KÀ · MGM 그랜드','star',28,'KÀ Theatre, MGM Grand, 3799 S Las Vegas Blvd, Las Vegas, NV 89109','12/28 20:30 회차 후보 · 공연 약 90분 · 도착 지연 시 관람이 빠듯해요.','https://mgmgrand.mgmresorts.com/en/entertainment/ka-cirque-du-soleil-show.html');
@@ -212,7 +212,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);vegasFinalPlan(d);
+ holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);vegasFinalPlan(d);applyBookedCanyonTour(d);applyConfirmedVegasPlan(d);refreshSphereBooking(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');
@@ -430,8 +430,28 @@ function brunchPlan(d){
  return d
 }
 
+function applyVegasShowDecision(d){
+ if(d.lvShowsDecisionRev>=1)return;
+ d.lvShowsDecisionRev=1;
+ let o=d.events.find(e=>e.day===28&&e.key==='ka'&&!e.done&&!e.confirmed&&!e.manual)
+  ||d.events.find(e=>e.id==='v38'&&e.day===28&&!e.done&&!e.confirmed&&!e.manual);
+ if(o)Object.assign(o,{day:28,time:'21:00',key:'show',name:locations.show.name,addr:locations.show.addr,cat:locations.show.cat,from:'v31',travel:'택시와 대기 15–30분',note:'관람 계획 · 12/28 21:00 O쇼. SIXT 반납과 웨스틴 체크인 후 벨라지오로 이동해요. 20:30까지 극장 도착 목표. 아직 예매 전이니 가족 3석과 좌석을 확인하세요.'});
+ d.events=d.events.filter(e=>!(e!==o&&e.day===28&&e.key==='ka'&&!e.done&&!e.confirmed&&!e.manual));
+ const dinner=d.events.find(e=>e.id==='v31');if(dinner&&!dinner.done&&!dinner.confirmed&&!dinner.manual)Object.assign(dinner,{time:'19:15',name:'엘리스 아일랜드 BBQ 포장 저녁',note:'웨스틴 체크인 후 간단히 저녁을 먹어요. 공연장까지 택시로 이동하고 20:30까지 O 극장 도착 목표. 주문이 늦어지면 호텔 근처에서 간단히 먹어요.'});
+ const outlet=d.events.find(e=>e.id==='v34');if(outlet&&!outlet.done&&!outlet.confirmed&&!outlet.manual)Object.assign(outlet,{day:29,time:'10:00',note:'노스 프리미엄 아울렛 쇼핑. 12/29 운영 예정 10:00–21:00 · 계획상 15:30쯤 호텔로 돌아와 쉬고 저녁을 일찍 먹어요. 12/30 투어 픽업에 대비해 19시 전후로 잠을 자세요.'});
+ const sphere=d.events.find(e=>e.key==='sphere');if(sphere&&sphere.day===31&&!sphere.done&&!sphere.confirmed&&!sphere.manual)Object.assign(sphere,{time:'11:00',note:'관람 계획 · 12/31 11:00 The Wizard of Oz at Sphere. 문은 10:15에 열리고 상영은 약 75분이에요. 호텔 체크아웃 후 짐을 맡기고 10:15까지 도착하세요. 아직 예매 전이라 좌석과 잔여석을 확인하세요.'});
+ const bags=d.events.find(e=>e.id==='v42');if(bags&&!bags.done&&!bags.confirmed&&!bags.manual)Object.assign(bags,{time:'17:00',note:'웨스틴에서 짐을 찾아 택시로 공항 T3로 이동해요. 연말 교통에 대비해 17시 전후 스트립 출발을 목표로 하고, 당일 도로 통제와 항공사 체크인 시작 시각을 확인하세요.'});
+ const airport=d.events.find(e=>e.id==='v43');if(airport&&!airport.done&&!airport.confirmed&&!airport.manual)Object.assign(airport,{time:'18:00',note:'국제선 KE006 탑승 전 여유를 둔 공항 도착 목표예요. 체크인 가능 시각과 실제 출발 시각은 e티켓과 항공사 안내를 따르세요.'});
+ if(d.titles[5]==='사막에서 라스베이거스로')d.titles[5]='라스베이거스 이동·O쇼';
+ if(['그랜드캐니언과 앤텔로프','노스 아울렛과 KÀ'].includes(d.titles[7]))d.titles[7]='그랜드캐니언 VIP 투어';
+ const ot=d.tasks.find(t=>t.id==='book-o');if(ot){ot.name='12/28 O쇼 21:00 · 가족 3석과 좌석 확인 후 예매';ot.done=false}
+ const s=d.tasks.find(t=>t.id==='book-sphere');if(s){s.name='12/31 스피어 Wizard of Oz 11:00 · 3매 예매';s.done=false}
+ const old=d.tasks.find(t=>t.id==='c3-3');if(old&&/KÀ|O 쇼/.test(old.name)){old.name='O쇼 12/28 21:00 · 가족 좌석과 예매 확인';old.done=false}
+ const title=d.titles[7];if(title==='노스 아울렛과 KÀ')d.titles[7]='그랜드캐니언 VIP 투어';
+}
+
 function vegasFinalPlan(d){
- if(d.lvShowsRev>=1)return d;
+ if(d.lvShowsRev>=1){applyVegasShowDecision(d);return d}
  const get=id=>d.events.find(e=>e.id===id);
  const update=(e,fields)=>{if(e&&!e.done&&!e.confirmed&&!e.manual)Object.assign(e,fields)};
  // Keep the 12/30 canyon tour fixed. Put KÀ on arrival night and Sphere on the flight day.
@@ -470,5 +490,5 @@ function vegasFinalPlan(d){
  const oTask=d.tasks.find(t=>t.id==='c3-3');if(oTask&&oTask.name.startsWith('O 쇼'))oTask.name='KÀ 12/28 · 예매 여부와 좌석 확인';
  if(d.titles[7]===presets[7]||d.titles[7]==='노스 아울렛과 휴식')d.titles[7]='노스 아울렛과 KÀ';
  if(d.titles[8]===presets[8]||d.titles[8]==='스트립 브런치와 귀국')d.titles[8]='스피어·M&M’s·코카콜라·귀국';
- d.lvShowsRev=1;return d
+ d.lvShowsRev=1;applyVegasShowDecision(d);return d
 }

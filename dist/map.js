@@ -46,7 +46,7 @@ const atlas=(()=>{
  }
  function point(q,e={}){
   const known=alias.get(normalize(q)),xy=pairFor(q);
-  return {q,xy,name:e.name||known?.name||q,time:e.time||'',id:e.id||'',done:!!e.done,key:e.key||'',
+  return {q,xy,name:e.name||known?.name||q,time:e.time?displayedTime(e):'',id:e.id||'',done:!!e.done,key:e.key||'',
    note:!xy?'핀 위치 미지정':data.mapPins?.[normalize(q)]?'직접 지정한 위치':notes[e.key]||known?.note||''}
  }
  function daily(day){
