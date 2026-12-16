@@ -19,15 +19,15 @@ function fpAllProjectionRows(state,revision,at){
  for(const e of state.events||[]){
   add('Itinerary',[tr,e.id,d(e.day),e.time||'',e.name||'',e.cat||'',e.addr||'',e.note||'',e.travel||'',!!e.done,e.confirmed??'',at,revision,false]);
   if(['center','villa','disney','tour','ka','show','sphere','night27','lvhotel'].includes(e.key)||['center','villa','night27'].includes(e.id)){
-   add('Reservations',[tr,'event-'+e.id,e.id,d(e.day),e.name||'',e.confirmed===true?'confirmed':'unknown','','','','',e.note||'',at,revision,false]);
+   add('Reservations',[tr,'event:'+e.id,e.id,d(e.day),e.name||'',e.confirmed===true?'confirmed':'unknown','','','','',e.note||'',at,revision,false]);
   }
  }
- for(const [id,name,obj,day] of [['hotel','LA 숙소',state.hotel,24],['vegas','Las Vegas 숙소',state.vegas,28]])if(obj?.name)add('Reservations',[tr,id,'',d(day),obj.name,obj.confirmed===true?'confirmed':'unknown','','','','',obj.addr||'',at,revision,false]);
+ for(const [id,name,obj,day] of [['hotel:la','LA 숙소',state.hotel,24],['hotel:lv','Las Vegas 숙소',state.vegas,28]])if(obj?.name)add('Reservations',[tr,id,'',d(day),obj.name,obj.confirmed===true?'confirmed':'unknown','','','','',obj.addr||'',at,revision,false]);
  for(const e of state.tasks||[])add('Checklist',[tr,e.id,e.group||'',e.name||'',!!e.done,at,revision,false]);
  for(const e of state.journal||[]){
   const a=[tr,e.id,d(e.day)];
   if(e.kind==='expense')add('Expenses',[...a,e.category||'기타',e.name||'',Number(e.amount)||0,e.currency||'',e.note||'',at,revision,false]);
-  else if(e.kind==='reservation')add('Reservations',[tr,'journal-'+e.id,'',d(e.day),e.name||'','unknown',e.reference||'','','','',e.note||'',at,revision,false]);
+  else if(e.kind==='reservation')add('Reservations',[tr,'journal:'+e.id,'',d(e.day),e.name||'','unknown',e.reference||'','','','',e.note||'',at,revision,false]);
   else if(e.kind==='memory')add('Memories',[...a,e.name||'',e.note||'',e.reference||'',at,revision,false]);
  }
  for(const [q,xy] of Object.entries(state.mapPins||{}))if(Array.isArray(xy)&&xy.length===2&&xy.every(Number.isFinite))add('MapPins',[tr,q,q,xy[0],xy[1],at,revision,false]);
