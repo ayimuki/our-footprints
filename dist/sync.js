@@ -9,7 +9,7 @@ const same=(a,b)=>JSON.stringify({...a,stamp:0})===JSON.stringify({...b,stamp:0}
 const dirty=()=>!base||!same(data,base.data);
 const pristine=()=>!blocked&&!base&&same(data,initial());
 const summary=d=>d.events.length+'개 일정 · 준비물 '+d.tasks.filter(t=>t.done).length+'/'+d.tasks.length+' 완료';
-const setStatus=s=>{status=s;const el=$('#familySyncStatus');if(el)el.textContent='가족 동기화: '+s;const el2=$('#syncMessage');if(el2)el2.textContent=s};
+const setStatus=s=>{status=s;const el=$('#familySyncStatus');if(el)el.textContent='가족 동기화: '+s;const home=document.querySelector('#fpSyncStatus');if(home)home.textContent='가족 동기화: '+s;const el2=$('#syncMessage');if(el2)el2.textContent=s};
 function persistBase(revision,snapshot){base={revision,data:structuredClone(snapshot)};try{localStorage.setItem(META,JSON.stringify(base));return true}catch{setStatus('동기화 기준 저장 실패 · 백업 필요');return false}}
 function download(snapshot,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 async function api(action,extra={}){

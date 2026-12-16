@@ -302,6 +302,7 @@ function render(){
  $('#alert').innerHTML=saved?'':'<div class="warn">이 브라우저에 저장할 수 없어요. 설정에서 파일로 백업하세요.</div>';
  let oldScroll=+sessionScroll;if(page==='plan'){if(oldScroll>=0)$('.dates').scrollLeft=oldScroll;else revealDate();}
  atlas.refresh();
+ window.dispatchEvent(new Event('fp-data-change'));
  first=false
 }
 let sessionScroll=-1;
