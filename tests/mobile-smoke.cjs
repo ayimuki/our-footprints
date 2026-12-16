@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  assert.match(await p.locator('#fpPage').innerText(),/ChatGPT에서 대화로 요청/);
  // Simulate a trip created by the private ChatGPT command queue, not a browser import.
  const fixture=await p.evaluate(s=>({...initial(),extraTrips:[{...s.trip,id:'chat-fixture-12345',entries:s.entries.map((e,i)=>({...e,id:'chat-fixture-'+i,done:false})),updatedAt:new Date().toISOString()}]}),sample);
- remote={revision:1,data:fixture};
+ fixture.journal=[{id:'existing-krw-expense',kind:'expense',day:24,name:'기존 원화 경비',amount:2365100,currency:'KRW',note:'기존 데이터'}];remote={revision:1,data:fixture};
  await p.addInitScript(()=>sessionStorage.setItem('footprints-session-key-v1','mock-family-key-for-test-only-12345'));
  await p.reload();await p.locator('#fpOpen0').waitFor();await p.locator('#fpOpen0').click();
  await p.locator('#fpDailyMap .atlasScene').waitFor({state:'visible'});
@@ -38,7 +38,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  await p.reload();await p.locator('#legacyTrip .hero').waitFor({state:'visible'});
  const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('family-west-2026-2')));assert.equal(state.extraTrips.length,1);assert.ok(state.events.length>0);assert.ok(state.extraTrips[0].entries.some(e=>e.name==='여권'&&e.done));assert.deepEqual(errors,[]);
  // LA uses the same wallet and retains its existing records.
- await p.locator('#legacyTrip #nav [data-a=journal]').click();await p.locator('#laExpenseRoot #expAdd').click();await p.locator('#expForm [name=amount]').fill('12.5');await p.locator('#expForm [name=name]').fill('LA 테스트 경비');await p.locator('#expForm button.primary').click();await p.locator('#laExpenseRoot .expRow').filter({hasText:'LA 테스트 경비'}).waitFor();assert.match(await p.locator('#laExpenseRoot .expHero').innerText(),/12.50/);
+ await p.locator('#legacyTrip #nav [data-a=journal]').click();await p.locator('#laExpenseRoot .expRow').filter({hasText:'기존 원화 경비'}).waitFor();assert.match(await p.locator('#laExpenseRoot .expHero').innerText(),/2,365,100/);assert.equal(await p.locator('#laExpenseRoot [data-exp-currency=ALL]').getAttribute('aria-pressed'),'true');await p.locator('#laExpenseRoot #expAdd').click();await p.locator('#expForm [name=amount]').fill('12.5');await p.locator('#expForm [name=name]').fill('LA 테스트 경비');await p.locator('#expForm button.primary').click();await p.locator('#laExpenseRoot .expRow').filter({hasText:'LA 테스트 경비'}).waitFor();assert.match(await p.locator('#laExpenseRoot .expHero').innerText(),/12.50/);assert.match(await p.locator('#laExpenseRoot .expHero').innerText(),/2,365,100/);assert.equal(await p.locator('#laExpenseRoot .expRow').count(),2);await p.locator('#laExpenseRoot [data-exp-currency=KRW]').click();assert.equal(await p.locator('#laExpenseRoot .expRow').count(),1);await p.locator('#laExpenseRoot [data-exp-currency=ALL]').click();
  // Both the LA and generic trip editing controls remain available.
  await p.locator('#legacyTrip #more').click();assert.equal(await p.locator('#modal [data-a=fpImport],#modal [data-a=fpLegacyMeta]').count(),0);await p.locator('#modal [data-a=close]').click();
  await p.locator('#legacyTrip #nav [data-a=pack]').click();await p.locator('#legacyTrip [data-a=packadd]').click();
