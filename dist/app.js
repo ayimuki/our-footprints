@@ -183,8 +183,19 @@ function mendoSchedule(){
  const ev=atDay(a.day),i=ev.indexOf(meal);
  return ev[i-1]===a&&ev[i+1]===b;
 }
+const seatNote = /^좌석: ([^\n]+)(?:\n|$)/;
+function bookingDetailsFor(e){
+ if(e.key!=='sphere')return e.bookingDetails;
+ return e.note?.match(seatNote)?.[1]
+  ||(e.bookingDetails!=='좌석은 입장권 확인'&&e.bookingDetails)
+  ||window.siteBookingDetails?.(e)
+  ||e.bookingDetails;
+}
 function visitNote(e){
- if(e.bookingDetails&&e.key==='sphere')return e.bookingDetails+' · '+e.note;
+ if(e.key==='sphere'){
+  const details=bookingDetailsFor(e);
+  return [details,e.note?.replace(seatNote,'')].filter(Boolean).join(' · ');
+ }
  if(e.key==='pier'&&e.day===26&&!custom(e)&&e.time==='16:30'){
   const day=atDay(26),next=day[day.indexOf(e)+1];
   if(next?.key==='bcd'&&!custom(next)&&next.time==='18:30')return e.note+' · 16:51 일몰 후 주차장으로 돌아가 17:30에 윌셔점으로 출발해요.';
@@ -233,7 +244,7 @@ function vegasDetails(){
 function vegasReservations(){
  const items=data.events.filter(e=>vegasBookingKeys.includes(e.key)).sort((a,b)=>a.day-b.day||a.time.localeCompare(b.time));
  if(!items.length)return '';
- return '<section class="panel vgres"><h3>'+ic('ticket',21)+'투어와 공연</h3>'+items.map(e=>'<div class="bres"><div class="btext"><b>'+esc(e.name)+'</b><div>12/'+e.day+' · '+displayedTime(e)+' '+confirmed(e)+'</div>'+(e.bookingDetails?'<div>'+esc(e.bookingDetails)+'</div>':'')+(e.key==='tour'?link(locations.tour.site,'마이리얼트립 상품','external'):'')+'</div>'+btn('edit',ic('edit',16)+'편집','light',e.id,e.name+' 예약 편집')+'</div>').join('')+'</section>'
+ return '<section class="panel vgres"><h3>'+ic('ticket',21)+'투어와 공연</h3>'+items.map(e=>{const details=bookingDetailsFor(e);return '<div class="bres"><div class="btext"><b>'+esc(e.name)+'</b><div>12/'+e.day+' · '+displayedTime(e)+' '+confirmed(e)+'</div>'+(details?'<div>'+esc(details)+'</div>':'')+(e.key==='tour'?link(locations.tour.site,'마이리얼트립 상품','external'):'')+'</div>'+btn('edit',ic('edit',16)+'편집','light',e.id,e.name+' 예약 편집')+'</div>'}).join('')+'</section>'
 }
 function hotelPanel(){
  const cabin=byId('night27');
