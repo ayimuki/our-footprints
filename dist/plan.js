@@ -212,7 +212,7 @@ function refreshTrip(d){
  addPhotoStop(d);
  updateDinner(d);
  updateDriveDay(d);
- holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);vegasFinalPlan(d);applyBookedCanyonTour(d);applyConfirmedVegasPlan(d);refreshSphereBooking(d);
+ holidayPlan(d);vegasShopping(d);brunchPlan(d);desertPlan(d);vegasFinalPlan(d);applyBookedCanyonTour(d);applyConfirmedVegasPlan(d);refreshSphereBooking(d);applyBookedOShow(d);
  if(d.lunchRev===1)return d;
  const meal=d.events.find(e=>e.id==='lunch');
  const villa=d.events.find(e=>e.id==='villa');

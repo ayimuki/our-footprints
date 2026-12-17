@@ -8,7 +8,6 @@ place('palms','북문 통과 후 라스베이거스 출발','car',-1,'Joshua Tre
 place('smere','에레혼 산타모니카','bag',locations.ere.photo,'Erewhon, 2800 Wilshire Blvd, Santa Monica, CA 90403','매장 안내 통상 매일 07:00–22:00 · 공식 페이지 영업시간/연말 특별시간 미표기, 방문 전 확인','https://erewhon.com/locations','Erewhon 매장 목록 · 시간 미표기');
 place('sixtlv','SIXT 반납 · 지점 확인 필요','car',-1,'SIXT Hughes Center, 325 Hughes Center Dr, Las Vegas, NV','휴즈 센터는 후보 · 예약서 주소와 영업 외 반납 절차 확인','https://www.sixt.com/','SIXT 예약 확인');
 vegasBookingKeys.push('disney','cabin');
-locations.show.hours='회차와 잔여 좌석은 예매처 재확인';
 locations.north.hours='연말 운영시간과 매장별 영업 확인 필요';
 locations.lvback.hours='웨스틴 복귀 · 교통 상황 확인';
 tips[2]='디즈니 캘리포니아 어드벤처로 결정했어요. 12/25 입장권과 날짜별 파크 예약을 확인하세요. 주차장은 디즈니랜드와 공용이에요.';
@@ -24,7 +23,18 @@ function updateLaVegasBookings(d){
  applyBookedCanyonTour(d);
  applyConfirmedVegasPlan(d);
  refreshSphereBooking(d);
+ applyBookedOShow(d);
  return d;
+}
+function applyBookedOShow(d){
+ if(d.oShowBookingRev>=1)return;
+ const show=d.events.find(e=>e.key==='show'&&e.day===28&&e.time==='21:00');
+ if(show){
+  show.confirmed=true;
+  const task=d.tasks.find(t=>t.id==='book-o');
+  if(task)Object.assign(task,{name:'12/28 O쇼 21:00 · 예약 완료',done:true});
+ }
+ d.oShowBookingRev=1;
 }
 function refreshSphereBooking(d){
  if(d.sphereBookingRev>=1)return;
@@ -161,7 +171,7 @@ locations.mms.addr='M&M’s 임시 매장 · Showcase Mall 인근, 3785 S Las Ve
 locations.mms.hours='본점 공사 중 · 인근 임시 매장 이용 · 정확한 입구와 영업시간은 현장 확인';
 locations.coke.hours='연말 영업시간은 방문 전 매장 안내 확인';
 locations.coke.site='https://www.coca-colastore.com/stores/las-vegas';
-locations.show.hours='12/28 21:00 회차 · 공연 약 90분 · 20:20 극장 도착 목표';
+locations.show.hours='12/28 21:00 · 벨라지오 O 극장 · 20:20 도착 목표';
 locations.sphere.hours='12/31 14:00 회차 · 13:15 입장 시작 · 약 75분';
 tips[5]='SIXT 반납과 웨스틴 체크인 후 벨라지오에서 저녁과 공연을 한 번에 해결해요.';
 tips[6]='쇼핑과 이른 저녁을 마친 뒤 웨스틴에서 쉬어요. 투어 픽업 날짜와 시간은 바우처를 따르세요.';
