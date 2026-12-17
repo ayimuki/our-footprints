@@ -20,6 +20,13 @@ function initial(){
  return updateLaVegasBookings(d);
 }
 function updateLaVegasBookings(d){
+ const disney=d.events.find(e=>e.day===25&&e.key==='disney');
+ if(disney){
+  disney.confirmed=true;
+  if(!disney.manual&&disney.note.startsWith('디즈니 캘리포니아 어드벤처 1일권과 12/25 날짜 예약 확인.')){
+   disney.note='예약 완료 · 1일 1파크 + Lightning Lane Multi Pass 3장 · 12/25 파크 예약 완료. 티켓은 MyDisney 앱에서 확인하세요.';
+  }
+ }
  applyBookedCanyonTour(d);
  applyConfirmedVegasPlan(d);
  refreshSphereBooking(d);
