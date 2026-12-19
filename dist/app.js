@@ -46,7 +46,7 @@ function localClock(){
 }
 let data=initial(),page='plan',activeDay=localClock(),saved=true,first=true,undo=null,toastTimer,blocked=false;
 const linkedView=new URLSearchParams(location.search);
-if(linkedView.get('tab')==='book')page='book';
+if(['book','pack'].includes(linkedView.get('tab')))page=linkedView.get('tab');
 const linkedDay=Number(linkedView.get('day'));
 if(days.includes(linkedDay))activeDay=linkedDay;
 function valid(d){
@@ -81,7 +81,7 @@ const displayedTime=e=>pickupPending(e)?'픽업 시간 바우처 확인':e.time;
 const confirmed=b=>b.confirmed===true?'<span class="bookstat">예약 완료</span>':'<span class="pending">예약 미확정</span>';
 const custom=e=>!locations[e.key]||e.addr!==locations[e.key].addr;
 const photo=e=>{const index=custom(e)&&!vgstays.includes(e.key)?-1:locations[e.key].photo,i=index<0?-1:index%16;return i<0?'<span class="thumb blank">'+ic(e.key==='sign'&&!custom(e)?'camera':e.cat,29)+'</span>':'<span aria-hidden="true" class="thumb '+(index>=16?'west':'')+'" style="--x:'+(i%4*32.6+1.1)+'%;--y:'+(Math.floor(i/4)*32.6+1.1)+'%"></span>'};
-function atDay(d){return data.events.filter(x=>x.day===d&&tripVisible(x)).sort((a,b)=>a.time.localeCompare(b.time))}
+function atDay(d){return data.events.filter(x=>x.day===d&&tripVisible(x)&&!isKoreaDeparture(x)).sort((a,b)=>a.time.localeCompare(b.time))}
 function closed(e){return !custom(e)&&(e.day===25&&['villa','center','garden','gcm','trader'].includes(e.key)||e.day===28&&['center','garden','broad','griff','prime'].includes(e.key)||e.day===29&&['villa','prime'].includes(e.key))}
 function hours(e){
  if(custom(e))return vgstays.includes(e.key)?'변경한 숙소 · 개별 시간 확인 필요':'운영시간 미확인';
@@ -106,6 +106,7 @@ function sources(e){
  return (ticket&&((e.key==='sphere'&&e.day===31&&e.time==='14:00'&&!e.confirmed)||(e.key==='ka'&&e.day===28&&e.time==='20:30'))?link(ticket,'회차와 좌석 확인','external'):'')+(p.site?link(p.site,esc(p.source),'external'):'')+(e.key==='bcd'?link('https://order.online/en-US/store/BCDTofuHouse-43190','윌셔점 메뉴','external')+link('https://www.bcdtofuhouse.com/faqs','현장 방문 안내','external'):'')+(e.key==='pier'&&e.day===26?link('https://www.timeanddate.com/sun/usa/santa-monica?month=12&year=2026','일몰 시각','external'):'')+(e.key==='sign'?link('https://www.timeanddate.com/sun/usa/los-angeles?month=12&year=2026','일출·일몰','external')+link('https://hollywoodsign.us/','촬영 위치와 주차 참고','external'):'')+(e.key==='mendo'?link('https://www.mendocinofarms.com/menu/631-wilshire-blvd-santa-monica-ca-90401','메뉴와 포장 주문','external'):'')+(['villa','mendo'].includes(e.key)?link(getty+'villa/food-and-drink/','빌라 피크닉 안내','external'):'')+(e.key==='center'?link(getty+'center/parking-and-transportation/','주차장 입구','external'):'')+(isBooking(e)?link(parkURL,'두 곳 주차 안내','external'):'')+(e.key==='disney'&&e.day===25?link('https://touringplans.com/disneyland-resort/crowd-calendar/date/2026-12-25','시간 참고 자료','external'):'')
 }
 function segment(prev,e){
+ if(isKoreaDeparture(e))return null;
  let baseHotel=e.day>=29?data.vegas:e.day===28?byId('night27'):data.hotel;if(!prev&&!baseHotel?.addr)return null;
  if(prep.includes(e.key)||prev&&prep.includes(prev.key))return null;
  if(noMap(e)||prev&&noMap(prev)||!prev&&e.day>=29&&!baseHotel.addr)return null;
@@ -218,7 +219,7 @@ function stopCard(e,i,ev){
    else if(e.key==='lvhotel')sub=data.vegas.name+' · '+sub+(atWestin()?' 체크인 때 요청해 보세요. “If available, could we have a room with a view of the Sphere at no extra charge, keeping our two beds?” 전망은 미확정이에요.':'');
  }
  if(e.key==='tour')sub='픽업 후보지 · '+(data.vegas.name||'숙소 미정')+'\n'+sub;
- let trip=!s&&i&&!prep.includes(e.key)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';
+ let trip=!s&&i&&!prep.includes(e.key)&&!isKoreaDeparture(e)?'<div class="leg"><span class="leglink">'+ic('car',16)+'숙소 미정 · 이동시간 미확인</span></div>':s?'<div class="leg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+esc(s.txt),'leglink')+'</div>':'';
  return fpUI.stop({done:e.done,time:displayedTime(e),photo:photo(e),categoryCode:e.cat,category:categories[e.cat],name:e.name,note:sub,titleAttrs:'data-a="detail" data-id="'+ident+'"',leg:i?trip:s?'<div class="firstleg">'+mapAction(s.way,ic(s.walk?'walk':'car',16)+'숙소 출발 · '+esc(s.txt),'leglink')+'</div>':'',badges:(b?'<span class="bookstat">예약</span>':vegasBookingKeys.includes(e.key)?confirmed(e):'')+(noMap(e)&&!prep.includes(e.key)?'<span class="pending">숙소 미정</span>':'')+(closed(e)?'<span class="pending">휴무 확인</span>':''),extra:garageChip(e,i,ev),actions:mapLink(e)+'<i></i>'+btn('detail',ic('clock',15)+'상세 정보','light',e.id,e.name+' 상세 정보')+'<i></i>'+btn('edit',ic('edit',15)+'편집','light',e.id,e.name+' 편집'),tick:tick(e)});
 }
 function bookPanel(full=false){
@@ -251,7 +252,25 @@ function hotelPanel(){
  const jtPanel=cabin?'<div class="lvline"><h4>'+esc(cabin.name)+'</h4><p>12/'+cabin.day+' · 조슈아트리 1박</p><div class="rowlinks">'+confirmed(cabin)+btn('edit','숙소 편집','maplink',cabin.id)+mapLink(cabin,custom(cabin)?'Google 지도':'마을 지도')+'</div></div>':'';
  return '<section class="panel hotel"><div class="panelhead"><h3>'+ic('bed',22)+'숙소</h3>'+btn('hotel',ic('edit',16)+'편집','light','','숙소 편집')+'</div><h4>'+esc(data.hotel.name)+'</h4><p>12/24 – 12/27 · LA 3박 · 예약 변경 확인</p><div class="rowlinks">'+mapLink(data.hotel)+(customHotel()?'':link(marriott+'overview/','호텔 안내','external'))+'</div>'+jtPanel+'<div class="lvline"><h4>'+esc(data.vegas.name||'라스베이거스')+(data.vegas.addr?'':' <span class="pending">호텔 미정</span>')+'</h4><p>12/28 – 12/31 · 라스베이거스 3박</p><div class="rowlinks">'+confirmed(data.vegas)+btn('vegas','숙소 정보','maplink')+(data.vegas.addr?mapLink(data.vegas):btn('hotel',ic('plus',16)+'숙소 등록','maplink'))+'</div></div></section>'
 }
-function flights(){return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+['lax','ke6'].map(k=>{const e=data.events.find(x=>x.key===k);return e?'<h4>12/'+e.day+' · '+(k==='lax'?'KE019 인천 → LA':'KE006 라스베이거스 → 인천')+'</h4><p>'+e.time+(k==='lax'?' LA 도착 예상':' 출발 예상')+' · e티켓 확인</p>'+btn('edit',ic('edit',15)+'시간 편집','maplink',e.id,k==='lax'?'KE019 시간 편집':'KE006 시간 편집')+(k==='lax'?mapAction('https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport',ic('pin',16)+'인천공항 지도','maplink'):''):''}).join('')+'</section>'}
+function koreaDeparture(day){
+ const rows=data.events.filter(e=>e.day===day&&isKoreaDeparture(e)).sort((a,b)=>a.time.localeCompare(b.time));
+ if(!rows.length)return '';
+ return '<section class="panel dayextra"><h3>한국 출발 · 한국 시각</h3><div class="rowlinks">'+
+  link(icnParkingStatus,'장기주차 실시간 빈자리','external')+link(icnShuttleGuide,'무료 셔틀 02번','external')+
+  btn('pack',ic('list',16)+'짐·출력물 체크리스트','soft')+'</div><div class="timeline">'+rows.map(stopCard).join('')+'</div></section>';
+}
+function flights(){
+ const departure=byId('icn-ke019'),arrival=data.events.find(e=>e.key==='lax'),returnFlight=data.events.find(e=>e.key==='ke6');
+ const outbound=arrival||departure?'<h4>KE019 인천 → LA</h4>'+
+  (departure?'<p><strong>12/'+departure.day+' '+esc(departure.time)+'</strong> · 인천 T2 출발 · 한국 시간</p>':'')+
+  (arrival?'<p>12/'+arrival.day+' '+esc(arrival.time)+' · LA 도착 예상 · LA 현지 시간</p>':'')+
+  '<div class="rowlinks">'+
+  (departure?btn('edit',ic('edit',15)+'출발 시간 편집','maplink',departure.id):'')+
+  (arrival?btn('edit',ic('edit',15)+'도착 시간 편집','maplink',arrival.id):'')+'</div>':'';
+ const inbound=returnFlight?'<h4>KE006 라스베이거스 → 인천</h4><p>12/'+returnFlight.day+' '+esc(returnFlight.time)+
+  ' · 출발 예상 · 라스베이거스 현지 시간 · e티켓 확인</p>'+btn('edit',ic('edit',15)+'귀국편 시간 편집','maplink',returnFlight.id):'';
+ return '<section class="panel hotel"><h3>'+ic('plane',21)+'항공편</h3>'+outbound+inbound+'</section>';
+}
 function progress(){const active=data.events.filter(tripVisible);return fpUI.progress({icon:ic('route',21),done:active.filter(e=>e.done).length,total:active.length})}
 const countPending=()=>bookings().filter(e=>!e.day).length;
 function planView(){
@@ -268,8 +287,8 @@ function planView(){
  if(new Set(ev.map(e=>e.time)).size<ev.length)issues.push('같은 시각에 일정이 2개 이상 있어요. 시간을 확인하세요.');
  return fpUI.dates(days.map((x,j)=>({attrs:'data-a="day" data-id="'+x+'" aria-label="'+dayLabel(x)+'"',active:x===d,weekday:x===23?'준비':week[j],label:x,pending:bookings().some(y=>y.day===x)})))+
  (n?btn('dates',ic('ticket',18)+'게티 예약 '+n+'건 · 날짜 미정 <b>날짜 설정</b>','notice'):'')+
- '<div class="columns"><div class="schedule"><div class="dayHead"><div class="daytitle"><span class="daytag">'+(d===23?'준비':'DAY '+(d-23))+'</span>'+btn('title',esc(dayTitle(d))+ic('edit',17),'titlebutton','','일정 제목 변경')+'</div><div class="group">'+btn('route',ic('route',18)+'동선','outline')+btn('add',ic('plus',18)+'일정 추가','outline add')+'</div></div>'+
- (d>=28?vegasStrip():'')+(d===27&&!byId('night27')?.confirmed?'<div class="traffic">'+ic('bed',18)+'<span>독채 1박 후보 · '+link('https://www.airbnb.com/rooms/1308042656642960410?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','Star Gazing','external')+link('https://www.airbnb.com/rooms/1359864161870063234?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','High View','external')+'</span></div>':'')+(d===31?'<div class="traffic">'+ic('info',17)+'<span>17시부터 스트립 버스 우회 · '+link(rtcURL,'RTC 공지','external')+'</span></div>':'')+msgBox(issues)+driveTools(d)+'<section class="atlasPanel" id="dailyMap" aria-label="하루 지도"></section><div class="timeline">'+ev.map(stopCard).join('')+(ev.length?'':'<div class="empty">아직 일정이 없어요.'+btn('add','첫 일정 추가','soft')+'</div>')+'</div>'+
+ '<div class="columns"><div class="schedule"><div class="dayHead"><div class="daytitle"><span class="daytag">'+(d===23?'한국 시간':'DAY '+(d-23))+'</span>'+btn('title',esc(dayTitle(d))+ic('edit',17),'titlebutton','','일정 제목 변경')+'</div><div class="group">'+btn('route',ic('route',18)+'동선','outline')+btn('add',ic('plus',18)+'일정 추가','outline add')+'</div></div>'+
+ (d>=28?vegasStrip():'')+(d===27&&!byId('night27')?.confirmed?'<div class="traffic">'+ic('bed',18)+'<span>독채 1박 후보 · '+link('https://www.airbnb.com/rooms/1308042656642960410?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','Star Gazing','external')+link('https://www.airbnb.com/rooms/1359864161870063234?check_in=2026-12-27&check_out=2026-12-28&adults=2&children=1','High View','external')+'</span></div>':'')+(d===31?'<div class="traffic">'+ic('info',17)+'<span>17시부터 스트립 버스 우회 · '+link(rtcURL,'RTC 공지','external')+'</span></div>':'')+msgBox(issues)+koreaDeparture(d)+(d===24?'<div class="dayHead"><h3>LA 도착 후 · 현지 시각</h3></div>':'')+driveTools(d)+'<section class="atlasPanel" id="dailyMap" aria-label="하루 지도"></section><div class="timeline">'+ev.map(stopCard).join('')+(ev.length?'':'<div class="empty">아직 일정이 없어요.'+btn('add','첫 일정 추가','soft')+'</div>')+'</div>'+
  (ev.some(e=>e.key==='tour')?'<div class="panel dayextra"><h3>투어 가는 날의 식사</h3><p>새벽에는 전날 준비한 빵과 과일을 챙겨요. 점심과 저녁은 투어에 포함되는지, 호텔 복귀 시각은 바우처에서 확인하세요.</p>'+(atWestin()?'<p>21시 전에 도착하면 호텔에서 저녁을 먹고, 늦으면 휴게소에서 미리 식사해요.</p>'+link(westinURL+'dining/','호텔 식당 안내','external'):'')+'</div>':'')+
  '<div class="tip">'+ic('info',18)+'<div>'+esc(met.length&&d===26?'주차와 트램 시간을 고려해 출발하세요. I-405 교통 상황은 출발 전에 확인하세요.':d===26?'예약일이 달라졌다면 해변 산책과 식사 시간도 조정해 보세요.':tips[d-23])+'</div></div></div>'+
  '<aside>'+(d>=28?hotelPanel()+flights()+bookPanel():bookPanel()+hotelPanel()+flights())+progress()+'</aside></div>'
@@ -289,7 +308,10 @@ function reservationView(){
 }
 function packView(){
  const tasks=data.tasks,n=tasks.filter(e=>e.done).length;
- let groups=[...new Set(tasks.map(e=>e.group))];
+ const groups=[...new Set(tasks.map(e=>e.group))];
+ const priority=[ke019OnlineGroup,'12/24 출근 전과 공항 이동','미리 출력할 서류','휴대폰에 저장할 예약과 연락처','출근 가방과 기내 반입','캐리어에 넣을 옷과 물건'];
+ const order=group=>priority.includes(group)?priority.indexOf(group):priority.length;
+ groups.sort((a,b)=>order(a)-order(b));
  return '<div class="columns other packing"><div><div class="dayHead"><h2>준비물 체크리스트</h2>'+btn('packadd',ic('plus',18)+'항목 추가','outline add')+'</div><div class="panel packtop"><div class="panelhead"><strong>'+n+'개 준비 완료</strong><b>'+n+' / '+tasks.length+'</b></div><progress aria-label="준비물" max="'+(tasks.length||1)+'" value="'+n+'"></progress></div>'+
  groups.map(g=>'<section class="panel pack"><h3>'+esc(g)+'</h3>'+tasks.filter(t=>t.group===g).map(e=>fpUI.task({done:e.done,tick:tick(e,'task'),title:btn('task',esc(e.name),'taskname',e.id),edit:btn('packedit',ic('edit',17),'iconbtn',e.id,e.name+' 수정')})).join('')+'</section>').join('')+'</div><aside>'+bookPanel()+hotelPanel()+'</aside></div>'
 }

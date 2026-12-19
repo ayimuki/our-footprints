@@ -31,7 +31,7 @@ function updateLaVegasBookings(d){
  applyConfirmedVegasPlan(d);
  refreshSphereBooking(d);
  applyBookedOShow(d);
- return d;
+ return applyKoreaDeparture(d);
 }
 function applyBookedOShow(d){
  if(d.oShowBookingRev>=1)return;

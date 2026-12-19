@@ -29,7 +29,7 @@ place('center','게티 센터','museum',4,'N Sepulveda Blvd & Getty Center Dr, L
 place('villa','게티 빌라','museum',5,'Getty Villa Museum, 17985 Pacific Coast Hwy, Pacific Palisades, CA','매일 10:00–17:00 · 화 휴관',getty+'villa/');
 place('mendo','멘도시노 팜스 산타모니카','food',-1,'Mendocino Farms, 631 Wilshire Blvd, Santa Monica, CA 90401','평소 매일 10:00–21:00 · 연말 특별 영업시간 미확인','https://www.mendocinofarms.com/location-directory/los-angeles/631-wilshire-blvd-santa-monica-ca-90401','영업시간과 주차');
 place('garden','가든 테라스 카페','food',-1,'Garden Terrace Cafe, Getty Center, Los Angeles, CA','화–금·일 11:00–17:00 · 토 11:00–19:00 · 월 휴무',getty+'center/food-and-drink/');
-const stays=['hotel','breakfast'],vgstays=['lvhotel','tour','bags','lvout','lvmeal','lvback','lvam','lvrest'],prep=['prep','pack'],cc='https://www.westfield.com/en/united-states/centurycity/retailers/',bell='https://bellagio.mgmresorts.com/en/',ven='https://www.venetianlasvegas.com/';
+const stays=['hotel','breakfast'],vgstays=['lvhotel','tour','bags','lvout','lvmeal','lvback','lvam','lvrest'],prep=['prep','pack','ke019-online'],cc='https://www.westfield.com/en/united-states/centurycity/retailers/',bell='https://bellagio.mgmresorts.com/en/',ven='https://www.venetianlasvegas.com/';
 place('lax','KE019 · LA 국제공항 도착','plane',0,'Los Angeles International Airport (LAX), Los Angeles, CA','KE019 인천–LA · 당일 시각은 e티켓 확인','https://www.flight.info/KE19','운항표 참고');
 place('hotel',hotelName,'bed',16,hotelAddress,'체크인 16:00 · 체크아웃 12:00',marriott+'overview/');
 place('breakfast','레지던스 인 조식','food',18,hotelAddress,'무료 조식 · 평일 06:30–09:00 · 주말 07:00–10:00',dining);
@@ -491,4 +491,141 @@ function vegasFinalPlan(d){
  if(d.titles[7]===presets[7]||d.titles[7]==='노스 아울렛과 휴식')d.titles[7]='노스 아울렛과 KÀ';
  if(d.titles[8]===presets[8]||d.titles[8]==='스트립 브런치와 귀국')d.titles[8]='스피어·M&M’s·코카콜라·귀국';
  d.lvShowsRev=1;applyVegasShowDecision(d);return d
+}
+
+const icnParkingStatus='https://www.airport.kr/ap_ko/968/subview.do';
+const icnShuttleGuide='https://airport.kr/ap_ko/992/subview.do';
+const koreanAirOnline='https://www.koreanair.com/contents/plan-your-travel/check-in/self-check-in/online-check-in?hl=ko';
+const ke019OnlineGroup='12/23 출국 전날 · 한국 시간';
+const ke019OnlineTask='12/23(수) 밤 9시 30분부터 · 대한항공 앱에서 가족 3명 온라인 체크인';
+const ke019PackingNote='캐리어 무게를 재고 출근 가방과 분리해 현관에 두세요. 여권·면허증·약은 출근 가방에 넣어 두세요.';
+const ke019CounterName='공항 카운터 도착 목표 · 체크인·짐 부치기';
+const ke019CounterNote='12/24(목) 오후 6시까지 대한항공 카운터 도착 목표. 현장 체크인과 수하물 위탁은 같은 날 오후 8시 30분 마감. 탑승권이 있어도 부칠 짐이 있으면 마감 전에 맡기세요.';
+const ke019FlightNote='12/24(목) 밤 9시 30분 인천 제2터미널 출발 · 한국 시간. 탑승구와 탑승 시작 시각은 대한항공 앱에서 확인하세요.';
+const ke019ArrivalNote='12/24(목) 오후 3시 40분 LA 도착 예상 · LA 현지 시간. 입국·짐 수령 후 SIXT 렌터카를 픽업하세요.';
+const koreanAirBoarding='https://www.koreanair.com/contents/plan-your-travel/at-the-airport/boarding-procedure/international-flights-boarding';
+place('icn-home','분당에서 공항으로 출발','car',-1,'Seongnam, Bundang-gu, South Korea','크리스마스이브 오후 · 당일 교통과 도착 예정 시각 확인',icnParkingStatus,'장기주차 실시간 빈자리');
+place('icn-parking','제2터미널 장기주차장 도착','car',-1,'인천공항 제2여객터미널 장기주차장','공항 안내상 16:00~19:00 주차 혼잡 예상',icnParkingStatus,'장기주차 실시간 빈자리');
+const icnTerminal='인천국제공항 제2여객터미널 3층 출국장';
+place('icn-shuttle','무료 셔틀 02번 · T2로 이동','car',-1,icnTerminal,'24시간 운행 · 배차 6~30분',icnShuttleGuide,'셔틀 노선과 정류장');
+place('ke019-online','대한항공 앱 온라인 체크인 시작','list',-1,'','미국행은 비행기 출발 24시간 전부터 온라인 체크인 가능',koreanAirOnline,'대한항공 온라인 체크인 안내');
+place('icn-checkin',ke019CounterName,'plane',-1,icnTerminal,'12/24(목) 오후 8시 30분 현장 체크인·수하물 위탁 마감',koreanAirBoarding,'대한항공 탑승 수속');
+place('icn-ke019','KE019 · 인천 T2 출발','plane',-1,icnTerminal,'12/24 21:30 한국 시각 · 출발 확정',koreanAirBoarding,'대한항공 탑승 안내');
+const isKoreaDeparture=e=>e.key?.startsWith('icn-');
+
+function addKoreaDeparture(d){
+ if(d.koreaDepartureRev>=1)return d;
+ const departure=[
+  ['icn-home','15:00','분당 집에서 차가 출발하는 목표 시각. 14:30~14:45에 네비 도착 예정 시각을 확인하고, 주차장 도착이 17:00을 넘기면 준비되는 대로 출발. 회사에서 집을 들를 시간은 별도로 확보하세요.'],
+  ['icn-parking','16:30','16:30~17:00 도착 목표 · 야외와 P1·P2 주차타워 빈자리 확인. 주차 후 구역·층·기둥 번호를 찍어 두세요.'],
+  ['icn-shuttle','17:15','17:15~17:45 터미널 도착 목표 · 주차장 A·B·C 대기소에서 탑승해 T2 1층 5~6번 출입구 부근에 하차. 3층 출국장으로 올라가세요.'],
+  ['icn-checkin','18:00',ke019CounterNote],
+  ['icn-ke019','21:30',ke019FlightNote]
+ ];
+ const used=new Set([...d.events,...d.tasks].map(row=>row.id));
+ for(const [key,time,note] of departure){
+  if(used.has(key))continue;
+  const {name,addr,cat}=locations[key];
+  d.events.push({id:key,key,day:24,time,note,name,addr,cat,done:false,travel:'',from:'base',confirmed:key==='icn-ke019'});
+ }
+ const prepNotes={
+  v0:'한국 시각 · 여권과 ESTA 승인 상태를 대조하고, 왕복 e-ticket·첫 LA 숙소·SIXT 예약서를 출력하세요. 여행자보험 시작 시각과 긴급지원 번호도 확인.',
+  v1:ke019PackingNote,
+  v2:ke019ArrivalNote
+ };
+ for(const e of d.events){
+  if(Object.hasOwn(prepNotes,e.id)&&!e.manual)e.note=prepNotes[e.id];
+ }
+ const groups=[
+  ['print','미리 출력할 서류',[
+   ['esta','ESTA 승인 화면 3명분 · 승인 상태와 여권 정보 대조'],
+   ['flights','왕복 영문 e-ticket · KE019·KE006이 적힌 여정표'],
+   ['first-hotel','첫 LA 숙소 예약확인서 · 영문 주소·전화번호가 보이는 페이지'],
+   ['rental','SIXT 예약확인서 · LAX 픽업 · 12/28 라스베이거스 18:00 반납 · 운전자명'],
+   ['meds','처방약을 가져가면 영문 처방전 또는 소견서 · 성분명·용량·복용법']
+  ]],
+  ['offline','휴대폰에 저장할 예약과 연락처',[
+   ['insurance','여행자보험 증권·긴급지원 연락처 · 가입 시작 12/24 18:00 확인 · 15시 집 출발부터 보장이 필요하면 보험사에 시작 시각 변경 문의'],
+   ['stays','조슈아트리 Airbnb 체크인 안내·주소와 라스베이거스 웨스틴 예약 저장'],
+   ['disney','디즈니 Klook 바우처, Disneyland 앱 티켓 3장·파크 예약·Multi Pass 확인'],
+   ['getty','12/26 게티 센터 10:30·게티 빌라 14:00 예약 저장'],
+   ['shows','12/28 O쇼 21:00·12/31 Sphere 14:00 입장권이 각 앱에서 열리는지 확인'],
+   ['tour','12/30 그랜드캐니언 투어 바우처의 웨스틴 픽업 안내 저장'],
+   ['maps','LA·조슈아트리·라스베이거스 오프라인 지도 다운로드']
+  ]],
+  ['carry','출근 가방과 기내 반입',[
+   ['passports','여권 원본 3권, 서류 파일, 지갑, 차 키'],
+   ['license','렌터카 운전자 한국 운전면허증·국제운전면허증 원본, 주운전자 명의 실물 신용카드'],
+   ['money','예비 해외 결제 카드, 소액 달러, 안경·렌즈'],
+   ['sim','미국 유심 3개, 유심 핀, 한국 유심 보관 봉투, 설치 안내 캡처'],
+   ['charger','휴대폰·충전기·USB-C 케이블·이어폰, 아이폰 13 Pro를 가져가면 라이트닝 케이블'],
+   ['battery','보조배터리는 기내 가방 · 개별 지퍼백 · 1인 최대 2개 · 기내 사용·충전 금지'],
+   ['meds','평소 복용약은 이름이 보이는 원래 포장에 · 딸 상비약·밴드·생리용품·마스크·휴지·물티슈'],
+   ['liquids','렌즈액·치약 등 기내 액체류는 용기당 100mL 이하 · 1인당 투명 1L 지퍼백 1개'],
+   ['spare','속옷·양말과 딸 여벌 상의 각 1세트'],
+   ['comfort','얇은 겉옷·안대·빈 물병·허리 쿠션·딸 영상이나 책 다운로드']
+  ]],
+  ['bag','캐리어에 넣을 옷과 물건',[
+   ['clothes','1인당 상의 4~5장·바지 2~3벌·속옷과 양말 8~9세트·잠옷 1벌 · 딸 여벌 상하의'],
+   ['disney','디즈니용 운동화·겹쳐 입을 상의·바람막이·모자·선크림·작은 가방 · 비 예보 시 우비'],
+   ['cold','조슈아트리 밤·캐니언 투어용 패딩·보온 내의·플리스·비니·장갑·두꺼운 양말·미끄럼 덜한 운동화'],
+   ['desert','조슈아트리 1박 파우치에 세 식구 잠옷·세면도구·다음 날 옷 모으기'],
+   ['electronic','미국 A형 어댑터·멀티포트 충전기·차량용 USB 충전기·폰 거치대 · 촬영 시 DJI OM 8·클램프·케이블'],
+   ['bath','세안제·스킨케어·빗·머리끈·렌즈 여분·세탁물 봉투·지퍼백·접이식 장바구니·수하물 저울'],
+   ['food','조슈아트리 조리용 고기·과일·채소는 미국에서 장보기 · 가져간 음식이 남으면 미국 도착 시 신고'],
+   ['weigh','12/23 밤에 캐리어 무게 확인 · 쇼핑할 공간 남기기']
+  ]],
+  ['last','12/24 출근 전과 공항 이동',[
+   ['morning','12/24 아침 휴대폰·충전기·안경·차 키 · 여권 3권 든 가방은 직접 들고 출근'],
+   ['pickup','캐리어를 차에 싣거나 가족에게 맡기고 집 픽업 시각 맞추기 · 분당 15:00 출발 목표']
+  ]]
+ ];
+ if(!used.has('departure-last-checkin')){
+  d.tasks.push({id:'departure-last-checkin',group:ke019OnlineGroup,name:ke019OnlineTask,done:false});
+ }
+ for(const [section,group,items] of groups){
+  for(const [item,name] of items){
+   const id='departure-'+section+'-'+item;
+   if(!used.has(id))d.tasks.push({id,group,name,done:false});
+  }
+ }
+ d.koreaDepartureRev=1;
+ return d;
+}
+
+
+function applyKoreaDeparture(d){
+ addKoreaDeparture(d);
+ if(d.koreaDepartureRev>=2)return d;
+
+ const previousNotes=[
+  ['v1','캐리어 무게를 재고 출근 가방과 분리해 현관에 두세요. 여권·면허증·약은 출근 가방에. 대한항공 온라인 체크인은 21:30부터 시작해요.',ke019PackingNote],
+  ['v2','LA 현지 시각 · 15:40 도착 예상. 인천 T2 21:30 출발. 입국·짐 수령 후 SIXT 렌터카를 픽업하세요.',ke019ArrivalNote],
+  ['icn-checkin','18:00까지 카운터 도착 목표. 체크인·수하물 위탁은 20:30 마감. 짐을 부친 뒤 보안검색·출국심사와 게이트 이동 시간을 확보하세요.',ke019CounterNote],
+  ['icn-ke019','한국 시각 · 대한항공 인천 → 로스앤젤레스. 온라인 체크인은 12/23 21:30부터. 탑승구와 탑승 시각은 대한항공 앱에서 확인하세요.',ke019FlightNote]
+ ];
+ for(const [id,before,after] of previousNotes){
+  const row=d.events.find(e=>e.id===id);
+  if(row?.note===before)row.note=after;
+ }
+ const counter=d.events.find(e=>e.id==='icn-checkin'&&e.key==='icn-checkin');
+ if(counter?.name==='대한항공 체크인·수하물 위탁')counter.name=ke019CounterName;
+
+ for(const task of d.tasks){
+  if(task.group!=='출근 전 마지막 확인')continue;
+  if(task.id==='departure-last-checkin'&&task.name==='12/23 21:30부터 KE019 가족 3명 온라인 체크인'){
+   task.group=ke019OnlineGroup;
+   task.name=ke019OnlineTask;
+  }else if(['departure-last-morning','departure-last-pickup'].includes(task.id)){
+   task.group='12/24 출근 전과 공항 이동';
+  }
+ }
+
+ const online=locations['ke019-online'];
+ if(![...d.events,...d.tasks].some(row=>row.id==='ke019-online')){
+  d.events.push({id:'ke019-online',key:'ke019-online',day:23,time:'21:30',name:online.name,addr:online.addr,cat:online.cat,done:false,travel:'',from:'base',
+   note:'출국 전날인 12/23(수) 밤 9시 30분부터 · 한국 시간. 대한항공 앱에서 가족 3명 체크인 후 모바일 탑승권을 확인하세요. 앱에서 탑승권이 발급되지 않으면 12/24 공항 카운터에서 받으세요.'});
+ }
+ d.koreaDepartureRev=2;
+ return d;
 }
